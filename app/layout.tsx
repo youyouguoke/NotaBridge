@@ -66,8 +66,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           logo={ogImage}
         />
         <Analytics />
+        <script
+          src="https://feedback-hub.youyouguoke.workers.dev/widget.js"
+          data-site-id="notabridge"
+          defer
+        />
+        {/* Adsterra popunder — right before </head> per dashboard instructions; native tag so it renders into SSR HTML */}
+        {process.env.NEXT_PUBLIC_ADSTERRA_POPUNDER_SRC ? (
+          <script
+            data-cfasync="false"
+            src={process.env.NEXT_PUBLIC_ADSTERRA_POPUNDER_SRC}
+          ></script>
+        ) : null}
       </head>
-      <body className="min-h-full flex flex-col pt-16">{children}</body>
+      <body className="min-h-full flex flex-col pt-16">
+        {children}
+        {/* Adsterra social bar — right above </body> per dashboard instructions */}
+        {process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_SRC ? (
+          <script
+            data-cfasync="false"
+            src={process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_SRC}
+          ></script>
+        ) : null}
+      </body>
     </html>
   );
 }
