@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { parseJianpuWithErrors } from "@/lib/music-engine/parser/parser";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 import Header from "@/components/layout/Header";
@@ -11,6 +11,7 @@ import ExportToolbar from "./ExportToolbar";
 import SyntaxGuide from "./SyntaxGuide";
 import KeyHint from "./KeyHint";
 import Link from "next/link";
+import { trackEvent } from "@/app/Analytics";
 
 const KEYS = ["C", "G", "D", "F", "Bb"] as const;
 const TIMES = ["4/4", "3/4", "2/4", "6/8"] as const;

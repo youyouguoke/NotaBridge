@@ -36,10 +36,10 @@ export default function ComparePage() {
               {item.titleZh && <p className="text-sm text-secondary">{item.titleZh}</p>}
               <p className="text-sm text-on-surface-variant">{item.composer}</p>
               <div className="flex flex-wrap gap-2 mt-2">
-                <span className="text-xs font-medium px-2 py-1 bg-surface-container rounded text-secondary">
+                <span className="text-sm font-medium px-2 py-1 bg-surface-container rounded text-on-surface-variant">
                   {item.key} Major
                 </span>
-                <span className="text-xs font-medium px-2 py-1 bg-surface-container rounded text-secondary">
+                <span className="text-sm font-medium px-2 py-1 bg-surface-container rounded text-on-surface-variant">
                   {item.time}
                 </span>
                 <span className="text-xs font-medium px-2 py-1 bg-secondary-container rounded text-on-secondary-container">
