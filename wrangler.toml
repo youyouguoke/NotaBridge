@@ -1,0 +1,9 @@
+name = "web"
+compatibility_date = "2024-09-01"
+
+# The site's D1 database, bound as DB, holds the shipsite_events table.
+# Set database_id to the site's D1 database id before deploying.
+[[d1_databases]]
+binding = "DB"
+database_name = "shipsite-events"
+database_id = "00000000-0000-0000-0000-000000000000"
