@@ -85,7 +85,7 @@ interface KeyGuess {
   minor: boolean;
   score: number;
   camelot: string;
-  label(locale: KeyFinderLocale): string;
+  label(guess: KeyGuess, locale: KeyFinderLocale): string;
 }
 
 function guessLabel(g: KeyGuess, t: KeyFinderLocale): string {
