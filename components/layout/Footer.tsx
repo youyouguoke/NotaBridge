@@ -21,6 +21,9 @@ export default function Footer() {
           <a className="hover:text-primary transition-colors" href="mailto:hello@notabridge.app">
             {isZh ? "联系我们" : "Contact"}
           </a>
+          <Link href={isZh ? "/zh/bpm-finder" : "/bpm-finder"} className="hover:text-primary transition-colors">
+            {isZh ? "BPM 测速工具" : "BPM Finder"}
+          </Link>
           <Link href={isZh ? "/zh/privacy" : "/privacy"} className="hover:text-primary transition-colors">
             {isZh ? "隐私政策" : "Privacy Policy"}
           </Link>

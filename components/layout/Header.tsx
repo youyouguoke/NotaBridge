@@ -32,6 +32,7 @@ export default function Header() {
     { href: isZh ? "/zh/convert" : "/convert", label: isZh ? "转换器" : "Converter" },
     { href: isZh ? "/zh/compare" : "/compare", label: isZh ? "谱例库" : "Compare" },
     { href: isZh ? "/zh/learn" : "/learn", label: isZh ? "学习" : "Learn" },
+    { href: isZh ? "/zh/bpm-finder" : "/bpm-finder", label: isZh ? "BPM 测速" : "BPM Finder" },
   ];
 
   const localeHref = useMemo(() => getLocaleHref(pathname, isZh), [pathname, isZh]);
