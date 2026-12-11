@@ -1,5 +1,24 @@
+interface D1DatabaseLike {
+  prepare(query: string): D1PreparedStatementLike;
+}
+
+interface D1PreparedStatementLike {
+  bind(...values: (string | null)[]): {
+    run(): Promise<{ success: boolean }>;
+  };
+}
+
 interface Env {
-  DB?: D1Database;
+  DB?: D1DatabaseLike;
+}
+
+interface RequestLike {
+  json(): Promise<unknown>;
+}
+
+interface ContextLike {
+  request: RequestLike;
+  env: Env;
 }
 
 const ALLOWED_NAMES = /^[a-z][a-z0-9_]{1,39}$/;
@@ -18,7 +37,7 @@ function randomHex(n: number): string {
   return out;
 }
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export const onRequestPost = async ({ request, env }: ContextLike): Promise<Response> => {
   const db = env?.DB;
   if (!db) return new Response("event storage unavailable", { status: 503 });
 
