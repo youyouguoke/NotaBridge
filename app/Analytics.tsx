@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import siteConfig from "../lib/site-config.json";
 import { reportPageView } from "../lib/site-events";
 
+export { trackEvent } from "../lib/site-events";
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -46,9 +48,10 @@ export default function Analytics() {
 
     if (tags.ga4) {
       window.dataLayer = window.dataLayer || [];
-      window.gtag = function gtag() {
-        window.dataLayer!.push(arguments);
-      } as Window["gtag"];
+      const dataLayer: unknown[] = window.dataLayer;
+      window.gtag = (...args: unknown[]) => {
+        dataLayer.push(args);
+      };
       window.gtag("js", new Date());
       window.gtag("config", tags.ga4);
       appendScript("https://www.googletagmanager.com/gtag/js?id=" + tags.ga4);
