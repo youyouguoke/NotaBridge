@@ -82,7 +82,7 @@ export default function HomePage() {
                 <h3 className="text-xl font-semibold text-on-surface">{card.title}</h3>
                 <p className="text-base text-on-surface-variant">{card.body}</p>
                 {"badge" in card && (
-                  <span className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-primary bg-primary/5 px-2 py-1 rounded-full">
+                  <span className="inline-flex items-center gap-1 mt-1 text-sm font-semibold text-[#1D4ED8] bg-primary/10 px-3 py-1 rounded-full">
                     {card.badge}
                   </span>
                 )}
