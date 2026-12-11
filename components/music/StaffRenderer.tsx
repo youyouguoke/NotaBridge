@@ -49,7 +49,7 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     exportPng: async () => {
       const container = containerRef.current;
       const svg = container?.querySelector("svg");
-      if (!svg) return null;
+      if (!container || !svg) return null;
       const serializer = new XMLSerializer();
       const svgString = serializer.serializeToString(svg);
       const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
