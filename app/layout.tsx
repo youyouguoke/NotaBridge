@@ -12,12 +12,20 @@ const inter = Inter({
 const siteUrl = "https://notabridge.app";
 const siteTitle = "NotaBridge - The easiest bridge between numbered notation and staff notation";
 const siteDescription = "Convert numbered notation into sheet music and learn how both systems represent the same melody.";
-const ogImage = `${siteUrl}/images/logo.jpg`;
+const ogImage = `${siteUrl}/images/logo-new.png`;
 
 export const metadata: Metadata = {
   title: siteTitle,
   description: siteDescription,
   metadataBase: new URL(siteUrl),
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/images/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/images/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/images/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     title: siteTitle,
     description: siteDescription,
@@ -26,8 +34,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: ogImage,
-        width: 1280,
-        height: 698,
+        width: 512,
+        height: 512,
         alt: "NotaBridge logo",
       },
     ],
