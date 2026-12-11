@@ -1,3 +1,30 @@
+export type FunnelEvent =
+  | "tool_start"
+  | "result"
+  | "paywall_shown"
+  | "cta_click"
+  | "checkout_start";
+
+declare global {
+  interface Window {
+    plausible?: (event: string, options?: { props?: Record<string, unknown> }) => void;
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+export function trackEvent(
+  event: FunnelEvent,
+  props: Record<string, unknown> = {}
+) {
+  if (typeof window === "undefined") return;
+  try {
+    window.plausible?.(event, { props });
+    window.gtag?.("event", event, props);
+  } catch {
+    // never break the tool flow because of analytics
+  }
+}
+
 export default function Analytics() {
   return (
     <>
