@@ -1,0 +1,65 @@
+interface Env {
+  DB?: D1Database;
+}
+
+const ALLOWED_NAMES = /^[a-z][a-z0-9_]{1,39}$/;
+const WORKER_ONLY_NAMES = new Set([
+  "purchase",
+  "refund",
+  "checkout_started",
+  "checkout_completed",
+]);
+
+function randomHex(n: number): string {
+  const bytes = new Uint8Array(n / 2);
+  crypto.getRandomValues(bytes);
+  let out = "";
+  for (const b of bytes) out += b.toString(16).padStart(2, "0");
+  return out;
+}
+
+export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  const db = env?.DB;
+  if (!db) return new Response("event storage unavailable", { status: 503 });
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return new Response("invalid JSON body", { status: 400 });
+  }
+  if (typeof body !== "object" || body === null) {
+    return new Response("invalid body", { status: 400 });
+  }
+  const { name, path, props } = body as Record<string, unknown>;
+
+  if (typeof name !== "string" || !ALLOWED_NAMES.test(name)) {
+    return new Response("invalid name", { status: 400 });
+  }
+  if (WORKER_ONLY_NAMES.has(name)) {
+    return new Response("refused", { status: 400 });
+  }
+  if (typeof path !== "string" || path.length === 0 || path.length > 512 || !path.startsWith("/")) {
+    return new Response("invalid path", { status: 400 });
+  }
+  if (props !== undefined && (typeof props !== "object" || props === null || Array.isArray(props))) {
+    return new Response("invalid props", { status: 400 });
+  }
+
+  const id = "evt_" + randomHex(16);
+  const occurred_at = new Date().toISOString();
+  const propsJson = props === undefined ? null : JSON.stringify(props);
+
+  try {
+    await db
+      .prepare(
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?1, ?2, ?3, ?4, ?5)"
+      )
+      .bind(id, name, path, propsJson, occurred_at)
+      .run();
+  } catch {
+    return new Response("insert failed", { status: 500 });
+  }
+
+  return new Response(null, { status: 200 });
+};
