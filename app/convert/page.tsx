@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Converter from "@/components/music/Converter";
 import JianpuRenderer from "@/components/music/JianpuRenderer";
 import StaffRenderer from "@/components/music/StaffRenderer";
