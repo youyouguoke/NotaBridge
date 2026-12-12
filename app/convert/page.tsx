@@ -124,7 +124,12 @@ export default function ConvertPage() {
         <section className="space-y-4">
           <h2 className="text-2xl font-semibold text-on-surface">Notation cheat sheet</h2>
           <p className="text-base text-on-surface-variant leading-relaxed">
-            Every symbol the converter understands, in one table.
+            Every symbol the converter understands, in one table. Want a deeper walkthrough of how
+            each jianpu symbol becomes a note on the staff? Read our guide to{" "}
+            <Link href="/numbered-notation-to-staff-notation" className="text-primary hover:underline">
+              numbered notation to staff notation
+            </Link>
+            .
           </p>
           <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-sm">

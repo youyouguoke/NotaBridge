@@ -45,6 +45,11 @@ const TOOLS = [
     body: "Drop in an audio file and your browser analyzes its pitch content locally to detect the most likely key — with the relative key, Camelot code and a runner-up guess. The file never leaves your device.",
   },
   {
+    href: "/numbered-notation-to-staff-notation",
+    name: "Numbered Notation to Staff Notation",
+    body: "New to jianpu? Learn how numbered notation maps onto the staff — pitch, octaves, rhythm and key signatures — with a worked example that turns a line of 简谱 into readable sheet music.",
+  },
+  {
     href: "/bpm-finder",
     name: "BPM Finder",
     body: "Find a song's tempo two ways: tap along with the beat to measure BPM, or drop in an audio file for a local analysis with half/double-speed readings and a confidence score.",
