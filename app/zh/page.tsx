@@ -2,6 +2,52 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
+export const metadata = {
+  title: "NotaBridge 谱桥 - 在线简谱转五线谱与乐谱工具",
+  description:
+    "NotaBridge（谱桥）是在线记谱工具：把数字简谱转换成标准五线谱，并附带调性查找和 BPM 测速工具。免费、无需注册，全部在浏览器中完成。",
+};
+
+const TOOLS = [
+  {
+    href: "/zh/convert",
+    title: "简谱转五线谱转换器",
+    body: "用数字 1–7 输入简谱，实时解析并生成标准五线谱，支持调号、拍号、速度、歌词与八度高低音记号，可在简谱、五线谱、对照三个视图间切换，并导出 PNG 图片。",
+    cta: "打开转换器",
+  },
+  {
+    href: "/zh/key-finder",
+    title: "调性查找工具",
+    body: "把音频文件拖进页面，在浏览器本地分析出最可能的调、相对调、Camelot 码和次可能的调，并支持试听对比。文件不上传服务器。",
+    cta: "查找歌曲调性",
+  },
+  {
+    href: "/zh/bpm-finder",
+    title: "BPM 查找工具",
+    body: "跟着节奏点击打拍子，或拖入音频文件本地分析，即可测出歌曲速度（BPM），提供一位小数精确读数、置信度与半速/倍速参考。",
+    cta: "测量歌曲 BPM",
+  },
+];
+
+const FAQS = [
+  {
+    q: "NotaBridge 是免费的吗？",
+    a: "是。简谱转五线谱、调性查找和 BPM 测速都免费，无需注册账号，直接打开页面即可使用。",
+  },
+  {
+    q: "简谱转五线谱支持哪些记号？",
+    a: "数字 1–7 表示音符，0 为休止符，下划线表示八分、十六分音符，- 表示延长音，. 表示附点，' 和 , 表示高八度、低八度，| 为小节线。转换器页面内有完整速查表。",
+  },
+  {
+    q: "我的音频文件会被上传吗？",
+    a: "不会。调性查找和 BPM 测速都在你的浏览器内本地完成解码与分析，音频数据不经过任何服务器，也不会被存储。",
+  },
+  {
+    q: "支持五线谱转简谱吗？",
+    a: "暂不支持。目前简谱转五线谱功能完整可用，五线谱转简谱在开发计划中。",
+  },
+];
+
 export default function HomePageZh() {
   return (
     <>
