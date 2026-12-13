@@ -155,7 +155,7 @@ export default function HomePage() {
           </div>
           <div className="flex justify-center items-center p-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
             <HeroIllustration
-              src="/images/notabridge-hero-transparent.png"
+              src="/images/hero-en.png"
               alt="Illustration of jianpu numbered notation 1, 2, 3 bridging over to standard staff notation notes"
             />
           </div>
