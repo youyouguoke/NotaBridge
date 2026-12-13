@@ -1,14 +1,10 @@
+"use client";
+
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { detectChordsFromBlob, type DetectedChord } from "@/lib/chord-finder";
-
-export const metadata = {
-  title: "和弦查找 | NotaBridge 谱桥 - 在线和弦识别工具",
-  description:
-    "免费在线和弦识别工具：把音频文件拖进页面，即可在浏览器本地分析出歌曲的和弦进行（如 C–G–Am–F）与每段置信度。文件不上传服务器，全程本地完成。",
-};
 
 const QUALITY_LABEL: Record<string, string> = {
   maj: "大三和弦",
