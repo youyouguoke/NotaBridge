@@ -50,7 +50,7 @@ export const onRequestPost = async ({ request, env }: ContextLike): Promise<Resp
   if (typeof body !== "object" || body === null) {
     return new Response("invalid body", { status: 400 });
   }
-  const { name, path, props } = body as Record<string, unknown>;
+  const { name, path, props, sid } = body as Record<string, unknown>;
 
   if (typeof name !== "string" || !ALLOWED_NAMES.test(name)) {
     return new Response("invalid name", { status: 400 });
@@ -64,6 +64,9 @@ export const onRequestPost = async ({ request, env }: ContextLike): Promise<Resp
   if (props !== undefined && (typeof props !== "object" || props === null || Array.isArray(props))) {
     return new Response("invalid props", { status: 400 });
   }
+  if (sid !== undefined && sid !== null && typeof sid !== "string") {
+    return new Response("invalid sid", { status: 400 });
+  }
 
   const id = "evt_" + randomHex(16);
   const occurred_at = new Date().toISOString();
@@ -72,9 +75,9 @@ export const onRequestPost = async ({ request, env }: ContextLike): Promise<Resp
   try {
     await db
       .prepare(
-        "INSERT INTO shipsite_events (id, name, path, props, occurred_at) VALUES (?1, ?2, ?3, ?4, ?5)"
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?1, ?2, ?3, ?4, ?5, ?6)"
       )
-      .bind(id, name, path, propsJson, occurred_at)
+      .bind(id, name, path, propsJson, occurred_at, sid === undefined || sid === null ? null : sid)
       .run();
   } catch {
     return new Response("insert failed", { status: 500 });

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import siteConfig from "../lib/site-config.json";
-import { reportPageView } from "../lib/site-events";
+import { installSiteEvents } from "../lib/site-events";
 
 export { trackEvent } from "../lib/site-events";
 
@@ -85,10 +85,11 @@ export default function Analytics() {
     }
   }, []);
 
-  // Report the page view through the site's own event record (production only).
+  // Report page_view and the plan's browser events through the site's own
+  // event record (production only, one helper in lib/site-events.ts).
   useEffect(() => {
     if (!isProduction) return;
-    reportPageView();
+    installSiteEvents();
   }, []);
 
   return null;

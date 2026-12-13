@@ -57,3 +57,57 @@ export function reportPageView(
 ): void {
   post("page_view", path, props);
 }
+
+/**
+ * One helper for the plan's browser events: reports page_view once per page
+ * view (with entrance props when this view opens a visit) and export at the
+ * moment a download/export is pressed. Nothing is kept in the browser.
+ */
+export function installSiteEvents(): void {
+  if (typeof window === "undefined") return;
+
+  // page_view — entrance when the referrer is empty or another host and the
+  // page was not a reload; referrer host and utm_source only when present.
+  const path = window.location.pathname;
+  const props: Record<string, unknown> = {};
+  const nav = performance.getEntriesByType("navigation")[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+  const isReload = nav?.type === "reload";
+  let entrance = false;
+  try {
+    if (document.referrer) {
+      const refHost = new URL(document.referrer).hostname;
+      if (refHost && refHost !== window.location.hostname) {
+        entrance = true;
+        props.referrer = refHost;
+      }
+    } else {
+      entrance = true;
+    }
+  } catch {
+    entrance = true;
+  }
+  if (isReload) entrance = false;
+  if (entrance) {
+    props.entrance = true;
+    const utm = new URLSearchParams(window.location.search).get("utm_source");
+    if (utm) props.utm_source = utm;
+  }
+  reportPageView(path, props);
+
+  // export — one listener reports the plan's export event at the press of a
+  // download link or any element marked data-shipsite-export.
+  window.addEventListener(
+    "click",
+    (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target || typeof target.closest !== "function") return;
+      const hit =
+        target.closest("a[download]") ??
+        target.closest("[data-shipsite-export]");
+      if (hit) post("export", path);
+    },
+    { passive: true }
+  );
+}
