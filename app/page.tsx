@@ -124,27 +124,28 @@ export default function HomePage() {
         {/* Hero */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div className="flex flex-col gap-4">
-          <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">\            NotaBridge turns jianpu (numbered) notation into sheet music you can read, print and share.
-          </h1>
-          <p className="text-lg text-on-surface-variant">\            Type numbered notation, pick a key and tempo, and instantly get standard staff
-            notation with a side-by-side comparison — or drop in an audio file to find its key
-            and tempo. Everything runs free in your browser, with no account required.
-          </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href="/convert"
-              className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
-            >
-              Open the Converter
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
-            </Link>
-            </div>
-            <div className="flex justify-center items-center p-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
-              <HeroIllustration label="Jianpu numbers 1, 2, 3 mapping onto staff notation notes" />
+            <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">
+              NotaBridge turns jianpu (numbered) notation into sheet music you can read, print and share.
+            </h1>
+            <p className="text-lg text-on-surface-variant">
+              Type numbered notation, pick a key and tempo, and instantly get standard staff
+              notation with a side-by-side comparison — or drop in an audio file to find its key
+              and tempo. Everything runs free in your browser, with no account required.
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href="/convert"
+                className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
+              >
+                Open the Converter
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </Link>
             </div>
           </div>
+          <div className="flex justify-center items-center p-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
+            <HeroIllustration label="Jianpu numbers 1, 2, 3 mapping onto staff notation notes" />
           </div>
         </section>
 
