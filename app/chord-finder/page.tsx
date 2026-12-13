@@ -13,7 +13,8 @@ const QUALITY_LABEL: Record<string, string> = {
   min7: "minor 7th",
   dim: "diminished",
   sus2: "sus2",
-  sus4: "sus4",\};
+  sus4: "sus4",
+};
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
