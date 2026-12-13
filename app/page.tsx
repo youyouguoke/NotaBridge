@@ -50,6 +50,11 @@ const TOOLS = [
     body: "New to jianpu? Learn how numbered notation maps onto the staff — pitch, octaves, rhythm and key signatures — with a worked example that turns a line of 简谱 into readable sheet music.",
   },
   {
+    href: "/numbered-notation-symbols",
+    name: "Numbered Notation Symbols",
+    body: "Learn the symbols: a reference table of every jianpu mark — underlines for duration, octave dots, dotted rhythms, extension dashes, rests, accidentals, bar lines and tempo/dynamics marks — each with its staff-notation equivalent and worked examples.",
+  },
+  {
     href: "/bpm-finder",
     name: "BPM Finder",
     body: "Find a song's tempo two ways: tap along with the beat to measure BPM, or drop in an audio file for a local analysis with half/double-speed readings and a confidence score.",

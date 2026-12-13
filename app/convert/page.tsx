@@ -130,6 +130,10 @@ export default function ConvertPage() {
             <Link href="/numbered-notation-to-staff-notation" className="text-primary hover:underline">
               numbered notation to staff notation
             </Link>
+            . For the meaning of each individual mark, see the{" "}
+            <Link href="/numbered-notation-symbols" className="text-primary hover:underline">
+              Numbered Notation symbols reference table
+            </Link>
             .
           </p>
           <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
