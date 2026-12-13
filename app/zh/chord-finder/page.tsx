@@ -1,13 +1,238 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import ChordFinder from "@/components/chord-finder/ChordFinder";
+import { detectChordsFromBlob, type DetectedChord } from "@/lib/chord-finder";
 
 export const metadata = {
   title: "和弦查找 | NotaBridge 谱桥 - 在线和弦识别工具",
   description:
     "免费在线和弦识别工具：把音频文件拖进页面，即可在浏览器本地分析出歌曲的和弦进行（如 C–G–Am–F）与每段置信度。文件不上传服务器，全程本地完成。",
 };
+
+const QUALITY_LABEL: Record<string, string> = {
+  maj: "大三和弦",
+  min: "小三和弦",
+  "7": "属七和弦",
+  maj7: "大七和弦",
+  min7: "小七和弦",
+  dim: "减三和弦",
+  sus2: "挂二和弦",
+  sus4: "挂四和弦",
+};
+
+function formatTime(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+function confidenceText(c: number): string {
+  return c >= 0.6 ? "高" : c >= 0.35 ? "中" : "低";
+}
+
+function confidenceClass(c: number): string {
+  return c >= 0.6 ? "text-[#00873A]" : c >= 0.35 ? "text-[#B45309]" : "text-error";
+}
+
+interface Result {
+  chords: DetectedChord[];
+  key: string;
+  confidence: number;
+  duration: number;
+}
+
+function ChordFinderTool() {
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [status, setStatus] = useState<"idle" | "analyzing" | "done" | "error">("idle");
+  const [result, setResult] = useState<Result | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleFile = useCallback(async (file: File) => {
+    setFileName(file.name);
+    setStatus("analyzing");
+    setResult(null);
+    try {
+      const r = await detectChordsFromBlob(file);
+      if (r.chords.length === 0) {
+        setStatus("error");
+      } else {
+        setResult(r);
+        setStatus("done");
+      }
+    } catch {
+      setStatus("error");
+    }
+  }, []);
+
+  const reset = () => {
+    setFileName(null);
+    setResult(null);
+    setStatus("idle");
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  return (
+    <section className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-4">
+      <header>
+        <h2 className="text-2xl font-semibold text-on-surface">识别音频文件中的和弦</h2>
+        <p className="text-base text-on-surface-variant mt-1">
+          拖入音频文件，浏览器会在本地分析音高内容，检测出完整的和弦进行——每个和弦都带置信度。文件不会上传。
+        </p>
+      </header>
+
+      {status !== "done" ? (
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragEnter={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            setDragging(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            const file = e.dataTransfer.files?.[0];
+            if (file) void handleFile(file);
+          }}
+          onClick={() => {
+            if (status !== "analyzing") inputRef.current?.click();
+          }}
+          role="button"
+          aria-disabled={status === "analyzing"}
+          className={`flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 text-center transition-colors cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 ${
+            status === "error"
+              ? "border-error bg-[#ffdad6]/40"
+              : dragging
+                ? "border-[#2563EB] bg-[#eff4ff] ring-2 ring-[#2563EB]/30"
+                : "border-outline-variant bg-[#FAF7F2] hover:border-[#2563EB]/60 hover:bg-[#eff4ff]/60"
+          }`}
+        >
+          {status === "analyzing" ? (
+            <div className="flex flex-col items-center gap-3" aria-live="polite">
+              <span
+                className="w-8 h-8 rounded-full border-[3px] border-[#c2c6d6] border-t-[#2563EB] animate-spin"
+                aria-hidden="true"
+              />
+              <p className="text-base text-primary font-medium">分析中…</p>
+              {fileName && <p className="text-xs text-on-surface-variant truncate">{fileName}</p>}
+            </div>
+          ) : (
+            <>
+              <svg className="w-8 h-8 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9m0 0l-3 3m3-3l3 3M4 20h16" />
+              </svg>
+              <p className="text-sm text-on-surface-variant">
+                把音频文件拖到这里的任意位置，或{" "}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    inputRef.current?.click();
+                  }}
+                  className="text-primary font-medium hover:underline"
+                >
+                  选择文件
+                </button>
+              </p>
+              <input
+                ref={inputRef}
+                type="file"
+                accept="audio/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void handleFile(file);
+                }}
+              />
+              {status === "error" && (
+                <p
+                  className="text-sm text-error bg-error-container text-on-error-container rounded-lg px-3 py-2 border border-error/30"
+                  role="alert"
+                >
+                  抱歉，无法分析该文件，请尝试其他音频格式。
+                </p>
+              )}
+              {fileName && status === "idle" && (
+                <p className="text-xs text-on-surface-variant">{fileName}</p>
+              )}
+            </>
+          )}
+        </div>
+      ) : (
+        result && (
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-[#FAF7F2] rounded-lg border border-outline-variant/30 p-6 text-center">
+                <div className="text-4xl font-bold text-primary">{result.key || "—"}</div>
+                <div className="text-sm text-on-surface-variant mt-1">估计调性</div>
+                <div className={`text-sm font-medium mt-2 ${confidenceClass(result.confidence)}`}>
+                  置信度：{confidenceText(result.confidence)}
+                </div>
+                {fileName && (
+                  <div className="text-xs text-on-surface-variant mt-2 truncate">{fileName}</div>
+                )}
+              </div>
+              <div className="bg-[#FAF7F2] rounded-lg border border-outline-variant/30 p-6 text-center">
+                <div className="text-4xl font-bold text-on-surface tabular-nums">
+                  {result.chords.length}
+                </div>
+                <div className="text-sm text-on-surface-variant mt-1">检测到的和弦段数</div>
+                <div className="text-xs text-on-surface-variant mt-2">
+                  分析时长 {formatTime(result.duration)}
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <div className="text-sm font-medium text-on-surface">检测到的和弦进行</div>
+              <ol className="flex flex-col gap-2">
+                {result.chords.map((chord, i) => (
+                  <li
+                    key={`${chord.symbol}-${chord.start}-${i}`}
+                    className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-[#FAF7F2] rounded-lg border border-outline-variant/30 px-4 py-3"
+                  >
+                    <span className="text-xl font-semibold text-primary w-20">{chord.symbol}</span>
+                    <span className="text-sm text-on-surface-variant">
+                      {QUALITY_LABEL[chord.quality] ?? chord.quality}
+                    </span>
+                    <span className="text-xs text-on-surface-variant tabular-nums">
+                      {formatTime(chord.start)} – {formatTime(chord.end)}（{chord.duration.toFixed(1)} 秒）
+                    </span>
+                    <span className={`text-xs font-medium ml-auto ${confidenceClass(chord.confidence)}`}>
+                      置信度：{confidenceText(chord.confidence)}（{Math.round(chord.confidence * 100)}%）
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        )
+      )}
+
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-xs text-on-surface-variant">
+          文件仅在浏览器本地解码与分析，不会离开你的设备。
+        </p>
+        {status === "done" && (
+          <button
+            onClick={reset}
+            className="text-sm font-medium text-primary border border-primary rounded-lg px-4 py-2 hover:bg-primary/5 transition-colors shrink-0"
+          >
+            分析另一个文件
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -97,7 +322,7 @@ export default function ChordFinderPageZh() {
 
         {/* Tool */}
         <section>
-          <ChordFinder locale="zh" />
+          <ChordFinderTool />
         </section>
 
         {/* Guide */}
@@ -145,10 +370,7 @@ export default function ChordFinderPageZh() {
             <p className="text-base text-on-surface-variant">
               用调性查找工具确认歌曲的调与 Camelot 码，配合和弦进行更快还原整首歌。
             </p>
-            <Link
-              href="/zh/key-finder"
-              className="text-primary font-medium text-sm hover:underline"
-            >
+            <Link href="/zh/key-finder" className="text-primary font-medium text-sm hover:underline">
               打开调性查找 →
             </Link>
           </div>
@@ -157,10 +379,7 @@ export default function ChordFinderPageZh() {
             <p className="text-base text-on-surface-variant">
               知道和弦与调之后，用 BPM 查找器测出速度，就能按原速练习或串接。
             </p>
-            <Link
-              href="/zh/bpm-finder"
-              className="text-primary font-medium text-sm hover:underline"
-            >
+            <Link href="/zh/bpm-finder" className="text-primary font-medium text-sm hover:underline">
               打开 BPM 查找器 →
             </Link>
           </div>
