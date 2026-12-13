@@ -3,12 +3,21 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
-function HeroIllustration({ label }: { label: string }) {
+function HeroIllustration({ src, alt }: { src: string; alt: string }) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="w-full h-auto object-contain max-h-[400px] rounded-lg"
+    />
+  );
+}
+
+function HeroIllustrationLegacy() {
   return (
     <svg
       viewBox="0 0 400 240"
       role="img"
-      aria-label={label}
       className="w-full h-auto object-contain max-h-[400px] rounded-lg"
     >
       <rect x="0" y="0" width="400" height="240" rx="12" fill="#F8F9FF" />
@@ -145,7 +154,10 @@ export default function HomePage() {
             </div>
           </div>
           <div className="flex justify-center items-center p-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
-            <HeroIllustration label="Jianpu numbers 1, 2, 3 mapping onto staff notation notes" />
+            <HeroIllustration
+              src="/images/notabridge-hero-transparent.png"
+              alt="Illustration of jianpu numbered notation 1, 2, 3 bridging over to standard staff notation notes"
+            />
           </div>
         </section>
 
