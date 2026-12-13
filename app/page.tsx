@@ -140,9 +140,11 @@ export default function HomePage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
             </Link>
+            </div>
+            <div className="flex justify-center items-center p-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
+              <HeroIllustration label="Jianpu numbers 1, 2, 3 mapping onto staff notation notes" />
+            </div>
           </div>
-          <div className="flex justify-center items-center p-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
-            <HeroIllustration label="Jianpu numbers 1, 2, 3 mapping onto staff notation notes" />
           </div>
         </section>
 
