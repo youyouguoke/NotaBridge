@@ -27,6 +27,9 @@ export default function Footer() {
           <Link href={isZh ? "/zh/key-finder" : "/key-finder"} className="hover:text-primary transition-colors">
             {isZh ? "调性查找" : "Key Finder"}
           </Link>
+          <Link href={isZh ? "/zh/chord-finder" : "/chord-finder"} className="hover:text-primary transition-colors">
+            {isZh ? "和弦识别" : "Chord Finder"}
+          </Link>
           <Link href={isZh ? "/zh/privacy" : "/privacy"} className="hover:text-primary transition-colors">
             {isZh ? "隐私政策" : "Privacy Policy"}
           </Link>
