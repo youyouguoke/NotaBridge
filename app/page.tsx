@@ -3,22 +3,21 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
-function HeroIllustration({ label, src }: { label: string; src: string }) {
+function HeroIllustration({ src, alt }: { src: string; alt: string }) {
   return (
     <img
       src={src}
-      alt={label}
+      alt={alt}
       className="w-full h-auto object-contain max-h-[400px] rounded-lg"
     />
   );
 }
 
-function HeroIllustrationLegacy({ label }: { label: string }) {
+function HeroIllustrationLegacy() {
   return (
     <svg
       viewBox="0 0 400 240"
       role="img"
-      aria-label={label}
       className="w-full h-auto object-contain max-h-[400px] rounded-lg"
     >
       <rect x="0" y="0" width="400" height="240" rx="12" fill="#F8F9FF" />
