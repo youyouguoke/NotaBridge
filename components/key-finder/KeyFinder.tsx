@@ -253,23 +253,46 @@ export default function KeyFinder({ locale = "en" }: { locale?: "en" | "zh" }) {
             e.preventDefault();
             setDragging(true);
           }}
-          onDragLeave={() => setDragging(false)}
+          onDragEnter={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            setDragging(false);
+          }}
           onDrop={(e) => {
             e.preventDefault();
             setDragging(false);
             const file = e.dataTransfer.files?.[0];
             if (file) void handleFile(file);
           }}
-          className={`flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
-            dragging ? "border-[#2563EB] bg-[#eff4ff]" : "border-outline-variant bg-[#FAF7F2]"
+          onClick={() => {
+            if (status !== "analyzing") inputRef.current?.click();
+          }}
+          role="button"
+          aria-disabled={status === "analyzing"}
+          className={`flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-8 text-center transition-colors cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 ${
+            status === "error"
+              ? "border-error bg-[#ffdad6]/40"
+              : dragging
+                ? "border-[#2563EB] bg-[#eff4ff] ring-2 ring-[#2563EB]/30"
+                : "border-outline-variant bg-[#FAF7F2] hover:border-[#2563EB]/60 hover:bg-[#eff4ff]/60"
           }`}
         >
           {status === "analyzing" ? (
-            <p className="text-base text-primary font-medium animate-pulse">{t.analyzing}</p>
+            <div className="flex flex-col items-center gap-3" aria-live="polite">
+              <span
+                className="w-8 h-8 rounded-full border-[3px] border-[#c2c6d6] border-t-[#2563EB] animate-spin"
+                aria-hidden="true"
+              />
+              <p className="text-base text-primary font-medium">{t.analyzing}</p>
+              {fileName && <p className="text-xs text-on-surface-variant truncate">{fileName}</p>}
+            </div>
           ) : (
             <>
               <svg className="w-8 h-8 text-on-surface-variant" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19a3 3 0 11-6 0 3 3 0 016 0zm12-3a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9m0 0l-3 3m3-3l3 3M4 20h16" />
               </svg>
               <p className="text-sm text-on-surface-variant">
                 {t.dropHint}{" "}
@@ -290,7 +313,14 @@ export default function KeyFinder({ locale = "en" }: { locale?: "en" | "zh" }) {
                   if (file) void handleFile(file);
                 }}
               />
-              {status === "error" && <p className="text-sm text-error">{t.errorDecode}</p>}
+              {status === "error" && (
+                <p
+                  className="text-sm text-error bg-error-container text-on-error-container rounded-lg px-3 py-2 border border-error/30"
+                  role="alert"
+                >
+                  {t.errorDecode}
+                </p>
+              )}
               {fileName && status === "idle" && (
                 <p className="text-xs text-on-surface-variant">{fileName}</p>
               )}
