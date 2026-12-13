@@ -2,6 +2,11 @@
   "analyticsTags": {
     "ga4": "G-BZSDL4T0KB",
     "clarity": "zqp16gzy9y",
-    "gtm": "GTM-P75KTX4Z"
+    "cloudflare": "b26b48cc294c47a4af3c3902788e78fb",
+    "gtm": "GTM-P75KTX4Z",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "notabridge.app"
+    }
   }
 }
