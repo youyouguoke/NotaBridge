@@ -9,6 +9,7 @@ import JianpuRenderer, { JianpuRendererRef } from "./JianpuRenderer";
 import StaffRenderer, { StaffRendererRef } from "./StaffRenderer";
 import ExportToolbar from "./ExportToolbar";
 import SyntaxGuide from "./SyntaxGuide";
+import SymbolPanel from "./SymbolPanel";
 import KeyHint from "./KeyHint";
 import Link from "next/link";
 import { trackEvent } from "@/app/Analytics";
@@ -82,6 +83,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
   const [view, setView] = useState<"numbered" | "staff" | "compare">("numbered");
   const [errors, setErrors] = useState<string[]>([]);
 
+  const notationRef = useRef<HTMLTextAreaElement | null>(null);
   const jianpuRef = useRef<JianpuRendererRef | null>(null);
   const staffRef = useRef<StaffRendererRef | null>(null);
 
@@ -169,7 +171,27 @@ export default function Converter({ locale = "en" }: ConverterProps) {
             <KeyHint keyTonic={key} locale={locale} />
 
             <div className="flex-grow flex flex-col gap-2">
+              <SymbolPanel
+                locale={locale}
+                onInsert={(char) => {
+                  const el = notationRef.current;
+                  if (!el) {
+                    setSource((prev) => prev + char);
+                    return;
+                  }
+                  const start = el.selectionStart ?? source.length;
+                  const end = el.selectionEnd ?? source.length;
+                  const next = source.slice(0, start) + char + source.slice(end);
+                  setSource(next);
+                  const caret = start + char.length;
+                  requestAnimationFrame(() => {
+                    el.focus();
+                    el.setSelectionRange(caret, caret);
+                  });
+                }}
+              />
               <textarea
+                ref={notationRef}
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
                 className="flex-grow min-h-[160px] w-full bg-surface-container-lowest border border-outline-variant rounded-lg p-4 font-mono text-lg resize-none focus:border-primary focus:ring-1 focus:ring-primary outline-none"
