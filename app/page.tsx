@@ -3,10 +3,46 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
+function HeroIllustration({ label }: { label: string }) {
+  return (
+    <svg
+      viewBox="0 0 400 240"
+      role="img"
+      aria-label={label}
+      className="w-full h-auto object-contain max-h-[400px] rounded-lg"
+    >
+      <rect x="0" y="0" width="400" height="240" rx="12" fill="#F8F9FF" />
+      {/* Jianpu digits */}
+      <text x="90" y="50" textAnchor="middle" fontSize="26" fontWeight="700" fill="#2563EB">1</text>
+      <text x="190" y="50" textAnchor="middle" fontSize="26" fontWeight="700" fill="#2563EB">2</text>
+      <text x="290" y="50" textAnchor="middle" fontSize="26" fontWeight="700" fill="#2563EB">3</text>
+      {/* Connectors to staff notes */}
+      <line x1="90" y1="62" x2="90" y2="114" stroke="#ADC6FF" strokeWidth="2" strokeDasharray="4 5" />
+      <line x1="190" y1="62" x2="190" y2="106" stroke="#ADC6FF" strokeWidth="2" strokeDasharray="4 5" />
+      <line x1="290" y1="62" x2="290" y2="98" stroke="#ADC6FF" strokeWidth="2" strokeDasharray="4 5" />
+      {/* Staff lines */}
+      <line x1="40" y1="120" x2="360" y2="120" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="136" x2="360" y2="136" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="152" x2="360" y2="152" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="168" x2="360" y2="168" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="184" x2="360" y2="184" stroke="#C2C6D6" strokeWidth="1.5" />
+      {/* Notes with stems */}
+      <ellipse cx="90" cy="128" rx="9" ry="7" fill="#121C2A" />
+      <line x1="98" y1="128" x2="98" y2="88" stroke="#121C2A" strokeWidth="2" />
+      <ellipse cx="190" cy="120" rx="9" ry="7" fill="#121C2A" />
+      <line x1="198" y1="120" x2="198" y2="80" stroke="#121C2A" strokeWidth="2" />
+      <ellipse cx="290" cy="112" rx="9" ry="7" fill="#121C2A" />
+      <line x1="298" y1="112" x2="298" y2="72" stroke="#121C2A" strokeWidth="2" />
+      {/* Caption */}
+      <text x="200" y="214" textAnchor="middle" fontSize="14" fontWeight="600" fill="#424754">1 · 2 · 3 → C · D · E</text>
+    </svg>
+  );
+}
+
 const siteUrl = "https://notabridge.app";
 const title = "NotaBridge — Numbered Notation to Sheet Music Converter & Music Tools";
 const description =
-  "NotaBridge converts 简谱 numbered notation into staff notation and MusicXML sheet music, plus a browser-based key finder and BPM finder. Free, no account required.";
+  "NotaBridge converts jianpu (numbered) notation into staff notation and MusicXML sheet music, plus a browser-based key finder and BPM finder. Free, no account required.";
 
 export const metadata: Metadata = {
   title,
@@ -37,7 +73,7 @@ const TOOLS = [
   {
     href: "/convert",
     name: "Notation Converter",
-    body: "Type 简谱 numbered notation and see it rendered as standard staff notation instantly. Pick the key, time signature and tempo, add lyrics, compare both systems side by side, and export a PNG of the score. Numbered → Staff works today; the reverse direction is on the roadmap.",
+    body: "Type jianpu numbered notation and see it rendered as standard staff notation instantly. Pick the key, time signature and tempo, add lyrics, compare both systems side by side, and export a PNG of the score. Numbered → Staff works today; the reverse direction is on the roadmap.",
   },
   {
     href: "/key-finder",
@@ -47,7 +83,7 @@ const TOOLS = [
   {
     href: "/numbered-notation-to-staff-notation",
     name: "Numbered Notation to Staff Notation",
-    body: "New to jianpu? Learn how numbered notation maps onto the staff — pitch, octaves, rhythm and key signatures — with a worked example that turns a line of 简谱 into readable sheet music.",
+    body: "New to jianpu? Learn how numbered notation maps onto the staff — pitch, octaves, rhythm and key signatures — with a worked example that turns a line of jianpu into readable sheet music.",
   },
   {
     href: "/numbered-notation-symbols",
@@ -86,8 +122,9 @@ export default function HomePage() {
       <Header />
       <main className="flex-grow flex flex-col max-w-[1280px] mx-auto w-full px-4 md:px-16 py-12 gap-12">
         {/* Hero */}
-        <section className="flex flex-col gap-4 max-w-3xl">
-          <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">\            NotaBridge turns 简谱 numbered notation into sheet music you can read, print and share.
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div className="flex flex-col gap-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">\            NotaBridge turns jianpu (numbered) notation into sheet music you can read, print and share.
           </h1>
           <p className="text-lg text-on-surface-variant">\            Type numbered notation, pick a key and tempo, and instantly get standard staff
             notation with a side-by-side comparison — or drop in an audio file to find its key
@@ -103,6 +140,9 @@ export default function HomePage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
             </Link>
+          </div>
+          <div className="flex justify-center items-center p-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
+            <HeroIllustration label="Jianpu numbers 1, 2, 3 mapping onto staff notation notes" />
           </div>
         </section>
 

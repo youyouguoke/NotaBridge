@@ -2,6 +2,37 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
+function HeroIllustrationZh() {
+  return (
+    <svg
+      viewBox="0 0 400 240"
+      role="img"
+      aria-label="简谱数字 1、2、3 对应五线谱音符的插图"
+      className="w-full h-auto object-contain max-h-[400px] rounded-lg"
+    >
+      <rect x="0" y="0" width="400" height="240" rx="12" fill="#F8F9FF" />
+      <text x="90" y="50" textAnchor="middle" fontSize="26" fontWeight="700" fill="#2563EB">1</text>
+      <text x="190" y="50" textAnchor="middle" fontSize="26" fontWeight="700" fill="#2563EB">2</text>
+      <text x="290" y="50" textAnchor="middle" fontSize="26" fontWeight="700" fill="#2563EB">3</text>
+      <line x1="90" y1="62" x2="90" y2="114" stroke="#ADC6FF" strokeWidth="2" strokeDasharray="4 5" />
+      <line x1="190" y1="62" x2="190" y2="106" stroke="#ADC6FF" strokeWidth="2" strokeDasharray="4 5" />
+      <line x1="290" y1="62" x2="290" y2="98" stroke="#ADC6FF" strokeWidth="2" strokeDasharray="4 5" />
+      <line x1="40" y1="120" x2="360" y2="120" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="136" x2="360" y2="136" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="152" x2="360" y2="152" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="168" x2="360" y2="168" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="184" x2="360" y2="184" stroke="#C2C6D6" strokeWidth="1.5" />
+      <ellipse cx="90" cy="128" rx="9" ry="7" fill="#121C2A" />
+      <line x1="98" y1="128" x2="98" y2="88" stroke="#121C2A" strokeWidth="2" />
+      <ellipse cx="190" cy="120" rx="9" ry="7" fill="#121C2A" />
+      <line x1="198" y1="120" x2="198" y2="80" stroke="#121C2A" strokeWidth="2" />
+      <ellipse cx="290" cy="112" rx="9" ry="7" fill="#121C2A" />
+      <line x1="298" y1="112" x2="298" y2="72" stroke="#121C2A" strokeWidth="2" />
+      <text x="200" y="214" textAnchor="middle" fontSize="14" fontWeight="600" fill="#424754">1 · 2 · 3 → C · D · E</text>
+    </svg>
+  );
+}
+
 export const metadata = {
   title: "NotaBridge 谱桥 - 在线简谱转五线谱与乐谱工具",
   description:
@@ -84,11 +115,7 @@ export default function HomePageZh() {
             </div>
           </div>
           <div className="flex justify-center items-center p-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
-            <img
-              src="/images/hero-zh.png"
-              alt="简谱与五线谱对照的音乐教材风格插图"
-              className="w-full h-auto object-contain max-h-[400px] rounded-lg"
-            />
+            <HeroIllustrationZh />
           </div>
         </section>
 
