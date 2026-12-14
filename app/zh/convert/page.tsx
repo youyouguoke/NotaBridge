@@ -12,7 +12,7 @@ export const metadata = {
 const TWINKLE_NOTATION =
   "1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 - | 5 5 4 4 | 3 3 2 - | 5 5 4 4 | 3 3 2 - | 1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -";
 const TWINKLE_LYRICS =
-  "一 闪 一 闪 亮 | 晶 晶 满 天 都 | 是 小 星 星 挂 | 在 天 上 放 光 明 | 一 闪 一 闪 亮 | 晶 晶 满 天 都 | 是 小 星 星 挂 | 在 天 上 放 光 明 | 一 闪 一 闪 亮 | 晶 晶 满 天 都 | 是 小 星 星 挂 | 在 天 上 放 光 明";
+  "Twin kle twin kle lit tle star | How I won der what you are | Up a bove the world so high | Like a dia mond in the sky | Twin kle twin kle lit tle star | How I won der what you are | Twin kle twin kle lit tle star | How I won der what you are | Twin kle twin kle lit tle star | How I won der what you are | Twin kle twin kle lit tle star | How I won der what you are";
 
 function twinkleScore(): ScoreAST {
   const result = parseJianpuWithErrors(TWINKLE_NOTATION, {
