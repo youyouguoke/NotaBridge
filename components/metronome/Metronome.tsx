@@ -136,6 +136,7 @@ export default function Metronome({ locale = "en" }: { locale?: "en" | "zh" }) {
 
   useEffect(() => () => stop(), [stop]);
 
+  const tapsRef = useRef<number[]>([]);
   const registerTap = useCallback(() => {
     const next = addTap(tapsRef.current, performance.now());
     tapsRef.current = next;
@@ -143,7 +144,6 @@ export default function Metronome({ locale = "en" }: { locale?: "en" | "zh" }) {
     const detected = tapsToBpm(next);
     if (detected !== null) setBpm(detected);
   }, []);
-  const tapsRef = useRef<number[]>([]);
 
   const resetTaps = useCallback(() => {
     tapsRef.current = [];
@@ -309,3 +309,4 @@ export default function Metronome({ locale = "en" }: { locale?: "en" | "zh" }) {
       </div>
     </section>
   );
+}
