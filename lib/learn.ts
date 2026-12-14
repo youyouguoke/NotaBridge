@@ -190,9 +190,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
   },
-];
-
-{
+  {
     slug: "reading-jianpu-symbols",
     title: "Reading Jianpu Symbol by Symbol",
     titleZh: "逐符号读懂简谱",
