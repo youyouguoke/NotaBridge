@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { SONGS } from "@/lib/songs";
 import { LESSONS } from "@/lib/learn";
 
+// Required for output: 'export' — metadata routes must be statically generated.
+export const dynamic = "force-static";
+
 const BASE_URL = "https://notabridge.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
