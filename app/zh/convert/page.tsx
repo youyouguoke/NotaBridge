@@ -1,14 +1,13 @@
 import Link from "next/link";
 import Converter from "@/components/music/Converter";
-import JianpuRenderer from "@/components/music/JianpuRenderer";
-import StaffRenderer from "@/components/music/StaffRenderer";
 import Footer from "@/components/layout/Footer";
+import StaffRenderer from "@/components/music/StaffRenderer";
 import { parseJianpuWithErrors } from "@/lib/music-engine/parser/parser";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 
 export const metadata = {
-  title: "转换器 | NotaBridge 谱桥 - 简谱转五线谱",
-  description: "在线简谱转五线谱工具。输入数字简谱，自动生成标准五线谱。支持简谱、五线谱和对照视图。五线谱转简谱功能即将上线。",
+  title: "简谱转五线谱转换器 | NotaBridge 谱桥",
+  description: "输入数字简谱，立即生成五线谱。本页讲解转换器如何读取你的输入、高低音点如何变调、调号拍号怎么写，并附小星星完整示例与导出说明。",
 };
 
 const TWINKLE_NOTATION =
@@ -34,54 +33,41 @@ function twinkleScore(): ScoreAST {
   };
 }
 
-const CHEAT_SHEET = [
-  { symbol: "1 - 7", desc: "音符" },
-  { symbol: "1_", desc: "八分音符" },
-  { symbol: "1__", desc: "十六分音符" },
-  { symbol: "1-", desc: "二分音符" },
-  { symbol: "1--", desc: "全音符" },
-  { symbol: "0", desc: "休止符" },
-  { symbol: "1'", desc: "高音" },
-  { symbol: "1,", desc: "低音" },
-  { symbol: "1.", desc: "附点音符" },
-  { symbol: "|", desc: "小节线" },
-];
-
 const STEPS = [
   {
-    title: "第一步：输入数字简谱",
-    body: "用数字 1–7 表示音符，每个数字占一拍，用 | 划分小节，用 _ 表示八分音符，用 - 延长音。工具随输入实时解析，无需点击提交按钮。",
+    title: "把数字粘进来",
+    body: "每个数字之间用空格隔开，一小节结束打一个 |。输入框边打边解析，谱子随每一次按键实时更新，不需要点任何提交按钮。",
   },
   {
-    title: "第二步：设置调号、拍号与速度",
-    body: "选择调号（C、G、D、F、Bb）、拍号（4/4、3/4、2/4、6/8）和速度。简谱是首调记谱：你选的调号决定 1 的音高，例如 C 调中 1 = C，G 调中 1 = G。",
+    title: "定调、定拍、定速度",
+    body: "简谱是首调记谱：你选的调决定 1 落在哪个音高。在 C、G、D、F、Bb 里选调号，在 4/4、3/4、2/4、6/8 里选拍号，再填一个速度，然后去看五线谱输出。",
   },
   {
-    title: "第三步：对照查看并导出",
-    body: "在简谱、五线谱、对照三个标签之间切换，查看同一旋律的两种记谱。鼠标悬停音符即可在两谱间对应，满意后可分别导出 PNG 图片。",
+    title: "看谱、对照、存图",
+    body: "简谱、五线谱、对照三个标签显示的是同一段音乐，鼠标悬停一个音符，另一边的对应音符会同时高亮。两种谱都可以各自导出成 PNG 图片，满意了随时保存。",
   },
 ];
 
 const FAQ = [
   {
-    q: "转换器是免费的吗？",
-    a: "是。简谱转五线谱、切换视图、导出 PNG 均免费，无需注册账号。",
+    q: "输入框里到底能打哪些符号？",
+    a: "空格分隔的数字 1–7 表示音符，0 表示休止符。数字后加 _ 缩短时值（1_ 八分音符），加 __ 再缩短（1__ 十六分音符），加 - 延长一拍（1- 二分音符、1-- 全音符），加 . 变附点（1.），加 ' 或 , 升降一个八度，| 画小节线。解析不了的记号会列在谱子上方的红色错误框里，照着改就行。",
   },
   {
-    q: "工具支持哪些简谱记号？",
-    a: "数字 1–7 表示音符，0 为休止符，_ 和 __ 表示八分、十六分音符，- 表示延长音，. 表示附点，' 和 , 表示高八度、低八度，| 为小节线。完整列表见上方速查表和工具内的语法速查。",
+    q: "换调之后旋律听起来不对，是哪里出了问题？",
+    a: "数字永远代表唱名而不是固定音高。从 C 调切到 G 调，整段旋律会上移纯五度，因为 1 现在唱 G。如果谱子是从歌本上抄的，保留它标注的 1 = X，在这里选对应的调即可。",
   },
   {
-    q: "调号对输入有什么影响？",
-    a: "简谱按唱名记谱。选 C 调时 1 唱作 C；选 G 调时同样的数字整体升高纯五度。请按你实际演唱或演奏的调来选择。",
+    q: "歌词是怎么对上音符的？",
+    a: "一个音符对应一个字，字与字之间用空格分开，小节之间同样用 | 分隔，与简谱的写法完全一致。解析器按顺序把字挂到音符上，并在简谱和五线谱两个视图的音符下方同时显示。",
   },
   {
-    q: "可以给谱子加歌词吗？",
-    a: "可以。在歌词框中按空格分隔字词，每个字对应一个音符，小节之间同样用 | 分隔，歌词会显示在两种视图的音符下方。",
+    q: "两种谱能分开保存吗？",
+    a: "可以。简谱视图和五线谱视图各有一个下载按钮，简谱 PNG 和五线谱 PNG 会存成两个文件。在对照视图下，两个下载按钮同时可用。",
   },
   {
-    q: "支持五线谱转简谱吗？",
-    a: "暂不支持。目前简谱转五线谱功能完整可用；五线谱转简谱在开发计划中，可在首页加入等候名单，上线后我们会第一时间通知你。",
+    q: "有符号被标红说不认识，怎么办？",
+    a: "错误框会点名它读不了的记号。本工具接受的全部符号都在下方链接的符号参考页里有逐一说明，对照那张表检查输入，通常一次就能改对。",
   },
 ];
 
@@ -93,7 +79,7 @@ export default function ConvertPageZh() {
       <Converter locale="zh" />
       <main className="max-w-[1280px] mx-auto w-full px-4 md:px-16 pb-16 space-y-12">
         <section className="space-y-6">
-          <h2 className="text-2xl font-semibold text-on-surface">三步完成简谱转五线谱</h2>
+          <h2 className="text-2xl font-semibold text-on-surface">在本页转换：三步就够</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {STEPS.map((step) => (
               <div key={step.title} className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
@@ -105,17 +91,17 @@ export default function ConvertPageZh() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-2xl font-semibold text-on-surface">真实示例：小星星（Twinkle Twinkle Little Star）</h2>
+          <h2 className="text-2xl font-semibold text-on-surface">真实示例：《小星星》C 调全曲</h2>
           <p className="text-base text-on-surface-variant leading-relaxed">
-            下面是《小星星》全曲的 C 调、4/4、速度 72 示例——把这段输入粘贴到上方工具里，就能得到同样的结果。
+            这是 C 调、4/4、速度 72、带歌词的完整第一段。把下面的简谱粘到页面顶部的转换器里，你会得到和这里一模一样的五线谱——旋律、节奏、音符下方的歌词全部一致。
           </p>
           <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm space-y-6">
             <div>
-              <h3 className="text-lg font-semibold text-on-surface mb-2">输入：数字简谱</h3>
+              <h3 className="text-lg font-semibold text-on-surface mb-2">你输入的简谱</h3>
               <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{TWINKLE_NOTATION}</pre>
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-on-surface mb-2">输出：渲染出的五线谱</h3>
+              <h3 className="text-lg font-semibold text-on-surface mb-2">工具渲染出的五线谱</h3>
               <div className="flex justify-center">
                 <StaffRenderer score={score} />
               </div>
@@ -124,27 +110,47 @@ export default function ConvertPageZh() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-2xl font-semibold text-on-surface">记号速查表</h2>
+          <h2 className="text-2xl font-semibold text-on-surface">转换器如何读你的输入</h2>
           <p className="text-base text-on-surface-variant leading-relaxed">
-            转换器支持的全部记号，一张表看懂。
+            解析器把你的文本当成一串空格分隔的记号，一个记号占一拍，并逐字符读入每个记号：
           </p>
           <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-sm">
-              {CHEAT_SHEET.map((row) => (
-                <div
-                  key={row.symbol}
-                  className="flex items-center justify-between bg-surface-container-lowest rounded px-3 py-2 border border-outline-variant/30"
-                >
-                  <code className="font-mono text-on-surface font-semibold">{row.symbol}</code>
-                  <span className="text-on-surface-variant text-xs">{row.desc}</span>
-                </div>
-              ))}
-            </div>
+            <ul className="space-y-3 text-base text-on-surface-variant leading-relaxed list-disc pl-5">
+              <li><strong className="text-on-surface">数字 1–7</strong> 表示唱名；<strong className="text-on-surface">0</strong> 表示休止符。</li>
+              <li>数字后的 <strong className="text-on-surface">_</strong> 把时值减半（1_ 八分音符），<strong className="text-on-surface">__</strong> 再减半（1__ 十六分音符）。</li>
+              <li>数字后的 <strong className="text-on-surface">-</strong> 每个延长一拍（1- 二分音符，1-- 全音符）。</li>
+              <li>数字后的 <strong className="text-on-surface">.</strong> 表示附点，时值变为一倍半（1.）。</li>
+              <li><strong className="text-on-surface">'</strong> 和 <strong className="text-on-surface">,</strong> 把音符升高或降低一个八度（1' 或 1,）。</li>
+              <li><strong className="text-on-surface">|</strong> 画出小节线，本身不占时值。</li>
+              <li><strong className="text-on-surface">歌词</strong>按顺序逐音符对应，一字一音，小节之间同样用 | 分隔。</li>
+            </ul>
           </div>
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-2xl font-semibold text-on-surface">常见问题</h2>
+          <h2 className="text-2xl font-semibold text-on-surface">数字变音符：1' 和 1, 到底变了什么</h2>
+          <p className="text-base text-on-surface-variant leading-relaxed">
+            简谱里写在数字上方的点表示升高一个八度，写在下方的点表示降低一个八度；因为上下加点不方便打字，本转换器用 <code className="font-mono">1'</code> 代表上方加点、<code className="font-mono">1,</code> 代表下方加点。落到五线谱上，这体现为音符在线谱上的位置：调号决定 1 坐在哪条线或哪一间，每加一个八度点，位置整体移动一个八度。两个点可以叠加——1'' 比 1 高两个八度——2 到 7 的每个数字同样适用。乐句跳音区时，每个离开本八度的音符都要单独加点；转换器不会把上一个音符的八度自动延续到下一个音符。
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold text-on-surface">记号速查：看符号页，不在本页重复表格</h2>
+          <p className="text-base text-on-surface-variant leading-relaxed">
+            本转换器接受的每一个记号——时值下划线、八度点、延长线、附点、休止符、升降记号、小节线——都在{" "}
+            <Link href="/numbered-notation-symbols" className="text-primary hover:underline">
+              简谱符号参考页
+            </Link>{" "}
+            里逐一列出，并附五线谱对应写法和示例。想看一篇完整的「一行简谱如何变成五线谱」的讲解，也可以读{" "}
+            <Link href="/numbered-notation-to-staff-notation" className="text-primary hover:underline">
+              简谱转五线谱入门指南
+            </Link>
+            。转换器内部自带的语法速查同样覆盖这些输入规则，边打边查即可。
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold text-on-surface">关于这个转换器的疑问</h2>
           <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm space-y-5">
             {FAQ.map((item) => (
               <div key={item.q}>
@@ -155,31 +161,23 @@ export default function ConvertPageZh() {
           </div>
         </section>
 
-        <section className="space-y-4">
-          <h2 className="text-2xl font-semibold text-on-surface">继续探索</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Link
-              href="/zh/compare"
-              className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm hover:border-[#2563EB] transition-colors group flex flex-col gap-2"
-            >
-              <h3 className="text-lg font-semibold text-on-surface group-hover:text-[#2563EB] transition-colors">谱例库</h3>
-              <p className="text-base text-on-surface-variant leading-relaxed">
-                浏览真实曲目的简谱与五线谱对照示例，看看转换器输出在实际歌曲中的样子。
-              </p>
-            </Link>
-            <Link
-              href="/zh/learn"
-              className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm hover:border-[#2563EB] transition-colors group flex flex-col gap-2"
-            >
-              <h3 className="text-lg font-semibold text-on-surface group-hover:text-[#2563EB] transition-colors">学习中心</h3>
-              <p className="text-base text-on-surface-variant leading-relaxed">
-                免费学习简谱与五线谱：音高、八度、节奏与调号，配合实例讲解。
-              </p>
-            </Link>
-          </div>
+        <section className="bg-white rounded-2xl p-8 border border-[#E5E7EB] shadow-sm flex flex-col items-center text-center gap-4">
+          <h2 className="text-2xl font-semibold text-on-surface">回到工具：换个调、换个拍，再试一次</h2>
+          <p className="text-base text-on-surface-variant max-w-2xl">
+            转换器就在本页顶部。改几个数字，换一个调或换一个拍号，五线谱会当场重排——满意哪个视图就导出哪张 PNG。
+          </p>
+          <Link
+            href="/zh/convert"
+            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
+          >
+            回到转换器
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </Link>
         </section>
 
-        <p className="text-xs text-on-surface-variant">最近更新：2026-12-12</p>
+        <p className="text-xs text-on-surface-variant">最近更新：2026-12-14</p>
       </main>
       <Footer />
     </>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { detectChordsFromBlob, type DetectedChord } from "@/lib/chord-finder";
@@ -245,53 +244,62 @@ const jsonLd = {
   },
 };
 
-const guideCards = [
+const steps = [
+  "把音频文件拖进页面上方的识别框，或点「选择文件」从设备里挑一个。解码立刻开始，全程留在本机。",
+  "稍等几秒，浏览器会把录音转成色度特征，并逐帧与八类和弦模板做匹配。",
+  "读取结果：一段带时间标记的和弦进行、一个估计调性，以及每个和弦各自的置信度。某段看起来不对，就截一段更干净的音频重新识别。",
+];
+
+const symbolTable: { symbol: string; name: string; notes: string }[] = [
+  { symbol: "C", name: "大三和弦（无后缀）", notes: "C E G" },
+  { symbol: "Am", name: "小三和弦（m）", notes: "A C E" },
+  { symbol: "G7", name: "属七和弦（7）", notes: "G B D F" },
+  { symbol: "Cmaj7", name: "大七和弦（maj7）", notes: "C E G B" },
+  { symbol: "Dm7", name: "小七和弦（m7）", notes: "D F A C" },
+  { symbol: "Bdim", name: "减三和弦（dim）", notes: "B D F" },
+  { symbol: "Dsus2", name: "挂二和弦（sus2）", notes: "D E A" },
+  { symbol: "Gsus4", name: "挂四和弦（sus4）", notes: "G C D" },
+];
+
+const audioTips = [
   {
-    title: "怎么读和弦进行",
-    body: "工具按时间顺序列出检测到的和弦（如 C–G–Am–F）。这是流行音乐最常见的走向之一：主和弦稳定、属和弦推动、下属和弦铺垫。跟着列表弹奏或扒带，可以快速还原整首歌的和声骨架。",
+    title: "和声清晰的乐器最占便宜",
+    body: "吉他或钢琴伴奏能持续铺出完整的和弦音，色度特征干净；密集的合成器铺底、强失真吉他或打击乐过多的混音会模糊音高归类，置信度随之下降。",
   },
   {
-    title: "和弦后缀是什么意思",
-    body: "没有后缀表示大三和弦（明亮），m 表示小三和弦（忧郁），7、maj7、m7 是各类七和弦（爵士、R&B 常用），sus2/sus4 是挂留和弦（悬而未决），dim 是减三和弦（紧张）。后缀越多，色彩越复杂。",
+    title: "让每个和弦停留够久",
+    body: "过快的换和弦会被平滑与合并逻辑略去。如果某段每一拍都在换和弦，把该段放慢或截取和弦保持更长的窗口再识别，结果会明显更稳。",
   },
   {
-    title: "置信度怎么看",
-    body: "每个和弦旁边都会显示一个置信度（0–100%）。它是模板匹配强度的归一化分数：高于 70% 通常可靠；偏低可能意味着该段有转位、经过和弦或编曲复杂，可以结合上下文自己判断。",
+    title: "留意人声和伴奏的比例",
+    body: "突出的主唱旋律会带来不属于底层数和弦的音符。纯伴奏、或伴奏靠前的混音，匹配得分普遍更高。",
   },
   {
-    title: "准确度受什么影响",
-    body: "分析基于色度特征（chromagram）匹配和弦模板。吉他/钢琴伴奏清晰、和声明确的段落结果最准；强失真吉他、密集合成器铺底或人声占比过高的段落可能出现误判，可截取更干净的片段重试。",
-  },
-  {
-    title: "学会和弦能做什么",
-    body: "拿到和弦进行后可以直接弹唱伴奏、移调到适合自己音域的调，或在 NotaBridge 中把它写成旋律配上和声。扒和弦是学歌、编曲和写歌最快的一条路。",
-  },
-  {
-    title: "文件会泄露吗",
-    body: "不会。解码、STFT 分析与和弦匹配全部在你的浏览器里完成，音频数据不经过任何服务器，也不会被存储——未发行的 demo 也可以放心分析。",
+    title: "截短一些反而更准",
+    body: "长曲按固定步长采样分析。整首歌的结果发糊时，单独截一段主歌或副歌来跑，往往能得到更干净、更有把握的和弦进行。",
   },
 ];
 
 const faqs = [
   {
-    q: "支持哪些音频格式？",
-    a: "浏览器能解码的格式都可以，常见的 MP3、WAV、M4A、OGG、FLAC 均支持。文件不会上传，仅在本地解码分析。",
+    q: "运行识别时，音频被送到哪里去了？",
+    a: "哪里都不去。解码、FFT、色度特征与模板匹配全部在本页内通过 Web Audio API 完成，没有任何上传环节，也没有任何服务器参与处理。",
   },
   {
-    q: "能识别哪些和弦类型？",
-    a: "目前支持大三、小三、属七、大七、小七、减三以及 sus2/sus4 挂留和弦共八类，覆盖流行、民谣与多数摇滚歌曲的主要和声。更复杂的爵士和弦会以最接近的类型显示。",
+    q: "这一页能认出多少种和弦？",
+    a: "八个类型覆盖全部十二个根音：大三、小三、属七、大七、小七、减三，以及 sus2 和 sus4 挂留和弦。流行、摇滚、民谣的主要和声都够用；更复杂的爵士排列会以最接近的支持类型给出。",
   },
   {
-    q: "为什么有些和弦置信度很低？",
-    a: "低置信度通常出现在转位和弦、快速经过和弦、强失真音色或人声压过伴奏的段落。可以把该段时间附近的音频单独截取后重新分析，或凭耳朵核对。",
+    q: "每个和弦旁边的置信度百分比是什么意思？",
+    a: "它反映该段音频的能量有多少落在命中的和弦模板内、有多少落在外面。大约 70% 以上通常可以直接照弹；低于这个数就当作参考，在乐器上核对一下再用。",
   },
   {
-    q: "分析需要多久？",
-    a: "一般几秒内完成，取决于文件长度与设备性能。为控制耗时，长曲会按固定步长采样分析；分析期间页面会显示「分析中」。",
+    q: "转位和弦或低音会干扰识别吗？",
+    a: "会。像 C/E 这种以三音作低音的转位，可能被识别成 E 小调。低音重要时，把整条进行弹一遍，按耳朵调整转位即可。",
   },
   {
-    q: "可以用来扒歌弹唱吗？",
-    a: "可以。先看和弦进行与调性估计，再据此选择按法或移调；配合 BPM 查找器测出速度，就能直接跟着原速练习弹唱。",
+    q: "拖拽区支持哪些文件类型？",
+    a: "浏览器能解码的都行：MP3、WAV、M4A/AAC、OGG、FLAC 在当前主流浏览器里都可以。解码失败时，把文件重新导出为 MP3 或 WAV 再试。",
   },
 ];
 
@@ -304,7 +312,7 @@ export default function ChordFinderPageZh() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <main className="flex-grow flex flex-col max-w-[1280px] mx-auto w-full px-4 md:px-16 py-12 gap-12">
-        {/* Hero */}
+        {/* 首屏 + 工具居首 */}
         <section className="flex flex-col gap-4">
           <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">
             和弦查找
@@ -314,33 +322,80 @@ export default function ChordFinderPageZh() {
           </p>
         </section>
 
-        {/* Tool */}
         <section>
           <ChordFinderTool />
         </section>
 
-        {/* Guide */}
+        {/* 三步 */}
         <section className="flex flex-col gap-6">
           <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
-            怎么读这个结果
+            在这一页识别和弦只要三步
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {guideCards.map((card) => (
+          <ol className="grid grid-cols-1 md:grid-cols-3 gap-6 list-none">
+            {steps.map((step, i) => (
+              <li
+                key={i}
+                className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex gap-4"
+              >
+                <span className="text-2xl font-bold text-primary shrink-0">{i + 1}</span>
+                <p className="text-base text-on-surface-variant">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* 和弦记号对照 */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            识别结果怎么读：和弦记号对照
+          </h2>
+          <p className="text-base text-on-surface-variant max-w-3xl">
+            工具用「字母 + 短后缀」的标准记号命名和弦。对照下表，就能把每个符号还原成具体音符。
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
+              <thead>
+                <tr className="text-left border-b border-[#E5E7EB]">
+                  <th className="px-4 py-3 font-semibold text-on-surface">结果里的符号</th>
+                  <th className="px-4 py-3 font-semibold text-on-surface">和弦性质</th>
+                  <th className="px-4 py-3 font-semibold text-on-surface">构成音（以 C 为例）</th>
+                </tr>
+              </thead>
+              <tbody>
+                {symbolTable.map((row) => (
+                  <tr key={row.symbol} className="border-b border-[#E5E7EB]/60 last:border-b-0">
+                    <td className="px-4 py-3 font-semibold text-primary">{row.symbol}</td>
+                    <td className="px-4 py-3 text-on-surface-variant">{row.name}</td>
+                    <td className="px-4 py-3 text-on-surface-variant tabular-nums">{row.notes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* 音频质量指南 */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            什么样的音频识别得更准
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {audioTips.map((tip) => (
               <div
-                key={card.title}
+                key={tip.title}
                 className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3"
               >
-                <h3 className="text-xl font-semibold text-on-surface">{card.title}</h3>
-                <p className="text-base text-on-surface-variant">{card.body}</p>
+                <h3 className="text-xl font-semibold text-on-surface">{tip.title}</h3>
+                <p className="text-base text-on-surface-variant">{tip.body}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* FAQ */}
+        {/* 本页专属 FAQ */}
         <section className="flex flex-col gap-6">
           <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
-            常见问题
+            关于这个和弦识别器的问答
           </h2>
           <div className="flex flex-col gap-4">
             {faqs.map((faq) => (
@@ -354,28 +409,6 @@ export default function ChordFinderPageZh() {
                 <p className="text-base text-on-surface-variant mt-3">{faq.a}</p>
               </details>
             ))}
-          </div>
-        </section>
-
-        {/* Cross links */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3">
-            <h3 className="text-xl font-semibold text-on-surface">顺便查一下调性</h3>
-            <p className="text-base text-on-surface-variant">
-              用调性查找工具确认歌曲的调与 Camelot 码，配合和弦进行更快还原整首歌。
-            </p>
-            <Link href="/zh/key-finder" className="text-primary font-medium text-sm hover:underline">
-              打开调性查找 →
-            </Link>
-          </div>
-          <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3">
-            <h3 className="text-xl font-semibold text-on-surface">测一下歌曲速度</h3>
-            <p className="text-base text-on-surface-variant">
-              知道和弦与调之后，用 BPM 查找器测出速度，就能按原速练习或串接。
-            </p>
-            <Link href="/zh/bpm-finder" className="text-primary font-medium text-sm hover:underline">
-              打开 BPM 查找器 →
-            </Link>
           </div>
         </section>
       </main>
