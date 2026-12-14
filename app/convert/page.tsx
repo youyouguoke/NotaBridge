@@ -14,7 +14,7 @@ export const metadata = {
 const TWINKLE_NOTATION =
   "1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 - | 5 5 4 4 | 3 3 2 - | 5 5 4 4 | 3 3 2 - | 1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -";
 const TWINKLE_LYRICS =
-  "Twin kle twin kle lit tle star | How I won der what you are | Up a bove the world so high | Like a dia mond in the sky | Twin kle twin kle lit tle star | How I won der what you are | Twin kle twin kle lit tle star | How I won der what you are | Twin kle twin kle lit tle star | How I won der what you are | Twin kle twin kle lit tle star | How I won der what you are";
+  "Twin kle twin kle | lit tle star | How I won der | what you are | Up a bove the | world so high | Like a dia mond | in the sky | Twin kle twin kle | lit tle star | How I won der | what you are";
 
 function twinkleScore(): ScoreAST {
   const result = parseJianpuWithErrors(TWINKLE_NOTATION, {
