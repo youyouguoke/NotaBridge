@@ -16,45 +16,35 @@ export const metadata: Metadata = {
   },
 };
 
-const FEATURES = [
-  {
-    title: "实时音高检测",
-    body: "麦克风信号在浏览器内逐帧做自相关分析，音名与音分偏差随演奏实时刷新。",
-  },
-  {
-    title: "音分偏差指针",
-    body: "指针仪表直观显示当前音偏低还是偏高，误差在 ±5 音分内会给出「已调准」提示。",
-  },
-  {
-    title: "常用吉他与贝斯调弦",
-    body: "支持标准调弦 EADGBE、Drop D、降半音、Open G、DADGAD 以及四弦贝斯 EADG，先选弦再调音。",
-  },
-  {
-    title: "完全本地、保护隐私",
-    body: "所有检测都在浏览器内用 Web Audio API 完成，麦克风音频不会被录音、存储或上传。",
-  },
+const STRINGS = [
+  { name: "6 弦", note: "E2", freq: "82.4 Hz", hint: "最粗、音最低的一根。拨响后读数要过一两秒才稳定，别在起音瞬间就急着拧弦。" },
+  { name: "5 弦", note: "A2", freq: "110.0 Hz", hint: "与上文的基准 A 同名、低一个八度。如果屏幕显示 A3，说明麦克风听到的是别的弦。" },
+  { name: "4 弦", note: "D3", freq: "146.8 Hz", hint: "用力过猛常会偏高。轻拨并让音自然延音，读数更可靠。" },
+  { name: "3 弦", note: "G3", freq: "196.0 Hz", hint: "如果读数在 G 和 D 之间跳动，多半是其他弦在共振，把其余弦轻轻捂住。" },
+  { name: "2 弦", note: "B3", freq: "246.9 Hz", hint: "注意八度数字：B2 说明选错了弦；B4 说明延音过程中读数漂高了。" },
+  { name: "1 弦", note: "E4", freq: "329.6 Hz", hint: "最细的一根，比 6 弦高两个八度，也最容易跑音，最后调、最先复查。" },
 ];
 
 const FAQ = [
   {
-    q: "这个在线调音器真的免费吗？",
-    a: "免费。无需注册，工具内没有广告，调音完全在浏览器中完成。",
+    q: "刚拨弦时音分读数为什么会来回跳？",
+    a: "空弦从起音到稳定需要一点时间，起音瞬间的泛音会让自相关检测短暂给出不同结果。等大约一秒、在读数平稳时再调弦，别根据起音时的读数拧琴钮。",
   },
   {
-    q: "我的声音会被上传吗？",
-    a: "不会。麦克风音频仅在你的设备上用 Web Audio API 与自相关算法本地分析，不会录音、存储或发送到任何服务器。",
+    q: "指针显示已调准，可合和弦时还是觉得不准，为什么？",
+    a: "逐弦调音的微小误差会累积到整把琴上；旧弦或磨损不均的弦还会在不同把位表现不一致。把六根弦都调完后回头复查 1 弦和 6 弦；如果空弦准但按品不准，那是音准（intonation）问题，需要调琴而不是继续拧弦钮。",
   },
   {
-    q: "支持哪些调弦？",
-    a: "吉他：标准调弦 EADGBE、Drop D、降半音（Eb）、Open G、DADGAD；贝斯：四弦 EADG。如需其他调弦可以反馈给我们。",
+    q: "音分读数多少算“够准”？",
+    a: "工具在 ±5 音分以内判定为已调准，这比人耳对空弦的分辨力还要细。环境嘈杂时以 ±10 音分为目标比较现实；录音前建议花点时间调进 ±5 音分。",
   },
   {
-    q: "调音器听不到琴声怎么办？",
-    a: "请确认浏览器已允许本站使用麦克风；在安静环境中单弹一根空弦并让其自然延音。调音时不要扫弦，检测算法针对单一音高设计。",
+    q: "电琴不接音箱、木琴没有拾音器，也能调吗？",
+    a: "可以。调音器用的是你设备的麦克风，不需要连接线或拾音器。离麦克风近一点，一次只弹一根空弦，保持房间安静即可——静音门限会自动忽略背景噪声。",
   },
   {
-    q: "「音分」是什么意思？",
-    a: "1 音分等于百分之一半音。显示 −15 音分表示偏低，需要拧紧琴弦；+15 音分表示偏高，需要放松。误差在 ±5 音分内通常视为已调准。",
+    q: "选了 Drop D 之后，其他弦的目标音也会变吗？",
+    a: "只有 6 弦从 E2 降到 D2，其余五根保持标准音。调好低音 D 后，按弦位按钮依次调剩下的弦，工具会自动使用更新后的目标音。",
   },
 ];
 
@@ -76,46 +66,87 @@ export default function TunerPageZh() {
       <main className="flex-grow flex flex-col max-w-[1280px] mx-auto w-full px-4 md:px-16 py-12 gap-12">
         {/* Hero */}
         <section className="flex flex-col gap-4 max-w-3xl">
-          <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">在线调音器</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">调音器</h1>
           <p className="text-lg text-on-surface-variant">
-            免费的在线吉他/贝斯调音工具：允许麦克风权限后弹响空弦，页面实时显示检测到的音名、目标音与音分偏差，支持标准调弦、Drop D、降半音、Open G、DADGAD 与贝斯调弦。全部在浏览器本地完成，音频不会上传。
+            在本页开启麦克风，直接调准你的吉他或贝斯。调音器会聆听每根空弦，说出它听到的音名，并用音分显示你离目标有多远——全部检测都在浏览器本地完成。
           </p>
         </section>
 
-        {/* Tool */}
+        {/* Tool first */}
         <section>
           <Tuner />
         </section>
 
-        {/* How to use */}
+        {/* How this page listens */}
         <section className="flex flex-col gap-6">
-          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">怎么用</h2>
-          <ol className="grid grid-cols-1 md:grid-cols-2 gap-6 list-none">
-            {["点击「启用麦克风」并在浏览器弹窗中允许权限，音频仅在你的设备上处理。", "选择调弦方式（默认标准调弦），点选要调的那根弦。", "弹响该空弦并让其延音，页面会显示检测到的音名与偏差。", "偏低（负音分）就拧紧琴弦，偏高（正音分）就放松，直到出现「已调准」。"].map((step, i) => (
-              <li key={i} className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex gap-4">
-                <span className="text-2xl font-bold text-primary shrink-0">{i + 1}</span>
-                <p className="text-base text-on-surface-variant">{step}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* Features */}
-        <section className="flex flex-col gap-6">
-          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">功能说明</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {FEATURES.map((card) => (
-              <div key={card.title} className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3">
-                <h3 className="text-xl font-semibold text-on-surface">{card.title}</h3>
-                <p className="text-base text-on-surface-variant">{card.body}</p>
-              </div>
-            ))}
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            这个调音器怎么听你的琴
+          </h2>
+          <div className="flex flex-col gap-4 max-w-3xl text-base text-on-surface-variant">
+            <p>
+              点击「启用麦克风」后，页面拿到的是设备麦克风的实时音频流，全程不录音、不上传。每一帧动画，都会从这条流里取 2048 个采样点，送入归一化平方差自相关算法——它直接寻找波形本身重复的周期，从而得到基频（单位 Hz），而不是靠频谱去猜。
+            </p>
+            <p>
+              拿到频率后，调音器把它落到十二平均律上：标出最近的音名（E2、A2、D3…），并算出<strong>音分偏差</strong>。1 音分等于百分之一半音，所以音名下面那个数字是对「偏低还是偏高」非常精细的度量：−15 音分表示要拧紧，+15 音分表示要放松，进入 ±5 音分以内时屏幕会出现绿色的「已调准」。
+            </p>
+            <p>
+              算法只需要安静房间级别的信号，并带静音门限：底噪和闷音不会推动指针。在工具顶部切换调弦方式，选中弦的目标音会随之改变。
+            </p>
           </div>
         </section>
 
-        {/* FAQ */}
+        {/* Real example */}
         <section className="flex flex-col gap-6">
-          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">常见问题</h2>
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            真实示例：基准音 A 时屏幕显示什么
+          </h2>
+          <div className="flex flex-col gap-4 max-w-3xl text-base text-on-surface-variant">
+            <p>
+              假设你在标准调弦下选中 5 弦（A2）并把它调到完美：整条音阶都以 A4 = 440.0 Hz 为基准频率。此时屏幕会显示<strong>A4</strong>、<strong>0 音分</strong>，指针圆点停在仪表正中央，下方一行绿色的「已调准」——这就是一根调准的基准 A 在屏幕上的样子。
+            </p>
+            <p>
+              真实的弦很少一步到位。如果屏幕显示「A4 +12 音分」，说明这根弦振动频率约 445.9 Hz，比目标高了百分之十二个半音，指针停在中央偏右的琥珀色区域；松一点弦，看数字从 +7、+3 一路落到 0，「已调准」就会出现。如果是「A4 −18 音分」（约 434.6 Hz），就反过来拧紧。若八度数字明显不对——比如目标是 A2，屏幕却显示 A3——说明麦克风听到的是别的弦，先确认选中的弦位再动手。
+            </p>
+          </div>
+        </section>
+
+        {/* Standard pitches + per-string instructions */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            六根弦的标准音与逐根调法
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full max-w-3xl text-left border-collapse bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
+              <thead>
+                <tr className="border-b border-[#E5E7EB]">
+                  <th className="px-4 py-3 text-sm font-semibold text-on-surface">弦</th>
+                  <th className="px-4 py-3 text-sm font-semibold text-on-surface">目标音</th>
+                  <th className="px-4 py-3 text-sm font-semibold text-on-surface">频率</th>
+                  <th className="px-4 py-3 text-sm font-semibold text-on-surface">调弦要点</th>
+                </tr>
+              </thead>
+              <tbody>
+                {STRINGS.map((s) => (
+                  <tr key={s.name} className="border-b border-[#E5E7EB] last:border-b-0">
+                    <td className="px-4 py-3 text-sm text-on-surface font-medium">{s.name}</td>
+                    <td className="px-4 py-3 text-sm text-primary font-semibold">{s.note}</td>
+                    <td className="px-4 py-3 text-sm text-on-surface-variant tabular-nums">{s.freq}</td>
+                    <td className="px-4 py-3 text-sm text-on-surface-variant">{s.hint}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="max-w-3xl text-base text-on-surface-variant">
+            建议从 6 弦往 1 弦逐根调，让琴颈受力均匀。默认是标准调弦；工具也提供 Drop D、降半音、Open G、DADGAD 和四弦贝斯 EADG，上表同样适用于你当时选中的那根弦。
+          </p>
+        </section>
+
+        {/* Tuner-only FAQ */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            只属于调音的问题
+          </h2>
           <div className="flex flex-col gap-4">
             {FAQ.map((item) => (
               <details key={item.q} className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
@@ -126,21 +157,25 @@ export default function TunerPageZh() {
           </div>
         </section>
 
-        {/* Related tools */}
-        <section className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold text-on-surface">相关工具</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { href: "/zh/convert", title: "简谱转换器", body: "把简谱 instantly 转成五线谱，纯浏览器本地渲染。" },
-              { href: "/zh/bpm-finder", title: "BPM 查找器", body: "用点击测速或本地音频分析测出歌曲速度。" },
-              { href: "/zh/key-finder", title: "调性查找", body: "检测歌曲的调、关系调与 Camelot 码，全部本地分析。" },
-              { href: "/zh/chord-finder", title: "和弦识别", body: "提取音频文件的完整和弦进行，附带置信度。" },
-            ].map((t) => (
-              <Link key={t.href} href={t.href} className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] hover:border-primary transition-colors flex flex-col gap-2">
-                <h3 className="text-xl font-semibold text-primary">{t.title}</h3>
-                <p className="text-base text-on-surface-variant">{t.body}</p>
-              </Link>
-            ))}
+        {/* Closing CTA */}
+        <section className="bg-white rounded-2xl p-8 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col items-center text-center gap-4">
+          <h2 className="text-2xl md:text-3xl font-semibold text-on-surface">调准了？继续玩。</h2>
+          <p className="text-base text-on-surface-variant max-w-2xl">
+            六根弦都对上指针之后，让标准音派上用场：去转换器把一行简谱变成五线谱，或者用节拍器锁定稳定的速度。
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link
+              href="/zh/convert"
+              className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors"
+            >
+              打开转换器
+            </Link>
+            <Link
+              href="/zh/metronome"
+              className="border border-[#2563EB] text-[#2563EB] hover:bg-[#eff4ff] font-medium text-sm py-2 px-6 rounded-lg transition-colors"
+            >
+              打开节拍器
+            </Link>
           </div>
         </section>
       </main>
