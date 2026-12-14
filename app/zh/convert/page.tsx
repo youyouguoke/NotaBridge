@@ -1,6 +1,8 @@
+import Link from "next/link";
 import Converter from "@/components/music/Converter";
 import JianpuRenderer from "@/components/music/JianpuRenderer";
 import StaffRenderer from "@/components/music/StaffRenderer";
+import Footer from "@/components/layout/Footer";
 import { parseJianpuWithErrors } from "@/lib/music-engine/parser/parser";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 
@@ -153,8 +155,33 @@ export default function ConvertPageZh() {
           </div>
         </section>
 
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold text-on-surface">继续探索</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Link
+              href="/zh/compare"
+              className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm hover:border-[#2563EB] transition-colors group flex flex-col gap-2"
+            >
+              <h3 className="text-lg font-semibold text-on-surface group-hover:text-[#2563EB] transition-colors">谱例库</h3>
+              <p className="text-base text-on-surface-variant leading-relaxed">
+                浏览真实曲目的简谱与五线谱对照示例，看看转换器输出在实际歌曲中的样子。
+              </p>
+            </Link>
+            <Link
+              href="/zh/learn"
+              className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm hover:border-[#2563EB] transition-colors group flex flex-col gap-2"
+            >
+              <h3 className="text-lg font-semibold text-on-surface group-hover:text-[#2563EB] transition-colors">学习中心</h3>
+              <p className="text-base text-on-surface-variant leading-relaxed">
+                免费学习简谱与五线谱：音高、八度、节奏与调号，配合实例讲解。
+              </p>
+            </Link>
+          </div>
+        </section>
+
         <p className="text-xs text-on-surface-variant">最近更新：2026-12-12</p>
       </main>
+      <Footer />
     </>
   );
 }
