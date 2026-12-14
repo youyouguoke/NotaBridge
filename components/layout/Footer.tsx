@@ -30,6 +30,12 @@ export default function Footer() {
           <Link href={isZh ? "/zh/chord-finder" : "/chord-finder"} className="hover:text-primary transition-colors">
             {isZh ? "和弦识别" : "Chord Finder"}
           </Link>
+          <Link href={isZh ? "/zh/metronome" : "/metronome"} className="hover:text-primary transition-colors">
+            {isZh ? "在线节拍器" : "Metronome"}
+          </Link>
+          <Link href={isZh ? "/zh/tuner" : "/tuner"} className="hover:text-primary transition-colors">
+            {isZh ? "在线调音器" : "Tuner"}
+          </Link>
           <Link href={isZh ? "/zh/privacy" : "/privacy"} className="hover:text-primary transition-colors">
             {isZh ? "隐私政策" : "Privacy Policy"}
           </Link>

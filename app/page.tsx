@@ -110,6 +110,16 @@ const TOOLS = [
     body: "Drop in an audio file and detect the chord progression — every chord time-stamped with a confidence score, plus a key estimate. Analyzed entirely in your browser.",
   },
   {
+    href: "/metronome",
+    name: "Online Metronome",
+    body: "A free browser metronome: tap tempo to set the speed, choose the time signature, and practice with audible clicks and a visual beat flash. Runs entirely on your device.",
+  },
+  {
+    href: "/tuner",
+    name: "Guitar Tuner Online",
+    body: "Tune your guitar or bass with your microphone: the tuner detects pitch in real time and shows how far you are from the target note. Common tunings included, all processed locally in your browser.",
+  },
+  {
     href: "/learn",
     name: "Learn Music Notation",
     body: "Free lessons on numbered notation (jianpu) and staff notation: how each system represents pitch, octaves, rhythm and key signatures, with worked examples and a compare library.",
