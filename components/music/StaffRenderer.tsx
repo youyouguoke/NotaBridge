@@ -105,6 +105,13 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
         disableCursor: true,
         drawingParameters: "default",
         pageBackgroundColor: "#FFFFFF",
+        // Never draw the MusicXML title in the score view; the page already
+        // shows the song name and OSMD would otherwise fall back to a default
+        // "Untitled Score" heading when the XML has no work-title.
+        drawTitle: false,
+        // Endless page: no fixed page height, so each system gets its own
+        // vertical space and systems stretch across the full container width.
+        pageFormat: "Endless",
       });
     } catch {
       return;
@@ -122,6 +129,14 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     osmd.EngravingRules.SystemLeftMargin = 0;
     osmd.EngravingRules.SystemRightMargin = 0;
     osmd.EngravingRules.StretchLastSystemLine = true;
+
+    // Remove the reserved title/subtitle band since no title is drawn.
+    osmd.EngravingRules.PageTopMargin = 20;
+    osmd.EngravingRules.TitleTopDistance = 0;
+    osmd.EngravingRules.TitleBottomDistance = 0;
+    // Give lyrics room below the staff instead of squeezing them against it.
+    osmd.EngravingRules.LyricsHeight = 1.4;
+    osmd.EngravingRules.BetweenStaffDistance = 3;
 
     osmd
       .load(xml)
