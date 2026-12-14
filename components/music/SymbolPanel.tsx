@@ -8,6 +8,8 @@ interface SymbolPanelProps {
 interface SymbolItem {
   char: string;
   label: string;
+  /** Text actually inserted when clicked; defaults to char. */
+  insert?: string;
 }
 
 interface SymbolGroup {
@@ -46,7 +48,7 @@ const EN_GROUPS: SymbolGroup[] = [
   },
   {
     title: "Structure",
-    items: [{ char: "|", label: "Insert bar line" }],
+    items: [{ char: "|", label: "Insert bar line", insert: " | " }],
   },
 ];
 
@@ -81,7 +83,7 @@ const ZH_GROUPS: SymbolGroup[] = [
   },
   {
     title: "结构",
-    items: [{ char: "|", label: "插入小节线" }],
+    items: [{ char: "|", label: "插入小节线", insert: " | " }],
   },
 ];
 
@@ -105,7 +107,7 @@ export default function SymbolPanel({ onInsert, locale = "en" }: SymbolPanelProp
                 key={item.label}
                 type="button"
                 aria-label={item.label}
-                onClick={() => onInsert(item.char)}
+                onClick={() => onInsert(item.insert ?? item.char)}
                 className="min-w-[2rem] h-8 px-2 inline-flex items-center justify-center bg-surface-container-lowest border border-outline-variant/50 rounded font-mono text-sm font-semibold text-on-surface hover:bg-surface-container-high hover:border-primary focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-colors"
               >
                 {item.char}
