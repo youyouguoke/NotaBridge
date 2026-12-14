@@ -61,7 +61,7 @@ export default function SongComparison({ song, locale = "en" }: SongComparisonPr
         <h2 className="text-xl font-semibold text-on-surface mb-4">
           {isZh ? "五线谱" : "Staff Notation"}
         </h2>
-        <StaffRenderer score={score} width={width} measuresPerRow={song.measuresPerRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        <StaffRenderer score={score} width={width} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
       </section>
 
       <p className="text-xs text-on-surface-variant text-center">

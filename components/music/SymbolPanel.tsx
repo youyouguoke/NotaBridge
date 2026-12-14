@@ -46,7 +46,7 @@ const EN_GROUPS: SymbolGroup[] = [
   },
   {
     title: "Structure",
-    items: [{ char: "|", label: "Insert bar line" }],
+    items: [{ char: " | ", label: "Insert bar line" }],
   },
 ];
 
@@ -81,7 +81,7 @@ const ZH_GROUPS: SymbolGroup[] = [
   },
   {
     title: "结构",
-    items: [{ char: "|", label: "插入小节线" }],
+    items: [{ char: " | ", label: "插入小节线" }],
   },
 ];
 
