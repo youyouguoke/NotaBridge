@@ -35,6 +35,8 @@ export default function Header() {
     { href: isZh ? "/zh/bpm-finder" : "/bpm-finder", label: isZh ? "BPM 测速" : "BPM Finder" },
     { href: isZh ? "/zh/key-finder" : "/key-finder", label: isZh ? "调性查找" : "Key Finder" },
     { href: isZh ? "/zh/chord-finder" : "/chord-finder", label: isZh ? "和弦识别" : "Chord Finder" },
+    { href: isZh ? "/zh/metronome" : "/metronome", label: isZh ? "节拍器" : "Metronome" },
+    { href: isZh ? "/zh/tuner" : "/tuner", label: isZh ? "调音器" : "Tuner" },
   ];
 
   const localeHref = useMemo(() => getLocaleHref(pathname, isZh), [pathname, isZh]);
