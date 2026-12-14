@@ -49,9 +49,9 @@ function HeroIllustrationLegacy() {
 }
 
 const siteUrl = "https://notabridge.app";
-const title = "NotaBridge — Numbered Notation to Sheet Music Converter & Music Tools";
+const title = "NotaBridge — Free Online Music Tools: Converter, Key Finder, BPM Finder & More";
 const description =
-  "NotaBridge converts jianpu (numbered) notation into staff notation and MusicXML sheet music, plus a browser-based key finder and BPM finder. Free, no account required.";
+  "A free collection of online music tools: convert jianpu (numbered) notation into staff sheet music, find the key or BPM of any song, detect chords from audio, and learn music notation. Everything runs in your browser, no account required.";
 
 export const metadata: Metadata = {
   title,
@@ -104,6 +104,16 @@ const TOOLS = [
     name: "BPM Finder",
     body: "Find a song's tempo two ways: tap along with the beat to measure BPM, or drop in an audio file for a local analysis with half/double-speed readings and a confidence score.",
   },
+  {
+    href: "/chord-finder",
+    name: "Chord Finder",
+    body: "Drop in an audio file and detect the chord progression — every chord time-stamped with a confidence score, plus a key estimate. Analyzed entirely in your browser.",
+  },
+  {
+    href: "/learn",
+    name: "Learn Music Notation",
+    body: "Free lessons on numbered notation (jianpu) and staff notation: how each system represents pitch, octaves, rhythm and key signatures, with worked examples and a compare library.",
+  },
 ];
 
 const FAQ = [
@@ -134,12 +144,13 @@ export default function HomePage() {
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div className="flex flex-col gap-4">
             <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">
-              NotaBridge turns jianpu (numbered) notation into sheet music you can read, print and share.
+              Free online music tools — convert notation, find keys, tempos and chords, and learn to read music.
             </h1>
             <p className="text-lg text-on-surface-variant">
-              Type numbered notation, pick a key and tempo, and instantly get standard staff
-              notation with a side-by-side comparison — or drop in an audio file to find its key
-              and tempo. Everything runs free in your browser, with no account required.
+              NotaBridge is a collection of free browser-based music tools. Our flagship converter
+              turns jianpu (numbered) notation into staff sheet music you can read, print and
+              share — and alongside it you can find a song's key or BPM, detect its chords, and
+              learn how both notation systems work. No account required.
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <Link
@@ -164,7 +175,7 @@ export default function HomePage() {
         {/* Tools */}
         <section className="flex flex-col gap-6">
           <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
-            What you can do with NotaBridge
+            Explore the tools
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {TOOLS.map((tool) => (
@@ -200,11 +211,12 @@ export default function HomePage() {
         {/* Closing CTA */}
         <section className="bg-white rounded-2xl p-8 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col items-center text-center gap-4">
           <h2 className="text-2xl md:text-3xl font-semibold text-on-surface">
-            Ready to convert your first melody?
+            Ready to try the tools?
           </h2>
           <p className="text-base text-on-surface-variant max-w-2xl">
-            Open the converter, paste a line of numbered notation, and see the sheet music appear
-            as you type.
+            Open the flagship converter, paste a line of numbered notation, and see the sheet
+            music appear as you type — or jump to the key, BPM or chord finder with any audio
+            file.
           </p>
           <Link
             href="/convert"
