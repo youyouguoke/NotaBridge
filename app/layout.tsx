@@ -80,22 +80,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           defer
         />
         {/* Adsterra popunder — right before </head> per dashboard instructions; native tag so it renders into SSR HTML */}
-        {process.env.NEXT_PUBLIC_ADSTERRA_POPUNDER_SRC ? (
-          <script
-            data-cfasync="false"
-            src={process.env.NEXT_PUBLIC_ADSTERRA_POPUNDER_SRC}
-          ></script>
-        ) : null}
+        <script
+          data-cfasync="false"
+          src="https://abscloud.org/1/fb638c6169ba9b3c15e0a5ea4a52520b"
+        ></script>
       </head>
       <body className="min-h-full flex flex-col pt-16">
         {children}
         {/* Adsterra social bar — right above </body> per dashboard instructions */}
-        {process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_SRC ? (
-          <script
-            data-cfasync="false"
-            src={process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_SRC}
-          ></script>
-        ) : null}
+        <script
+          data-cfasync="false"
+          src="https://bauval.org/14/3aaad35cd0438f9400a5b9f5685abf1b"
+        ></script>
       </body>
     </html>
   );
