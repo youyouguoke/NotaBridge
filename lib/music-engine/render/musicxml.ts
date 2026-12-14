@@ -67,12 +67,20 @@ export function generateMusicXML(score: ScoreAST, measureWidths?: number[]): str
     </measure>`;
   });
 
+  const title = score.metadata.title?.trim();
+  const workXml = title
+    ? `  <work>
+    <work-title>${escapeXml(title)}</work-title>
+  </work>
+`
+    : "";
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="4.0">
-  <part-list>
+${workXml}  <part-list>
     <score-part id="P1">
-      <part-name>${escapeXml(score.metadata.title || "Music")}</part-name>
+      <part-name>${escapeXml(title || "Music")}</part-name>
     </score-part>
   </part-list>
   <part id="P1">
