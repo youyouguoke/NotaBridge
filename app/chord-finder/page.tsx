@@ -228,44 +228,62 @@ function ChordFinderTool() {
   );
 }
 
-const FEATURES = [
+const STEPS = [
+  "Drop an audio file onto the panel above — drag it in or pick it from your device. Decoding starts immediately and stays on your machine.",
+  "Wait a few seconds while the browser builds a chromagram from the recording and matches it against chord templates frame by frame.",
+  "Read the result: a time-stamped chord progression, an estimated key and a confidence score per chord. Re-run it on a cleaner excerpt if a section looks off.",
+];
+
+const SYMBOL_TABLE: { symbol: string; name: string; example: string }[] = [
+  { symbol: "C", name: "Major triad — no suffix", example: "C E G" },
+  { symbol: "Am", name: "Minor triad (m)", example: "A C E" },
+  { symbol: "G7", name: "Dominant 7th (7)", example: "G B D F" },
+  { symbol: "Cmaj7", name: "Major 7th (maj7)", example: "C E G B" },
+  { symbol: "Dm7", name: "Minor 7th (m7)", example: "D F A C" },
+  { symbol: "Bdim", name: "Diminished triad (dim)", example: "B D F" },
+  { symbol: "Dsus2", name: "Suspended 2nd (sus2)", example: "D E A" },
+  { symbol: "Gsus4", name: "Suspended 4th (sus4)", example: "G C D" },
+];
+
+const AUDIO_TIPS = [
   {
-    title: "Local chroma analysis",
-    body: "The analyzer builds a chromagram (12 pitch-class energy profile) from the audio with an in-browser FFT, then matches each frame against templates for major, minor, 7th, major 7th, minor 7th, diminished and sus chords.",
+    title: "Clear harmonic instruments help most",
+    body: "Guitar or piano accompaniment with sustained chords gives the chromagram a clean pitch profile. Dense synths, distorted guitars or percussion-heavy mixes blur pitch classes and lower confidence.",
   },
   {
-    title: "Chord progression, not just one chord",
-    body: "Frames are smoothed and merged into time-stamped chord segments, so you get the song's progression — where each chord starts, how long it lasts — not a single overall guess.",
+    title: "Give each chord time to settle",
+    body: "Very fast chord changes get merged or dropped by the smoothing pass. If a section changes chords on every beat, slow the excerpt down or analyze a shorter window where chords last longer.",
   },
   {
-    title: "Confidence on every chord",
-    body: "Each segment carries a confidence score derived from how much of the frame's pitch energy sits inside the chord template versus outside it, so you know which chords to trust.",
+    title: "Watch the vocals-to-accompaniment balance",
+    body: "A loud lead vocal adds melody notes that don't belong to the underlying chord. Instrumentals, or mixes where the backing chords sit forward, produce noticeably better matches.",
   },
   {
-    title: "Key estimate included",
-    body: "Alongside the progression, the tool estimates the song's key from the most prominent chord roots, which helps you pick a capo position or transpose for your voice.",
-  },];
+    title: "Use short, representative excerpts",
+    body: "Long tracks are analyzed from sampled frames. If the whole-song result looks noisy, cut out a verse or chorus and run just that passage — you'll often get a cleaner, more confident progression.",
+  },
+];
 
 const FAQ = [
   {
-    q: "Is my audio file uploaded anywhere?",
-    a: "No. The file is decoded and analyzed entirely in your browser with the Web Audio API. Nothing is sent to any server, and the file never leaves your device.",
+    q: "Where does my audio go when I run the analyzer?",
+    a: "Nowhere. Decoding, the FFT, the chromagram and the template matching all run inside this page using the Web Audio API. There is no upload step and no server-side processing of any kind.",
   },
   {
-    q: "Which file formats work?",
-    a: "Anything your browser can decode — MP3, WAV, M4A/AAC, OGG and FLAC in most modern browsers. Long tracks are analyzed from a sampled portion of frames, which is enough to establish the main progression.",
+    q: "How many chords can this page identify?",
+    a: "Eight qualities across all twelve roots: major, minor, dominant 7th, major 7th, minor 7th, diminished, sus2 and sus4. That covers the harmony of most pop, rock and folk material; more complex jazz voicings are reported as the closest supported quality.",
   },
   {
-    q: "What does the confidence percentage mean?",
-    a: "It measures how much of the audio energy in a segment fits the detected chord template versus other pitch classes. High confidence means a clear, well-supported chord; low confidence suggests the passage is ambiguous, chromatic or sparse — trust your ear there.",
+    q: "What do the confidence percentages next to each chord mean?",
+    a: "Each score reflects how much of the segment's pitch energy fits the winning chord template versus the remaining pitch classes. Above roughly 70% you can usually play the chord as-is; below that, treat it as a suggestion and check it on your instrument.",
   },
   {
-    q: "Why do some chords look wrong?",
-    a: "Chord detection is a statistical match on pitch content. Inversions, passing tones and heavy reverb can shift a detection (e.g. a C/E detected as E minor). Treat the progression as a starting sketch and refine it by ear or with your instrument.",
+    q: "Can inversions or bass notes throw the result off?",
+    a: "Yes. Slash chords like C/E put the third in the bass, and the matcher may read that as E minor. When the bass note matters, play through the progression and adjust inversions by ear.",
   },
   {
-    q: "Can I use this for any genre?",
-    a: "Pop, rock and folk recordings with clear harmony work best. Dense jazz voicings, orchestral writing or heavily distorted metal will yield lower confidence and simpler chord approximations.",
+    q: "Which file types does the drop zone accept?",
+    a: "Anything your browser can decode: MP3, WAV, M4A/AAC, OGG and FLAC work in current versions of Chrome, Edge, Firefox and Safari. If decoding fails, re-export the file as MP3 or WAV and try again.",
   },
 ];
 
@@ -274,7 +292,7 @@ export default function ChordFinderPage() {
     <>
       <Header />
       <main className="flex-grow flex flex-col max-w-[1280px] mx-auto w-full px-4 md:px-16 py-12 gap-12">
-        {/* Hero */}
+        {/* Hero + tool first */}
         <section className="flex flex-col gap-4 max-w-3xl">
           <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">
             Chord Finder — What Chords Are in This Song?
@@ -286,33 +304,81 @@ export default function ChordFinderPage() {
           </p>
         </section>
 
-        {/* Tool */}
         <section>
           <ChordFinderTool />
         </section>
 
-        {/* Features */}
+        {/* Three steps */}
         <section className="flex flex-col gap-6">
           <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
-            How the chord finder works
+            Identifying chords here takes three steps
+          </h2>
+          <ol className="grid grid-cols-1 md:grid-cols-3 gap-6 list-none">
+            {STEPS.map((step, i) => (
+              <li
+                key={i}
+                className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex gap-4"
+              >
+                <span className="text-2xl font-bold text-primary shrink-0">{i + 1}</span>
+                <p className="text-base text-on-surface-variant">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Chord symbol reference */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            Reading the output: what each chord symbol stands for
+          </h2>
+          <p className="text-base text-on-surface-variant max-w-3xl">
+            The recognizer names chords with standard letter symbols plus a short suffix. Use this
+            table to translate every symbol the tool can emit into its notes.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
+              <thead>
+                <tr className="text-left border-b border-[#E5E7EB]">
+                  <th className="px-4 py-3 font-semibold text-on-surface">Symbol in the result</th>
+                  <th className="px-4 py-3 font-semibold text-on-surface">Chord quality</th>
+                  <th className="px-4 py-3 font-semibold text-on-surface">Notes (C-root example)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SYMBOL_TABLE.map((row) => (
+                  <tr key={row.symbol} className="border-b border-[#E5E7EB]/60 last:border-b-0">
+                    <td className="px-4 py-3 font-semibold text-primary">{row.symbol}</td>
+                    <td className="px-4 py-3 text-on-surface-variant">{row.name}</td>
+                    <td className="px-4 py-3 text-on-surface-variant tabular-nums">{row.example}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Audio quality guide */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            Which recordings give the sharpest detection
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {FEATURES.map((card) => (
+            {AUDIO_TIPS.map((tip) => (
               <div
-                key={card.title}
+                key={tip.title}
                 className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3"
               >
-                <h3 className="text-xl font-semibold text-on-surface">{card.title}</h3>
-                <p className="text-base text-on-surface-variant">{card.body}</p>
+                <h3 className="text-xl font-semibold text-on-surface">{tip.title}</h3>
+                <p className="text-base text-on-surface-variant">{tip.body}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* FAQ */}
+        {/* Page-specific FAQ */}
         <section className="flex flex-col gap-6">
           <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
-            Frequently asked questions
+            Questions people ask about this chord analyzer
           </h2>
           <div className="flex flex-col gap-4">
             {FAQ.map((item) => (
@@ -326,43 +392,6 @@ export default function ChordFinderPage() {
                 <p className="text-base text-on-surface-variant mt-3">{item.a}</p>
               </details>
             ))}
-          </div>
-        </section>
-
-        {/* Related tools */}
-        <section className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold text-on-surface">Related tools</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <a
-              href="/key-finder"
-              className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] hover:border-primary transition-colors flex flex-col gap-2"
-            >
-              <h3 className="text-xl font-semibold text-primary">Key Finder</h3>
-              <p className="text-base text-on-surface-variant">
-                Drop in the same audio file to detect its musical key, relative key, Camelot code
-                and a runner-up guess — also analyzed locally.
-              </p>
-            </a>
-            <a
-              href="/bpm-finder"
-              className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] hover:border-primary transition-colors flex flex-col gap-2"
-            >
-              <h3 className="text-xl font-semibold text-primary">BPM Finder</h3>
-              <p className="text-base text-on-surface-variant">
-                Tap tempo or analyze the file for its tempo, half/double speed readings and a
-                confidence score — nothing uploaded.
-              </p>
-            </a>
-            <a
-              href="/convert"
-              className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] hover:border-primary transition-colors flex flex-col gap-2"
-            >
-              <h3 className="text-xl font-semibold text-primary">Converter</h3>
-              <p className="text-base text-on-surface-variant">
-                Type jianpu numbered notation and see it rendered as staff notation instantly —
-                handy for writing out the chords you detected.
-              </p>
-            </a>
           </div>
         </section>
       </main>
