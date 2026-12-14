@@ -34,17 +34,24 @@ function HeroIllustrationZh() {
 }
 
 export const metadata = {
-  title: "NotaBridge 谱桥 - 在线简谱转五线谱与乐谱工具",
+  title: "NotaBridge 谱桥 - 免费在线音乐工具集合",
   description:
-    "NotaBridge（谱桥）是在线记谱工具：把数字简谱转换成标准五线谱，并附带调性查找和 BPM 测速工具。免费、无需注册，全部在浏览器中完成。",
+    "NotaBridge（谱桥）是免费在线音乐工具集合：简谱转五线谱、BPM 查找、调性识别、和弦识别与记谱学习课程，全部在浏览器中完成，免费、无需注册。",
 };
 
-const TOOLS = [
+const HOME_TOOLS = [
   {
     href: "/zh/convert",
     title: "简谱转五线谱转换器",
-    body: "用数字 1–7 输入简谱，实时解析并生成标准五线谱，支持调号、拍号、速度、歌词与八度高低音记号，可在简谱、五线谱、对照三个视图间切换，并导出 PNG 图片。",
+    body: "旗舰工具：用数字 1–7 输入简谱，实时解析并生成标准五线谱，支持调号、拍号、速度、歌词与八度高低音记号，可在简谱、五线谱、对照三个视图间切换，并导出 PNG 图片。",
     cta: "打开转换器",
+    badge: "旗舰工具",
+  },
+  {
+    href: "/zh/bpm-finder",
+    title: "BPM 查找工具",
+    body: "跟着节奏点击打拍子，或拖入音频文件本地分析，即可测出歌曲速度（BPM），提供一位小数精确读数、置信度与半速/倍速参考。",
+    cta: "测量歌曲 BPM",
   },
   {
     href: "/zh/key-finder",
@@ -53,10 +60,16 @@ const TOOLS = [
     cta: "查找歌曲调性",
   },
   {
-    href: "/zh/bpm-finder",
-    title: "BPM 查找工具",
-    body: "跟着节奏点击打拍子，或拖入音频文件本地分析，即可测出歌曲速度（BPM），提供一位小数精确读数、置信度与半速/倍速参考。",
-    cta: "测量歌曲 BPM",
+    href: "/zh/chord-finder",
+    title: "和弦识别工具",
+    body: "拖入音频文件，在浏览器本地检测出完整的和弦进行、每段的置信度与整体调性估计，适合扒歌、弹唱与编曲。",
+    cta: "识别歌曲和弦",
+  },
+  {
+    href: "/zh/learn",
+    title: "学习中心",
+    body: "免费专题课程：什么是简谱、简谱与五线谱的区别、如何识读数字谱等，帮助你在使用工具的同时提升识谱能力。",
+    cta: "进入学习中心",
   },
 ];
 
@@ -88,17 +101,17 @@ export default function HomePageZh() {
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center py-8">
           <div className="flex flex-col gap-6">
             <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">
-              连接简谱与五线谱的在线记谱工具
+              免费在线音乐工具集合
             </h1>
             <p className="text-lg text-on-surface-variant">
-              将简谱转换为五线谱，同时学习两种记谱方式的对应关系。
+              NotaBridge 汇集简谱转五线谱、BPM 查找、调性识别、和弦识别与记谱学习等多种免费工具，全部在浏览器中完成，无需注册。
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <Link
                 href="/zh/convert"
                 className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
               >
-                开始转换
+                打开旗舰工具：简谱转五线谱
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
@@ -119,9 +132,60 @@ export default function HomePageZh() {
           </div>
         </section>
 
+        {/* Tools */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface text-center">热门工具</h2>
+          <p className="text-lg text-on-surface-variant text-center">
+            从记谱转换到音频分析，每一样都免费、无需注册。
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {HOME_TOOLS.map((tool) => (
+              <div
+                key={tool.href}
+                className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3"
+              >
+                <h3 className="text-xl font-semibold text-on-surface">{tool.title}</h3>
+                <p className="text-base text-on-surface-variant flex-grow">{tool.body}</p>
+                {"badge" in tool && tool.badge && (
+                  <span className="inline-flex items-center gap-1 w-fit text-sm font-semibold text-[#1D4ED8] bg-primary/10 px-3 py-1 rounded-full">
+                    {tool.badge}
+                  </span>
+                )}
+                <Link
+                  href={tool.href}
+                  className="text-primary font-medium text-sm hover:underline mt-2 inline-flex items-center gap-1"
+                >
+                  {tool.cta}
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              </div>
+            ))}
+            <div
+              key="more-tools"
+              className="bg-surface-container-low rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3"
+            >
+              <h3 className="text-xl font-semibold text-on-surface">更多内容</h3>
+              <p className="text-base text-on-surface-variant flex-grow">
+                浏览谱例库与学习中心，了解简谱与五线谱的对应关系，让工具用得更顺手。
+              </p>
+              <Link
+                href="/zh/learn"
+                className="text-primary font-medium text-sm hover:underline mt-2 inline-flex items-center gap-1"
+              >
+                查看学习中心
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* How it works */}
         <section className="flex flex-col gap-6">
-          <h2 className="text-3xl font-semibold text-on-surface text-center">功能介绍</h2>
+          <h2 className="text-3xl font-semibold text-on-surface text-center">功能介绍：简谱转五线谱</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               { icon: "keyboard", title: "输入简谱", body: "使用键盘快速输入数字简谱。" },
