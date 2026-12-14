@@ -30,8 +30,6 @@ export default function Header() {
 
   const navItems = [
     { href: isZh ? "/zh/convert" : "/convert", label: isZh ? "转换器" : "Converter" },
-    { href: isZh ? "/zh/compare" : "/compare", label: isZh ? "谱例库" : "Compare" },
-    { href: isZh ? "/zh/learn" : "/learn", label: isZh ? "学习" : "Learn" },
     { href: isZh ? "/zh/bpm-finder" : "/bpm-finder", label: isZh ? "BPM 测速" : "BPM Finder" },
     { href: isZh ? "/zh/key-finder" : "/key-finder", label: isZh ? "调性查找" : "Key Finder" },
     { href: isZh ? "/zh/chord-finder" : "/chord-finder", label: isZh ? "和弦识别" : "Chord Finder" },
