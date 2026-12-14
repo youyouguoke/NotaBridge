@@ -4,7 +4,7 @@ import { useEffect, useRef, useImperativeHandle, forwardRef } from "react";
 import { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 import { generateMusicXML } from "@/lib/music-engine/render/musicxml";
-import { computeRowAssignments, LEFT_MARGIN, RIGHT_MARGIN } from "@/lib/music-engine/render/layout";
+import { LEFT_MARGIN, RIGHT_MARGIN } from "@/lib/music-engine/render/layout";
 
 export interface StaffRendererRef {
   exportPng: () => Promise<string | null>;
@@ -39,23 +39,8 @@ function ensureBravuraFont(): void {
   }
 }
 
-/**
- * Insert MusicXML system breaks (<print new-system="yes"/>) before the
- * measures listed in breakMeasureIndices (0-based), so OSMD breaks systems at
- * exactly the same measures as the jianpu renderer's measuresPerRow layout.
- */
-function injectSystemBreaks(xml: string, breakMeasureIndices: Set<number>): string {
-  if (breakMeasureIndices.size === 0) return xml;
-  let measureIndex = 0;
-  return xml.replace(/<measure\b/g, () => {
-    const prefix = breakMeasureIndices.has(measureIndex) ? '<print new-system="yes"/>' : "";
-    measureIndex += 1;
-    return prefix + "<measure";
-  });
-}
-
 const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function StaffRendererInner(
-  { score, width = 720, measuresPerRow, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
+  { score, width = 720, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -127,16 +112,9 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     }
     osmdRef.current = osmd;
 
-    // Share the jianpu row assignment so both views break lines at the same
-    // measures and no measure lands in a different row between views.
-    const rowAssignments = computeRowAssignments(score.measures.length, measuresPerRow);
-    const breakMeasureIndices = new Set<number>();
-    for (const row of rowAssignments) {
-      for (const measureIdx of row) {
-        if (measureIdx > 0) breakMeasureIndices.add(measureIdx);
-      }
-    }
-    const xml = injectSystemBreaks(generateMusicXML(score), breakMeasureIndices);
+    // No forced system breaks: let OSMD lay out measures continuously within
+    // the container width.
+    const xml = generateMusicXML(score);
 
     // Match the jianpu horizontal extents so per-measure widths (and thus
     // barlines) align closely between the two views.
