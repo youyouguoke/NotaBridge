@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Converter from "@/components/music/Converter";
+import Footer from "@/components/layout/Footer";
 import JianpuRenderer from "@/components/music/JianpuRenderer";
 import StaffRenderer from "@/components/music/StaffRenderer";
 import { parseJianpuWithErrors } from "@/lib/music-engine/parser/parser";
@@ -163,8 +164,33 @@ export default function ConvertPage() {
           </div>
         </section>
 
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold text-on-surface">Explore more</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Link
+              href="/compare"
+              className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm hover:border-[#2563EB] transition-colors group flex flex-col gap-2"
+            >
+              <h3 className="text-lg font-semibold text-on-surface group-hover:text-[#2563EB] transition-colors">Compare Library</h3>
+              <p className="text-base text-on-surface-variant leading-relaxed">
+                Browse real songs with numbered notation and staff notation side by side — a great way to see the converter&apos;s output in context.
+              </p>
+            </Link>
+            <Link
+              href="/learn"
+              className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm hover:border-[#2563EB] transition-colors group flex flex-col gap-2"
+            >
+              <h3 className="text-lg font-semibold text-on-surface group-hover:text-[#2563EB] transition-colors">Learn</h3>
+              <p className="text-base text-on-surface-variant leading-relaxed">
+                Free lessons on jianpu and staff notation: pitch, octaves, rhythm and key signatures, with worked examples.
+              </p>
+            </Link>
+          </div>
+        </section>
+
         <p className="text-xs text-on-surface-variant">Last updated: 2026-12-12</p>
       </main>
+      <Footer />
     </>
   );
 }
