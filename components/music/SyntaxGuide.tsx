@@ -33,7 +33,7 @@ const ZH_ROWS = [
 ];
 
 export default function SyntaxGuide({ locale = "en" }: SyntaxGuideProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const rows = locale === "zh" ? ZH_ROWS : EN_ROWS;
   const title = locale === "zh" ? "语法速查" : "Syntax Guide";
 
