@@ -17,8 +17,6 @@ const DURATION_MAP: Record<DurationType, { type: string; duration: number }> = {
   sixteenth: { type: "16th", duration: 1 },
 };
 
-const MEASURES_PER_ROW = 4;
-
 function pitchNameAndOctave(midi: number): { step: string; alter: number; octave: number } {
   const octave = Math.floor(midi / 12) - 1;
   const pc = ((midi % 12) + 12) % 12;
@@ -57,7 +55,6 @@ export function generateMusicXML(score: ScoreAST, measureWidths?: number[]): str
   const parts = score.measures.map((measure, mIdx) => {
     const notesXml = measure.notes.map((n, nIdx) => noteToXml(n, mIdx, nIdx, score, divisions)).join("\n");
     const widthAttr = measureWidths?.[mIdx] ? ` width="${measureWidths[mIdx].toFixed(1)}"` : "";
-    const newSystem = mIdx > 0 && mIdx % MEASURES_PER_ROW === 0 ? "      <print new-system=\"yes\"/>\n" : "";
     return `    <measure number="${mIdx + 1}"${widthAttr}>
       <attributes>
         <divisions>${divisions}</divisions>
@@ -65,7 +62,7 @@ export function generateMusicXML(score: ScoreAST, measureWidths?: number[]): str
         ${mIdx === 0 ? keySignatureToXml(score.keySignature) : ""}
         ${mIdx === 0 ? clefToXml() : ""}
       </attributes>
-      ${newSystem}${notesXml}
+      ${notesXml}
     </measure>`;
   });
 
