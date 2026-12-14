@@ -13,7 +13,6 @@ export interface StaffRendererRef {
 export interface StaffRendererProps {
   score: ScoreAST;
   width?: number;
-  measuresPerRow?: number;
   hoveredNoteId?: string | null;
   onHover?: (id: string | null) => void;
 }
@@ -144,7 +143,7 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
       osmdRef.current = null;
       container.innerHTML = "";
     };
-  }, [score, measuresPerRow]);
+  }, [score]);
 
   return (
     <div
