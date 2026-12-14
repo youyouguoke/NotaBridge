@@ -1,11 +1,26 @@
+export interface LessonLink {
+  href: string;
+  label: string;
+  labelZh: string;
+}
+
+export interface LessonSection {
+  heading: string;
+  paragraphs: string[];
+  headingZh?: string;
+  paragraphsZh?: string[];
+  link?: LessonLink;
+}
+
 export interface Lesson {
   slug: string;
   title: string;
   titleZh: string;
   description: string;
   descriptionZh: string;
-  content: { heading: string; paragraphs: string[] }[];
-  contentZh: { heading: string; paragraphs: string[] }[];
+  content: LessonSection[];
+  contentZh: LessonSection[];
+  cta?: { heading: string; body: string; href: string; buttonLabel: string; headingZh?: string; bodyZh?: string; buttonLabelZh?: string };
 }
 
 export const LESSONS: Lesson[] = [
@@ -174,6 +189,128 @@ export const LESSONS: Lesson[] = [
         ],
       },
     ],
+  },
+];
+
+{
+    slug: "reading-jianpu-symbols",
+    title: "Reading Jianpu Symbol by Symbol",
+    titleZh: "逐符号读懂简谱",
+    description: "A guided read-through of a real numbered-notation phrase: pitch from 1–7 and octave dots, rhythm from underscores, dashes, dots and bar lines, a full Twinkle Twinkle practice, and a converter exercise to check yourself.",
+    descriptionZh: "逐符号拆解一段真实简谱：用 1–7 和八度点读音高，用下划线、延音线、附点和小节线读节奏，附完整的《小星星》练习，并可在转换器中亲手验证。",
+    content: [
+      {
+        heading: "One paragraph on what numbered notation is",
+        paragraphs: [
+          "Numbered notation — jianpu — writes a melody as scale degrees: the digits 1 through 7 stand for the seven notes of the major scale, and a key mark such as 1 = C decides which physical pitch each digit means. Everything else on the page is a small mark attached to a digit: dots above or below shift the octave, underscores shorten the note, dashes stretch it, a dot after it makes it dotted, 0 is silence, and vertical bars cut the line into measures. Once you can decode those five kinds of marks, you can read any simple jianpu line aloud.",
+        ],
+      },
+      {
+        heading: "Reading pitch: the digits 1–7 and the octave dots",
+        paragraphs: [
+          "Fix the key first. If the header says 1 = C, then 1 is C, 2 is D, 3 is E, 4 is F, 5 is G, 6 is A and 7 is B. In 1 = G the same digits mean G, A, B, C, D, E, F# — the pattern of intervals never changes, only the starting pitch does.",
+          "Octave dots sit above or below a digit. A dot above raises the note one octave (the converter also accepts 1'), a dot below lowers it one octave (also written 1,), and two dots mean two octaves. So in C major, 3 is the E above middle C, 3' is the E an octave above that, and 3, drops into the octave below middle C.",
+        ],
+      },
+      {
+        heading: "Reading rhythm: underscores, dashes, dots and bar lines",
+        paragraphs: [
+          "A bare digit is a quarter note: 5 lasts one beat. One underline under the digit halves it — 5_ is an eighth note, 5__ a sixteenth. Dashes after a digit stretch it: 5 - is a half note and 5 - - a dotted-half-length three beats. A dot written after the digit makes it a dotted note: 5· is a dotted quarter, one and a half beats. The digit 0 is a rest and obeys all the same rules, and the vertical bar | is a bar line that divides measures without taking any time itself.",
+        ],
+      },
+      {
+        heading: "Numbered notation and staff notation compared",
+        paragraphs: [
+          "Every jianpu mark has a staff equivalent: octave dots become the note's vertical position on the staff, underlines become flags and beams, dashes become hollow noteheads, and 0 becomes a rest sign. We keep the full symbol-by-symbol comparison on the dedicated symbols reference page rather than repeating the table here — open it whenever you want the exact staff counterpart of a mark.",
+        ],
+        link: {
+          href: "/numbered-notation-symbols",
+          label: "Open the numbered notation symbols reference table",
+          labelZh: "打开简谱符号对照表",
+        },
+      },
+      {
+        heading: "A real phrase, symbol by symbol",
+        paragraphs: [
+          "Take this line in C major, 4/4:  5_ 6_ 5_ 3_ | 5 - |",
+          "First pass, pitch only, with 1 = C: 5 is G, 6 is A, 3 is E. Second pass, rhythm: each of the first four digits carries one underline, so they are eighth notes — G A G E filling the first half of the bar; the bar line arrives, and 5 - is G held for two beats, exactly one half of the 4/4 measure. Mark every dot above or below (there are none here), every accidental (none), and any 0 rests (none). That three-pass habit — pitch, then rhythm, then decorations — decodes any phrase of this length in under a minute.",
+        ],
+      },
+      {
+        heading: "Exercise: read Twinkle Twinkle in full",
+        paragraphs: [
+          "Here is the opening of Twinkle Twinkle Little Star in C major, 4/4:  1 1 5 5 6 6 5 - | 4 4 3 3 2 2 1 - |",
+          "Read it aloud before converting. Bar 1: two quarter notes on C, two on G, two on A, then G held two beats — “twinkle, twinkle, little, star”. Bar 2: F F E E D D, then C held two beats — “how I wonder what you are”. Check yourself: there are no octave dots, no accidentals, no rests, and the only rhythm marks are the dashes that hold the phrase-ending notes. If your spoken rhythm lands on four beats per bar, you read it correctly.",
+        ],
+      },
+      {
+        heading: "Common mistakes to avoid",
+        paragraphs: [
+          "Do not confuse the octave dot written above a digit with the dotted-rhythm dot written after it: 3' is high E, while 3· is a dotted quarter on E. Do not let a dash touch the digit — 5- still works, but spacing 5 - makes the beats countable at a glance. And remember the digits are movable-do: the same line read under 1 = G sounds a whole step higher overall even though every digit stays the same.",
+        ],
+      },
+    ],
+    contentZh: [
+      {
+        heading: "一段话说明什么是简谱",
+        paragraphs: [
+          "简谱用音级记旋律：数字 1 到 7 代表大调的七个音级，开头的调号（如 1 = C）决定每个数字对应的实际音高。谱面上的其他信息都依附于数字本身：上下的点改变八度，下划线缩短时值，延音线拉长时值，数字后的附点让它变成附点音符，0 是休止，竖线把乐句切成小节。认识这五类记号之后，任何简单的简谱都能读出来。",
+        ],
+      },
+      {
+        heading: "读音高：数字 1–7 与高低八度点",
+        paragraphs: [
+          "先定调。若标 1 = C，则 1 是 C、2 是 D、3 是 E、4 是 F、5 是 G、6 是 A、7 是 B。若标 1 = G，同样的数字代表 G、A、B、C、D、E、F#——音程关系不变，只有起始音改变。",
+          "八度点写在数字上方或下方：上方一个点升高一个八度（转换器也接受 1'），下方一个点降低一个八度（也可写作 1,），两个点则是两个八度。在 C 大调中，3 是中音 do 上方的 E，3' 再高一个八度，3, 则落到低八度。",
+        ],
+      },
+      {
+        heading: "读节奏：下划线、延音线、附点与小节线",
+        paragraphs: [
+          "单独的数字是四分音符：5 占一拍。数字下一条下划线减半时值——5_ 是八分音符，5__ 是十六分音符。数字后的延音线拉长时值：5 - 是二分音符，5 - - 占三拍。数字后的附点使时值变为一倍半：5· 是附点四分音符。0 是休止符，规则与音符相同；竖线 | 是小节线，本身不占时值。",
+        ],
+      },
+      {
+        heading: "简谱与五线谱对照",
+        paragraphs: [
+          "简谱的每个记号在五线谱上都有对应：八度点变成音符在线谱上的高低位置，下划线变成符尾与符杠，延音线变成空心符头，0 变成休止符号。完整的逐符号对照表放在专门的符号页，本页不重复抄写——需要查某个记号的五线谱写法时，打开对照页即可。",
+        ],
+        link: {
+          href: "/numbered-notation-symbols",
+          label: "Open the numbered notation symbols reference table",
+          labelZh: "打开简谱符号对照表",
+        },
+      },
+      {
+        heading: "逐符号拆解一段真实乐句",
+        paragraphs: [
+          "以 C 大调、4/4 的一行为例：5_ 6_ 5_ 3_ | 5 - |",
+          "第一遍只读音高（1 = C）：5 是 G，6 是 A，3 是 E。第二遍只读节奏：前四个数字各带一条下划线，都是八分音符——G A G E 占满第一小节前半；小节线之后，5 - 是 G 持续两拍，正好是 4/4 小节的另一半。再检查八度点（本例没有）、变化音（没有）和休止符（没有）。按「音高→节奏→装饰」三遍读，这样的乐句一分钟内就能读完。",
+        ],
+      },
+      {
+        heading: "练习：完整读出《小星星》",
+        paragraphs: [
+          "C 大调、4/4 的《小星星》开头：1 1 5 5 6 6 5 - | 4 4 3 3 2 2 1 - |",
+          "先自己读一遍再转换。第一小节：两个四分音符 C、两个 G、两个 A，然后 G 持续两拍——「一闪一闪亮晶晶」。第二小节：F F E E D D，然后 C 持续两拍——「满天都是小星星」。自检：没有八度点、没有变化音、没有休止符，唯一的节奏记号是乐句结尾的延音线。如果你的哼唱每小节正好四拍，就读对了。",
+        ],
+      },
+      {
+        heading: "常见错误",
+        paragraphs: [
+          "不要把数字上方的八度点和数字后的附点混为一谈：3' 是高音 E，而 3· 是 E 上的附点四分音符。延音线与数字之间留空格（5 -），节拍一目了然。另外记住数字是可动 do：同一段谱在 1 = G 下整体听感高一个大二度，而数字完全不变。",
+        ],
+      },
+    ],
+    cta: {
+      heading: "Got it? Convert it yourself",
+      body: "Open the converter, set 1 = C and 4/4, paste the Twinkle Twinkle line from the exercise — 1 1 5 5 6 6 5 - | 4 4 3 3 2 2 1 - | — and watch the same notes appear on the staff. Then export a PNG and compare it with your spoken reading.",
+      href: "/convert",
+      buttonLabel: "Convert Twinkle Twinkle now",
+      headingZh: "学会了吗？到转换器里亲手转一次",
+      bodyZh: "打开转换器，设 1 = C 和 4/4，把练习里的《小星星》一行输入进去——1 1 5 5 6 6 5 - | 4 4 3 3 2 2 1 - |——看同样的音符在五线谱上出现，再导出 PNG 与你的哼唱对照。",
+      buttonLabelZh: "现在转换《小星星》",
+    },
   },
 ];
 
