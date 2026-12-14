@@ -12,7 +12,6 @@ export interface StaffRendererRef {
 export interface StaffRendererProps {
   score: ScoreAST;
   width?: number;
-  measuresPerRow?: number;
   hoveredNoteId?: string | null;
   onHover?: (id: string | null) => void;
 }
@@ -39,7 +38,7 @@ function ensureBravuraFont(): void {
 }
 
 const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function StaffRendererInner(
-  { score, width = 720, measuresPerRow: _measuresPerRow, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
+  { score, width = 720, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
