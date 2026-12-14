@@ -4,6 +4,7 @@ import { useEffect, useRef, useImperativeHandle, forwardRef } from "react";
 import { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 import { generateMusicXML } from "@/lib/music-engine/render/musicxml";
+import { computeRowAssignments, LEFT_MARGIN, RIGHT_MARGIN } from "@/lib/music-engine/render/layout";
 
 export interface StaffRendererRef {
   exportPng: () => Promise<string | null>;
@@ -38,8 +39,23 @@ function ensureBravuraFont(): void {
   }
 }
 
+/**
+ * Insert MusicXML system breaks (<print new-system="yes"/>) before the
+ * measures listed in breakMeasureIndices (0-based), so OSMD breaks systems at
+ * exactly the same measures as the jianpu renderer's measuresPerRow layout.
+ */
+function injectSystemBreaks(xml: string, breakMeasureIndices: Set<number>): string {
+  if (breakMeasureIndices.size === 0) return xml;
+  let measureIndex = 0;
+  return xml.replace(/<measure\b/g, () => {
+    const prefix = breakMeasureIndices.has(measureIndex) ? '<print new-system="yes"/>' : "";
+    measureIndex += 1;
+    return prefix + "<measure";
+  });
+}
+
 const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function StaffRendererInner(
-  { score, width = 720, measuresPerRow: _measuresPerRow, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
+  { score, width = 720, measuresPerRow, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -111,7 +127,25 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     }
     osmdRef.current = osmd;
 
-    const xml = generateMusicXML(score);
+    // Share the jianpu row assignment so both views break lines at the same
+    // measures and no measure lands in a different row between views.
+    const rowAssignments = computeRowAssignments(score.measures.length, measuresPerRow);
+    const breakMeasureIndices = new Set<number>();
+    for (const row of rowAssignments) {
+      for (const measureIdx of row) {
+        if (measureIdx > 0) breakMeasureIndices.add(measureIdx);
+      }
+    }
+    const xml = injectSystemBreaks(generateMusicXML(score), breakMeasureIndices);
+
+    // Match the jianpu horizontal extents so per-measure widths (and thus
+    // barlines) align closely between the two views.
+    osmd.EngravingRules.PageLeftMargin = LEFT_MARGIN;
+    osmd.EngravingRules.PageRightMargin = RIGHT_MARGIN;
+    osmd.EngravingRules.SystemLeftMargin = 0;
+    osmd.EngravingRules.SystemRightMargin = 0;
+    osmd.EngravingRules.StretchLastSystemLine = true;
+
     osmd
       .load(xml)
       .then(() => {
@@ -132,7 +166,7 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
       osmdRef.current = null;
       container.innerHTML = "";
     };
-  }, [score]);
+  }, [score, measuresPerRow]);
 
   return (
     <div
