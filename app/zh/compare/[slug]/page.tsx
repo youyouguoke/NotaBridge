@@ -16,6 +16,11 @@ const JASMINE_NOTATION =
 const JASMINE_LYRICS =
   "好 一 朵 美 丽 的 | 茉 莉 花 |\n好 一 朵 美 丽 的 | 茉 莉 花 |\n芬 芳 美 丽 | 满 枝 丫 |\n又 香 又 白 | 人 人 夸";
 
+const TIGERS_NOTATION =
+  "1 2 3 1 | 1 2 3 1 | 3 4 5 - | 3 4 5 - | 5_ 6_ 5_ 4_ 3 1 | 5_ 6_ 5_ 4_ 3 1 | 2 5 1 - | 2 5 1 -";
+const TIGERS_LYRICS =
+  "两 只 老 虎 | 两 只 老 虎 | 跑 得 快 | 跑 得 快 | 一 只 没 有 尾 巴 | 一 只 没 有 尾 巴 | 真 奇 怪 | 真 奇 怪";
+
 const MARY_FAQ = [
   {
     q: "这首曲子用的是首调还是固定调？",
@@ -233,6 +238,82 @@ function JasmineGuide() {
   );
 }
 
+function TigersGuide() {
+  return (
+    <section className="max-w-[1280px] mx-auto w-full px-4 md:px-16 pb-16 space-y-12">
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">全曲简谱（可粘贴）：只用 1–5、没有高低音点</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          下面是《两只老虎》的完整简谱：C 调、4/4、速度 100，逐小节用 | 分隔。整首曲子没有出现任何高音点（1'）或低音点（1,），每个音符都落在一个八度之内，读谱时不用操心八度换位。节奏上比《玛丽有只小羊羔》多了一种记号：八分音符下划线（如 5_），集中在「一只没有尾巴」那句。整段复制即可原样粘进转换器。
+        </p>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+          <h3 className="text-lg font-semibold text-on-surface mb-2">简谱（C 调，4/4，q=100）</h3>
+          <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{TIGERS_NOTATION}</pre>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">音域与难度：为什么常作第一首练习曲</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          《两只老虎》的旋律非常紧凑：起句在 1、2、3 之间级进回旋，最高只到 5，结尾回到 1，全部音符都在一个自然的五度音域之内，不需要任何八度点，也不需要跨弦换把之类的动作。正因为它音域窄、音程以级进为主、节奏只有四分音符和一种八分音符，几乎没有识谱障碍，才被广泛用作第一首练习曲——你可以在唱会了旋律的基础上，把注意力全部放在「数字怎么对应五线谱上的位置」。唯一的进阶点是 <code className="bg-surface-container px-1 rounded">5_</code>、<code className="bg-surface-container px-1 rounded">4_</code> 的下划线八分音符：一拍里唱两个音，比全曲其余部分的「一音一拍」密一倍，唱顺了这一句，常见的简谱节奏记号就都见过了。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">带歌词的一字一音对照</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          歌词和简谱按同样的小节划分逐字对应，一个字对一个音符。把下面这段和上面的简谱一起粘进转换器，每个音符下方都会显示出对应的字，简谱和五线谱两个视图同步显示。注意「一只没有尾巴」一句是六个字对四个带下划线加一个普通音符的紧凑句，粘贴时保持字与字之间的空格原样，解析器才能逐一对齐。
+        </p>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+          <h3 className="text-lg font-semibold text-on-surface mb-2">歌词</h3>
+          <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{TIGERS_LYRICS}</pre>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">换调示例：C 调改 G 调</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          简谱是首调记谱，换调时数字一个都不用改，变的只是 1 坐在哪个音高上。把这份按 C 调记的谱子粘进转换器，再把调号从 C 切到 G，会发生两件事：整段旋律上移纯五度（1 从 C 变成 G，3 从 E 变成 B，最高的 5 从 G 变成高音 D），五线谱的调号多出一个升号（F#），因为 G 大调要升 F。每个数字的唱名关系完全不变：3 永远是主音上方的大三度，5 永远是属音。如果觉得 C 调唱着偏低，切到 G 调试试；想降下来也可以切 F 调（多一个降号 Bb），在
+          {" "}
+          <Link href="/zh/convert" className="text-primary hover:underline">
+            转换器
+          </Link>{" "}
+          里换一个下拉框，五线谱当场重排。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">粘进转换器的三步</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">1. 粘入简谱与歌词</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              打开
+              {" "}
+              <Link href="/zh/convert" className="text-primary hover:underline">
+                /zh/convert
+              </Link>
+              ，把上面的完整简谱粘进简谱输入框，歌词粘进歌词输入框，谱面随输入实时生成。
+            </p>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">2. 选调、练唱</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              调号选 C、拍号 4/4、速度 100，得到和本页一致的五线谱；唱着偏低就把调号换到 G，数字不用动，对照着谱子逐句练唱。
+            </p>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">3. 对照、导出 PNG</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              切到「对照」标签，悬停任一音符核对简谱与五线谱的对应，确认后把需要的谱面导出成 PNG 保存。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
 }
@@ -274,6 +355,7 @@ export default async function CompareDetailPageZh({ params }: { params: Promise<
 
         {slug === "mary-had-a-little-lamb" && <MaryGuide />}
         {slug === "jasmine-flower" && <JasmineGuide />}
+        {slug === "two-tigers" && <TigersGuide />}
       </main>
       <Footer />
     </>
