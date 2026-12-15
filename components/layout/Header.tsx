@@ -54,9 +54,11 @@ export default function Header() {
           className="flex items-center gap-2.5 text-xl md:text-2xl font-semibold text-primary dark:text-primary-fixed hover:opacity-80 transition-opacity"
         >
           <img
-            src="/images/logo.jpg"
-            alt="NotaBridge logo"
-            className="h-8 w-auto rounded-lg shadow-sm"
+            src="/images/logo.png"
+            alt="NotaBridge – 音符与桥 logo"
+            width={32}
+            height={32}
+            className="h-8 w-8 object-contain rounded-lg shadow-sm"
           />
           <span>NotaBridge</span>
         </Link>
