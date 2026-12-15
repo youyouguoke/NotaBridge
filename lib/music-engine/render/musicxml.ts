@@ -67,18 +67,13 @@ export function generateMusicXML(score: ScoreAST, measureWidths?: number[]): str
     </measure>`;
   });
 
-  const title = score.metadata.title?.trim();
-  const workXml = title
-    ? `  <work>
-    <work-title>${escapeXml(title)}</work-title>
-  </work>
-`
-    : "";
-
+  // Deliberately emit no <work>/<movement-title>/credit elements: OSMD would
+  // reserve a title band at the top of the engraving even when the title is
+  // not drawn, leaving a large blank strip above the first system.
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="4.0">
-${workXml}  <part-list>
+  <part-list>
     <score-part id="P1">
       <part-name></part-name>
     </score-part>
@@ -124,6 +119,7 @@ function noteToXml(
     return `      <note>
         <rest/>
         <duration>${duration}</duration>
+        <voice>1</voice>
         <type>${dur.type}</type>
         ${dotted}
       </note>`;
@@ -154,6 +150,7 @@ function noteToXml(
           <octave>${octave}</octave>
         </pitch>
         <duration>${duration}</duration>
+        <voice>1</voice>
         <type>${dur.type}</type>
         ${dotted}
         ${accidentalXml}
