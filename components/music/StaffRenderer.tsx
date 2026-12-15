@@ -17,26 +17,10 @@ export interface StaffRendererProps {
   onHover?: (id: string | null) => void;
 }
 
-let bravuraFontRequested = false;
-
-function ensureBravuraFont(): void {
-  if (typeof document === "undefined" || bravuraFontRequested) return;
-  bravuraFontRequested = true;
-  try {
-    const font = new FontFace("Bravura", "url(/fonts/Bravura.woff2)");
-    font
-      .load()
-      .then((loaded) => {
-        document.fonts.add(loaded);
-      })
-      .catch(() => {
-        // Font loading is best-effort; OSMD still renders with its built-in
-        // engraving glyphs if the webfont is unavailable.
-      });
-  } catch {
-    // Ignore environments without FontFace support.
-  }
-}
+// Note: no webfont fetch for Bravura here. OSMD engraves with the Bravura
+// glyphs bundled inside its VexFlow dependency, so an extra FontFace load of
+// /fonts/Bravura.woff2 is unnecessary and would surface a 403/404 console
+// error when the file is not published.
 
 const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function StaffRendererInner(
   { score, width = 720, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
@@ -87,8 +71,6 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-
-    ensureBravuraFont();
 
     // Empty or invalid input: clear the container and skip OSMD entirely so
     // no console errors are produced.
