@@ -11,6 +11,11 @@ const MARY_NOTATION =
 const MARY_LYRICS =
   "玛 丽 有 只 | 小 羊 羔， | 小 羊 羔， | 小 羊 羔。 |\n玛 丽 有 只 | 小 羊 羔 呀 | 洁 白 羊 毛 | 毛。";
 
+const JASMINE_NOTATION =
+  "3 3_5_ (6_1'_) 1'_6_ | 5 (5_6_) 5 - |\n3 3_5_ (6_1'_) 1'_6_ | 5 (5_6_) 5 - |\n5 5 5 (3_5_) | 6 6 5 - |\n3 (2_3_) 5 (3_2_) | 1 (1_2_) 1 - ||";
+const JASMINE_LYRICS =
+  "好 一 朵 美 丽 的 | 茉 莉 花 |\n好 一 朵 美 丽 的 | 茉 莉 花 |\n芬 芳 美 丽 | 满 枝 丫 |\n又 香 又 白 | 人 人 夸";
+
 const MARY_FAQ = [
   {
     q: "这首曲子用的是首调还是固定调？",
@@ -157,6 +162,77 @@ function MaryGuide() {
   );
 }
 
+function JasmineGuide() {
+  return (
+    <section className="max-w-[1280px] mx-auto w-full px-4 md:px-16 pb-16 space-y-12">
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">江苏民歌《茉莉花》全曲简谱（可粘贴）</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          下面是江苏民歌《茉莉花》的完整简谱：F 调、4/4、速度 80，每两个小节排成一行，小节之间用 | 分隔。谱子里出现了八分音符下划线（如 5_）、组合记号（如 (6_1'_)）和高音点（1'），是库里进阶的一首。整段复制即可原样粘进转换器。
+        </p>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+          <h3 className="text-lg font-semibold text-on-surface mb-2">简谱（F 调，4/4，q=80）</h3>
+          <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{JASMINE_NOTATION}</pre>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">五声音阶为主：这首曲子的音从哪到哪</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          《茉莉花》是中国五声调式的典型样本：旋律几乎全部由 1、2、3、5、6 五个音构成，没有 4 和 7，听起来柔和婉转。音域上它略比入门曲宽——结尾句和起句之间用了高音点 1'，整首曲子从低音 1 跨到高音 1'，一个完整的八度。读谱时需要注意两点：数字右上方的小点表示升高一个八度（本工具写作 1'），下划线（5_）表示八分音符；括号里的组合如 (6_1'_) 表示两个八分音符共享原时值的一半，正好对应歌词里的过渡拖腔。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">带歌词的一字一音对照</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          歌词和简谱按同样的小节划分逐字对应，一个字对一个音符。把下面这段和上面的简谱一起粘进转换器，每个音符下方都会显示出对应的字，简谱和五线谱两个视图同步显示。
+        </p>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+          <h3 className="text-lg font-semibold text-on-surface mb-2">歌词</h3>
+          <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{JASMINE_LYRICS}</pre>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">换调示例：C 调改 F 调后数字怎么变</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          简谱是首调记谱，换调时数字一个都不用改，变的只是 1 坐在哪个音高上。把这份谱子按 C 调粘进转换器，再把调号切到 F，会发生两件事：整段旋律上移纯四度（1 从 C 变成 F，3 从 E 变成 A，1' 从高音 C 变成高音 F），五线谱的调号多出一个降号（Bb），因为 F 大调要降 B。每个数字的唱名关系完全不变：3 永远是主音上方的大三度，6 永远是主音上方的大六度。这也是为什么本页默认按 F 调渲染——谱面听感更高、更贴近常见的女声演唱音区，而数字串本身始终是同一份。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">粘进转换器练唱的三步</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">1. 粘入简谱与歌词</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              打开
+              {" "}
+              <Link href="/zh/convert" className="text-primary hover:underline">
+                /zh/convert
+              </Link>
+              ，把上面的完整简谱粘进简谱输入框，歌词粘进歌词输入框，谱面随输入实时生成。
+            </p>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">2. 选调、练唱</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              调号选 F、拍号 4/4、速度 80，得到和本页一致的五线谱；觉得偏高或偏低，直接换调号下拉框，数字不用动，对照着谱子逐句练唱。
+            </p>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">3. 对照、导出 PNG</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              切到「对照」标签，悬停任一音符核对简谱与五线谱的对应，确认后把需要的谱面导出成 PNG 保存。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
 }
@@ -197,6 +273,7 @@ export default async function CompareDetailPageZh({ params }: { params: Promise<
         <SongComparison song={song} locale="zh" />
 
         {slug === "mary-had-a-little-lamb" && <MaryGuide />}
+        {slug === "jasmine-flower" && <JasmineGuide />}
       </main>
       <Footer />
     </>
