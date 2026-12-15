@@ -54,11 +54,14 @@ export default function Header() {
           className="flex items-center gap-2.5 text-xl md:text-2xl font-semibold text-primary dark:text-primary-fixed hover:opacity-80 transition-opacity"
         >
           <img
-            src="/images/logo.png"
+            src="/images/logo.jpg"
             alt="NotaBridge – 音符与桥 logo"
             width={32}
             height={32}
             className="h-8 w-8 object-contain rounded-lg shadow-sm"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
           />
           <span>NotaBridge</span>
         </Link>
