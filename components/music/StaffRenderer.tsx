@@ -140,8 +140,6 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     osmd.EngravingRules.PageTopMargin = 0;
     osmd.EngravingRules.TitleTopDistance = 0;
     osmd.EngravingRules.TitleBottomDistance = 0;
-    osmd.EngravingRules.NewPartTopDistance = 0;
-    osmd.EngravingRules.NewSystemPageTopDistance = 0;
     // Give lyrics room below the staff instead of squeezing them against it.
     osmd.EngravingRules.LyricsHeight = 2;
     osmd.EngravingRules.BetweenStaffDistance = 2.5;
