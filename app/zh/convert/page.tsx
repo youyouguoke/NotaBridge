@@ -6,8 +6,8 @@ import { parseJianpuWithErrors } from "@/lib/music-engine/parser/parser";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 
 export const metadata = {
-  title: "简谱转五线谱转换器 | NotaBridge 谱桥",
-  description: "输入数字简谱，立即生成五线谱。本页讲解转换器如何读取你的输入、高低音点如何变调、调号拍号怎么写，并附小星星完整示例与导出说明。",
+  title: "简谱转五线谱转换器 - 粘贴数字，实时生成五线谱 | NotaBridge",
+  description: "把数字简谱粘进输入框，边打边出五线谱：调号、拍号、速度即时生效；附《小星星》完整示例，歌词逐字对照，页面内可查每个符号的含义。",
 };
 
 const TWINKLE_NOTATION =
