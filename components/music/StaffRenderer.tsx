@@ -109,6 +109,10 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
         // shows the song name and OSMD would otherwise fall back to a default
         // "Untitled Score" heading when the XML has no work-title.
         drawTitle: false,
+        // Do not render part names (e.g. an 'Untitled' placeholder from the
+        // MusicXML part-list): the header squeezes note layout and overlaps
+        // lyrics, and the page already labels the staff view.
+        drawPartNames: false,
         // Endless page: no fixed page height, so each system gets its own
         // vertical space and systems stretch across the full container width.
         pageFormat: "Endless",

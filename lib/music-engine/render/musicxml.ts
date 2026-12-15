@@ -80,7 +80,7 @@ export function generateMusicXML(score: ScoreAST, measureWidths?: number[]): str
 <score-partwise version="4.0">
 ${workXml}  <part-list>
     <score-part id="P1">
-      <part-name>${escapeXml(title || "Music")}</part-name>
+      <part-name></part-name>
     </score-part>
   </part-list>
   <part id="P1">
