@@ -150,6 +150,21 @@ export default function ConvertPageZh() {
         </section>
 
         <section className="space-y-4">
+          <h2 className="text-2xl font-semibold text-on-surface">谱例库：从玛丽有只小羊羔开始练</h2>
+          <p className="text-base text-on-surface-variant leading-relaxed">
+            学会看转换器的记号之后，可以拿一首只用 1–5、没有高低八度点的曲子练手，比如{" "}
+            <Link href="/zh/compare/mary-had-a-little-lamb" className="text-primary hover:underline">
+              玛丽有只小羊羔简谱
+            </Link>{" "}
+            。曲子页给出含歌词的完整简谱和工具渲染的五线谱对照，把简谱粘回本页转换器即可换调、对照、导出 PNG。更多曲目见{" "}
+            <Link href="/zh/compare" className="text-primary hover:underline">
+              谱例库目录
+            </Link>
+            。
+          </p>
+        </section>
+
+        <section className="space-y-4">
           <h2 className="text-2xl font-semibold text-on-surface">关于这个转换器的疑问</h2>
           <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm space-y-5">
             {FAQ.map((item) => (
