@@ -75,8 +75,8 @@ interface ConverterProps {
 
 export default function Converter({ locale = "en" }: ConverterProps) {
   const t = locale === "zh" ? ZH_LOCALE : EN_LOCALE;
-  const [source, setSource] = useState(locale === "zh" ? "1 1 5 5 | 6 6 5 -" : "1 1 5 5 | 6 6 5 -");
-  const [lyrics, setLyrics] = useState("Twin kle twin kle | lit tle star | How I won der what you are");
+  const [source, setSource] = useState("1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -");
+  const [lyrics, setLyrics] = useState("Twin kle twin kle | lit tle star | How I won der | what you are");
   const [key, setKey] = useState<string>("C");
   const [time, setTime] = useState<string>("4/4");
   const [tempo, setTempo] = useState(120);
@@ -211,8 +211,8 @@ export default function Converter({ locale = "en" }: ConverterProps) {
             <div className="flex items-center justify-between pt-2">
               <button
                 onClick={() => {
-                  setSource("1 1 5 5 | 6 6 5 -");
-                  setLyrics("Twin kle twin kle | lit tle star | How I won der what you are");
+                  setSource("1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -");
+                  setLyrics("Twin kle twin kle | lit tle star | How I won der | what you are");
                 }}
                 className="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors underline"
               >
