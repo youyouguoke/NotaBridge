@@ -42,6 +42,67 @@ const JASMINE_FAQ = [
   },
 ];
 
+const MARY_NOTATION =
+  "3 2 1 2 | 3 3 3 - | 2 2 2 - | 3 5 5 - |\n3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1 - - - ||";
+
+function MaryGuide() {
+  return (
+    <section className="space-y-12 mt-12">
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">Full C-major numbered notation, pasteable</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          This is the whole tune in C major (1 = C), 4/4, tempo 100. Copy the block below, open the converter, paste it, and you will reproduce this page&apos;s score exactly — same melody, same bar lines, same rhythms.
+        </p>
+        <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{MARY_NOTATION}</pre>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          Spaces separate beats, <code className="font-mono">|</code> draws a bar line, and <code className="font-mono">-</code> holds one extra beat. The tune uses only the digits 1, 2, 3 and 5 — no underscores, no octave dots — so it pastes and parses with zero surprises.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">Word-for-word lyric alignment</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          Every syllable gets exactly one note: <em>Mar-y-had-a-lit-tle-lamb</em> is eight syllables over the eight notes of the first two measures. The lyric lines are typed with single spaces between syllables and <code className="font-mono">|</code> between measures, mirroring the notation string, and the parser assigns syllables to notes in order. Paste the notation and the lyric line together and the text appears under both the numbered and staff renderers.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">Range &amp; difficulty: why it is a first song</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          The melody spans only 1 to 5 in C major — C to G, a perfect fifth — with no octave dots and no 4, 6 or 7. Every rhythm is a quarter note or a held half/whole note, so there is nothing faster than one note per beat. That narrow range and even rhythm are exactly why music teachers use this tune as a first reading exercise in both numbered and staff notation.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">Transposition worked example: C to G</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          Numbered notation is movable-do, so the digits never change — only the key does. Opening phrase in C major (1 = C): <code className="font-mono">3 2 1 2 | 3 3 3 -</code>, which sounds E–D–C–D, E–E–E. Switch the converter to G major (1 = G) and the same digits sound B–A–G–A, B–B–B — a perfect fifth higher. Nothing in the pasted string moves; the staff simply redraws with one sharp in the key signature.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">Paste it into the converter: 3 steps</h2>
+        <ol className="list-decimal pl-5 space-y-2 text-base text-on-surface-variant leading-relaxed">
+          <li>Copy the notation block above, open <Link href="/convert" className="text-primary hover:underline">/convert</Link>, and paste it into the input box — the score renders as you type.</li>
+          <li>Switch the key from C to G (or any other key) and watch both the numbered and staff views transpose together; hover a note to see its twin in the other notation.</li>
+          <li>Download whichever view you want as a PNG — the numbered and staff renderers each have their own export button.</li>
+        </ol>
+        <div className="flex justify-start">
+          <Link
+            href="/convert"
+            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
+          >
+            Open Mary Had a Little Lamb in the converter
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </Link>
+        </div>
+      </section>
+    </section>
+  );
+}
+
 function JasmineFlowerGuide() {
   const otherSongs = SONGS.filter((s) => s.slug !== "jasmine-flower");
   return (
@@ -171,6 +232,7 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
 
         <SongComparison song={song} locale="en" />
 
+        {slug === "mary-had-a-little-lamb" && <MaryGuide />}
         {slug === "jasmine-flower" && <JasmineFlowerGuide />}
       </main>
       <Footer />
