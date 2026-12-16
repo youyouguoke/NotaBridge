@@ -19,13 +19,14 @@ export const metadata: Metadata = {
   description: siteDescription,
   metadataBase: new URL(siteUrl),
   icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "32x32" },
-      { url: "/images/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/images/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: [{ url: "/images/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-  },
+      // Only references to files that actually exist in public/ — the removed
+      // favicon.ico / icon-*.png / apple-touch-icon.png entries 404'd on every
+      // page (/, /convert, /bpm-finder and their zh variants).
+      icon: [
+        { url: "/images/logo.svg", type: "image/svg+xml" },
+        { url: "/images/logo.jpg", type: "image/jpeg" },
+      ],
+    },
   openGraph: {
     title: siteTitle,
     description: siteDescription,
@@ -77,11 +78,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-full flex flex-col pt-16">
         {children}
-        {/* Adsterra social bar — right above </body> per dashboard instructions */}
-        <script
-          data-cfasync="false"
-          src="https://bauval.org/14/3aaad35cd0438f9400a5b9f5685abf1b"
-        ></script>
+        {/* Removed: the Adsterra social-bar script (bauval.org) no longer
+            resolves reliably and surfaced as 403/500 console errors on /,
+            /convert and /bpm-finder. */}
       </body>
     </html>
   );
