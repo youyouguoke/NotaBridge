@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
-import { getSongBySlug, getAllSlugs, SONGS } from "@/lib/songs";
+import { getSongBySlug, getAllSlugs, SONGS, Song } from "@/lib/songs";
 import SongComparison from "@/components/music/SongComparison";
 
 export function generateStaticParams() {
@@ -230,6 +230,67 @@ function JasmineFlowerGuide() {
   );
 }
 
+function SongGuide({ song }: { song: Song }) {
+  const otherSongs = SONGS.filter((s) => s.slug !== song.slug);
+  return (
+    <section className="space-y-12 mt-12">
+      {song.guideSections?.map((section) => (
+        <section key={section.heading} className="space-y-4">
+          <h2 className="text-2xl font-semibold text-on-surface">{section.heading}</h2>
+          {section.body.map((paragraph, i) => (
+            <p key={i} className="text-base text-on-surface-variant leading-relaxed">
+              {paragraph}
+            </p>
+          ))}
+          {section.notation && (
+            <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{section.notation}</pre>
+          )}
+        </section>
+      ))}
+      {song.faq && (
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold text-on-surface">FAQ</h2>
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm space-y-5">
+            {song.faq.map((item) => (
+              <div key={item.q}>
+                <h3 className="text-lg font-semibold text-on-surface mb-1">{item.q}</h3>
+                <p className="text-base text-on-surface-variant leading-relaxed">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">More example songs</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {otherSongs.map((s) => (
+            <Link
+              key={s.slug}
+              href={`/compare/${s.slug}`}
+              className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm hover:border-[#2563EB] transition-colors"
+            >
+              <h3 className="text-lg font-semibold text-on-surface mb-1">
+                {s.title}
+                {s.titleZh ? ` · ${s.titleZh}` : ""}
+              </h3>
+              <p className="text-sm text-on-surface-variant">
+                {s.composer} · {s.key} Major · {s.time}
+              </p>
+            </Link>
+          ))}
+          <Link
+            href="/convert"
+            className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm hover:border-[#2563EB] transition-colors"
+          >
+            <h3 className="text-lg font-semibold text-on-surface mb-1">Transpose or export any of these</h3>
+            <p className="text-sm text-on-surface-variant">Paste the numbered notation into the converter to change key, compare notations and download PNGs.</p>
+          </Link>
+        </div>
+      </section>
+    </section>
+  );
+}
+
 export default async function CompareDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const song = getSongBySlug(slug);
@@ -258,6 +319,7 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
         {slug === "mary-had-a-little-lamb" && <MaryGuide />}
         {slug === "twinkle-twinkle-little-star" && <TwinkleGuide />}
         {slug === "jasmine-flower" && <JasmineFlowerGuide />}
+        {song.guideSections && <SongGuide song={song} />}
       </main>
       <Footer />
     </>
