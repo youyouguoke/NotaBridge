@@ -45,6 +45,16 @@ const JASMINE_FAQ = [
 const MARY_NOTATION =
   "3 2 1 2 | 3 3 3 - | 2 2 2 - | 3 5 5 - |\n3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1 - - - ||";
 
+const TWO_TIGERS_LINK_TEXT = "two tigers 两只老虎 简谱与五线谱对照";
+
+function TwoTigersLink() {
+  return (
+    <Link href="/compare/two-tigers" className="text-primary hover:underline">
+      {TWO_TIGERS_LINK_TEXT}
+    </Link>
+  );
+}
+
 function MaryGuide() {
   return (
     <section className="space-y-12 mt-12">
@@ -55,7 +65,7 @@ function MaryGuide() {
         </p>
         <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{MARY_NOTATION}</pre>
         <p className="text-base text-on-surface-variant leading-relaxed">
-          Spaces separate beats, <code className="font-mono">|</code> draws a bar line, and <code className="font-mono">-</code> holds one extra beat. The tune uses only the digits 1, 2, 3 and 5 — no underscores, no octave dots — so it pastes and parses with zero surprises.
+          Spaces separate beats, <code className="font-mono">|</code> draws a bar line, and <code className="font-mono">-</code> holds one extra beat. The tune uses only the digits 1, 2, 3 and 5 — no underscores, no octave dots — so it pastes and parses with zero surprises. For another beginner tune that adds eighth-note runs and a C→G transposition walkthrough, read the <TwoTigersLink /> page.
         </p>
       </section>
 
@@ -98,6 +108,19 @@ function MaryGuide() {
             </svg>
           </Link>
         </div>
+      </section>
+    </section>
+  );
+}
+
+function TwinkleGuide() {
+  return (
+    <section className="space-y-12 mt-12">
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">Where to go next</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          Once you can read Twinkle Twinkle in both notations, the next beginner step is <TwoTigersLink />: it stays in C major, adds eighth-note runs in the middle phrases, and walks through a C→G transposition with a paste-ready jianpu block you can run through the converter.
+        </p>
       </section>
     </section>
   );
@@ -233,6 +256,7 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
         <SongComparison song={song} locale="en" />
 
         {slug === "mary-had-a-little-lamb" && <MaryGuide />}
+        {slug === "twinkle-twinkle-little-star" && <TwinkleGuide />}
         {slug === "jasmine-flower" && <JasmineFlowerGuide />}
       </main>
       <Footer />

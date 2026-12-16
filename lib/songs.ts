@@ -12,6 +12,9 @@ export interface Song {
   measuresPerRow?: number;
   status: "Public Domain" | "Traditional";
   tags: string[];
+  hideGenericGuide?: boolean;
+  guideSections?: { heading: string; body: string[]; notation?: string }[];
+  faq?: { q: string; a: string }[];
 }
 
 export const SONGS: Song[] = [
@@ -68,6 +71,70 @@ export const SONGS: Song[] = [
     lyricsEn: "Lit tle ti gers | Lit tle ti gers | Run so fast | Run so fast | Tell me where you're go ing | Tell me where you're go ing | Let me know | Let me know",
     status: "Public Domain",
     tags: ["children", "chinese", "beginner"],
+    hideGenericGuide: true,
+    guideSections: [
+      {
+        heading: "两只老虎简谱（可直接粘贴）",
+        body: [
+          "This is the whole tune of Two Tigers (两只老虎) in C major (1 = C), 4/4, tempo 100. Copy the block below, open the converter, and paste it in — you will reproduce this page's numbered notation exactly: same melody, same bar lines, same rhythms.",
+          "Spaces separate beats, | draws a bar line, - holds one extra beat, and 5_ means a beamed eighth note (two per beat). The tune uses only the digits 1, 2, 3, 4, 5 and 6, with eighth-note pairs only in the fifth and sixth phrases — everything else is a plain quarter note or a held note.",
+        ],
+        notation: "1 2 3 1 | 1 2 3 1 | 3 4 5 - | 3 4 5 - | 5_ 6_ 5_ 4_ 3 1 | 5_ 6_ 5_ 4_ 3 1 | 2 5 1 - | 2 5 1 -",
+      },
+      {
+        heading: "五线谱对照（C 大调 · 4/4）",
+        body: [
+          "The two panels above — Numbered Notation and Staff Notation — are rendered from the same parsed data, so they are guaranteed to agree. In the C-major staff view, digit 1 sits on the first ledger line below the staff (middle C), 3 on the first line (E), and 5 on the second line (G); the eighth-note pairs in phrases five and six appear as beamed groups of two.",
+          "Hover any note to highlight its twin in the other notation: the 5_ 6_ 5_ 4_ run lights up in both views at once, so you can see exactly how an underline in jianpu becomes a beam in staff notation.",
+        ],
+      },
+      {
+        heading: "逐句英文歌词与音符对齐",
+        body: [
+          "Every syllable gets exactly one note. Phrase one: Lit-tle-ti-gers over 1 2 3 1. Phrase two repeats it. Phrase three: Run-so-fast over 3 4 5, with the held 5 carrying the last syllable an extra beat. Phrases five and six: Tell-me-where-you're-go-ing — six syllables over the six notes 5_ 6_ 5_ 4_ 3 1, which is why the eighth notes are there.",
+          "The lyric line is typed with single spaces between syllables and | between measures, mirroring the notation string; the parser assigns syllables to notes in order. Paste the notation block above together with the lyric line and the English text appears under both the numbered and staff renderers.",
+        ],
+      },
+      {
+        heading: "音域与演唱难点",
+        body: [
+          "The melody spans 1 to 6 in C major — middle C to A, a major sixth — with no octave dots, so it sits comfortably for most children's and beginner voices. The only 6s are the peak of the fifth and sixth phrases, reached by step, not by leap.",
+          "The real difficulty is rhythmic, not melodic: phrases five and six pack six notes (four eighths plus two quarters) into one 4/4 measure each. Clap the eighth-note run slowly — 5 6 5 4 as even half-beats — before singing it at tempo 100. Everything else is an even quarter-note pulse.",
+        ],
+      },
+      {
+        heading: "换调示例：C 调到 G 调的数字变化",
+        body: [
+          "Numbered notation is movable-do, so the digits never change — only the key does. Opening phrase in C major (1 = C): 1 2 3 1, which sounds C–D–E–C. Switch the converter to G major (1 = G) and the same digits sound G–A–B–G — a perfect fifth higher, ideal if C feels too low.",
+          "Nothing in the pasted string moves. The staff simply redraws with one sharp in the key signature, and the whole melody shifts up five scale steps. The same is true for D, F or Bb — pick the key that fits the singer.",
+        ],
+      },
+      {
+        heading: "用转换器自己改调、改速度",
+        body: [
+          "This page's full notation block can be pasted as-is into the jianpu-to-staff converter: open /convert, paste the block into the input box, and the score renders as you type. Then change the key from C to G (or any other key) and both the numbered and staff views transpose together in one step.",
+          "You can also change the tempo (try 80 for practice, 120 for a lively run-through) and hover any note to see its twin in the other notation. Each view has its own download button, so you can export a PNG of the numbered notation, the staff notation, or both — no payment or account needed.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "How do I type the underlined eighth notes in 5_ 6_ 5_ 4_?",
+        a: "Type an underscore directly after the digit: 5_ is an eighth note, and a double underscore (6__) would be a sixteenth note. In Two Tigers only phrases five and six use them — four eighth notes 5_ 6_ 5_ 4_ followed by two quarter notes 3 1, all inside one 4/4 measure.",
+      },
+      {
+        q: "How do I type a low-octave dot, like a low 7?",
+        a: "Add a comma after the digit: 7, means the 7 one octave below the home octave (a dot below the number in printed jianpu), and 7' with an apostrophe means one octave above. Two Tigers never leaves the home octave, so its pasteable block contains no commas or apostrophes — but the converter accepts them if you transpose other songs.",
+      },
+      {
+        q: "Is 'Two Tigers' the same melody as 'Frère Jacques' / 'Brother John'?",
+        a: "Yes. 两只老虎 borrows the tune of the French round Frère Jacques, so any jianpu or sheet music for one works for the other — only the lyrics and language differ. The digits 1 2 3 1 | 1 2 3 1 | 3 4 5 - are identical in both versions.",
+      },
+      {
+        q: "Why does my pasted lyric line drift out of alignment?",
+        a: "Each measure needs the syllables that match its note count: three syllables for 3 4 5 phrases, six for the 5_ 6_ 5_ 4_ 3 1 phrases, four elsewhere. Keep single spaces between syllables and | between measures, exactly as in the lyric line above, and the parser will place every syllable under the right note.",
+      },
+    ],
   },
   {
     slug: "jasmine-flower",
