@@ -59,7 +59,7 @@ export const SONGS: Song[] = [
     tags: ["children", "chinese", "beginner"],
   },
   {
-    slug: "two-tigers",
+      slug: "two-tigers", // dedicated guide rendered by SongGuide in app/compare/[slug]/page.tsx
     title: "Two Tigers",
     titleZh: "两只老虎",
     composer: "Traditional",
@@ -112,7 +112,7 @@ export const SONGS: Song[] = [
       {
         heading: "用转换器自己改调、改速度",
         body: [
-          "This page's full notation block can be pasted as-is into the jianpu-to-staff converter: open /convert, paste the block into the input box, and the score renders as you type. Then change the key from C to G (or any other key) and both the numbered and staff views transpose together in one step.",
+          "Step 1 — copy: select and copy the full notation block shown in the first section above. Step 2 — paste: open /convert and paste the block into the input box; the score renders as you type and matches this page exactly. Step 3 — reproduce and adjust: switch the key from C to G (or any other key) and both the numbered and staff views transpose together in one step, exactly as in the C→G worked example above.",
           "You can also change the tempo (try 80 for practice, 120 for a lively run-through) and hover any note to see its twin in the other notation. Each view has its own download button, so you can export a PNG of the numbered notation, the staff notation, or both — no payment or account needed.",
         ],
       },
