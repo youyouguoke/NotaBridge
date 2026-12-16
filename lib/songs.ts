@@ -32,7 +32,7 @@ export const SONGS: Song[] = [
     tags: ["children", "english", "beginner"],
   },
   {
-    slug: "ode-to-joy",
+    slug: "ode-to-joy", // dedicated guide rendered by SongGuide in app/compare/[slug]/page.tsx
     title: "Ode to Joy",
     titleZh: "欢乐颂",
     composer: "Ludwig van Beethoven",
@@ -40,9 +40,74 @@ export const SONGS: Song[] = [
     time: "4/4",
     tempo: 120,
     notation: "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3 2 2 - | 3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2 1 1 -",
-    lyrics: "Joy- ful joy- ful we a- dore Thee | God of glo- ry Lord of love | Hearts un- fold like flowers be- fore Thee | O- pen- ing to the sun a- bove | Melts the clouds of sin and sad- ness | Drives the dark of doubt a- way | Giv- er of im- mor- tal glad- ness | Fill us with the light of day",
+    lyrics: "欢 乐 女 神 | 圣 洁 美 丽 | 灿 烂 光 芒 | 照 大 地 | 我 们 心 中 | 充 满 热 情 | 来 到 你 的 | 圣 殿 里",
+    lyricsEn: "Joy- ful, joy- ful, | we a- dore Thee, | God of glo- ry, | Lord of love; | Hearts un- fold like | flowers be- fore Thee, | o- pen- ing to | the sun a- bove.",
     status: "Public Domain",
     tags: ["classical", "english", "beginner"],
+    hideGenericGuide: true,
+    guideSections: [
+      {
+        heading: "欢乐颂简谱（可直接粘贴）",
+        body: [
+          "This is the opening strain of Ode to Joy (欢乐颂) in C major (1 = C), 4/4, tempo q=120 — the famous melody everyone recognizes from Beethoven's Ninth Symphony. Copy the block below, open the converter, and paste it in — you will reproduce this page's numbered notation exactly: same melody, same bar lines, same rhythms.",
+          "Spaces separate beats, | draws a bar line, and - holds one extra beat. The whole tune uses only the digits 1, 2, 3, 4 and 5 — no underscores, no octave dots, no dotted rhythms — so it pastes and parses with zero surprises. The eight measures above cover the first half of the tune; the second half repeats the same opening phrase and cadences the same way, so these digits carry you through the whole melody.",
+        ],
+        notation: "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3 2 2 - | 3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2 1 1 -",
+      },
+      {
+        heading: "五线谱对照（C 大调 · 4/4）",
+        body: [
+          "The two panels above — Numbered Notation and Staff Notation — are rendered from the same parsed data, so they are guaranteed to agree. In the C-major staff view, digit 1 sits on the first ledger line below the staff (middle C), 3 on the first line (E), and 5 on the second line (G); every held note (-) appears as an open half notehead without a stem.",
+          "Hover any note to highlight its twin in the other notation: the opening 3 3 4 5 lights up in both views at once, so you can see exactly how a digit in jianpu lands on a line or space in staff notation.",
+        ],
+      },
+      {
+        heading: "Line-by-line lyrics against the numbers",
+        body: [
+          "Every syllable gets exactly one note. Phrase one: Joy-ful-joy-ful over 3 3 4 5. Phrase two: we-a-dore-Thee over 5 4 3 2. Phrase four: Lord-of-love — three syllables over 3 2 2, with the held 2 carrying the last syllable an extra beat. The Chinese line 欢乐女神 · 圣洁美丽 · 灿烂光芒 · 照大地 maps syllable-for-syllable to the same digits, one character per note.",
+          "The lyric lines are typed with single spaces between syllables and | between measures, mirroring the notation string; the parser assigns syllables to notes in order. Paste the notation block above together with a lyric line and the text appears under both the numbered and staff renderers — English on the English page, 欢乐颂 on the Chinese page.",
+        ],
+      },
+      {
+        heading: "音域与演唱难点",
+        body: [
+          "The melody spans 1 to 5 in C major — middle C to G, a perfect fifth — and never leaves 1–5. That is exactly why beginners pick it: no octave dots, no 6 or 7, and the highest note (5) is reached by step from 4, not by leap. It sits comfortably for almost any voice.",
+          "The only mild difficulty is the repeated-note openings (3 3 …) and keeping tempo 120 steady, which is brisk for singing. Try 80–90 in the converter for practice, then bring it back to 120. Rhythmically everything is a quarter note or a held note — nothing faster than one note per beat.",
+        ],
+      },
+      {
+        heading: "换调示例：C 调到 G 调的数字变化",
+        body: [
+          "Numbered notation is movable-do, so the digits never change — only the key does. Opening phrase in C major (1 = C): 3 3 4 5, which sounds E–E–F–G. Switch the converter to G major (1 = G) and the same digits sound B–B–C–D — a perfect fifth higher, ideal if C feels too low for the singer.",
+          "Nothing in the pasted string moves. The staff simply redraws with one sharp (F#) in the key signature, and the whole melody shifts up five scale steps. The same is true for D, F or Bb — pick the key that fits.",
+        ],
+      },
+      {
+        heading: "用转换器自己改调、改速度",
+        body: [
+          "Step 1 — copy: select and copy the full notation block shown in the first section above. Step 2 — paste: open the converter and paste the block into the input box; the score renders as you type and matches this page exactly. Step 3 — reproduce and adjust: switch the key from C to G (or any other key) and both the numbered and staff views transpose together in one step, exactly as in the C→G worked example above.",
+          "You can also change the tempo (try 80 for practice, 120 for a lively run-through) and hover any note to see its twin in the other notation. Each view has its own download button, so you can export a PNG of the numbered notation, the staff notation, or both — no payment or account needed.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "What does the dash in 3 2 2 - mean?",
+        a: "A dash after a digit holds that note one extra beat, so 2 - is a half note (two beats) in 4/4. Ode to Joy uses dashes only at the end of phrases four and eight — everything else is a plain quarter note, one digit per beat.",
+      },
+      {
+        q: "为什么欢乐颂的简谱里没有 6 和 7？",
+        a: "整段旋律只在 1 到 5 之间进行，最高的 5 也是从 4 级进到达，从不出现 6、7，也不需要高音点或低音点。这正是它被广泛用作入门曲的原因：五个数字就能唱完整首歌。",
+      },
+      {
+        q: "Is the English lyric line aligned note for note?",
+        a: "Yes. Each measure carries exactly as many syllables as it has notes: four for the 3 3 4 5 phrases, three for the closing 3 2 2 - / 2 1 1 - phrases, with the dash holding the final syllable an extra beat. Keep single spaces between syllables and | between measures, and the parser places every syllable under the right note.",
+      },
+      {
+        q: "How is Ode to Joy different from Two Tigers as a beginner song?",
+        a: "Both stay inside a fifth and use only quarter notes and held notes. Two Tigers adds beamed eighth notes (5_ 6_ 5_ 4_) in its middle phrases; Ode to Joy has none, so it is the simpler rhythm — the challenge is only keeping the brisk q=120 steady while singing.",
+      },
+    ],
   },
   {
     slug: "mary-had-a-little-lamb",
