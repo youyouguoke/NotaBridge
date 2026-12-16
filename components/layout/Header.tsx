@@ -55,8 +55,13 @@ export default function Header() {
         >
           <img
             src="/images/logo.jpg"
-            alt="NotaBridge logo"
-            className="h-8 w-auto rounded-lg shadow-sm"
+            alt="NotaBridge – 音符与桥 logo"
+            width={32}
+            height={32}
+            className="h-8 w-8 object-contain rounded-lg shadow-sm"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
           />
           <span>NotaBridge</span>
         </Link>

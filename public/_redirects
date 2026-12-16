@@ -1,0 +1,9 @@
+# Cloudflare Pages redirects (deployed to dist/_redirects by the static export).
+# pages.dev traffic never matches these rules — the original entry stays as-is.
+
+# www (http or https) -> https apex, preserving path
+https://www.notabridge.app/:splat  https://notabridge.app/:splat  301
+http://www.notabridge.app/:splat   https://notabridge.app/:splat  301
+
+# force HTTPS on the custom domain (equivalent to Always Use HTTPS)
+http://notabridge.app/:splat  https://notabridge.app/:splat  301

@@ -74,16 +74,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           logo={ogImage}
         />
         <Analytics />
-        <script
-          src="https://feedback-hub.youyouguoke.workers.dev/widget.js"
-          data-site-id="notabridge"
-          defer
-        />
-        {/* Adsterra popunder — right before </head> per dashboard instructions; native tag so it renders into SSR HTML */}
-        <script
-          data-cfasync="false"
-          src="https://abscloud.org/1/fb638c6169ba9b3c15e0a5ea4a52520b"
-        ></script>
       </head>
       <body className="min-h-full flex flex-col pt-16">
         {children}
