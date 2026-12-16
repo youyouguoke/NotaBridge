@@ -4,10 +4,20 @@ import Footer from "@/components/layout/Footer";
 
 function HeroIllustrationZh() {
   return (
+    <img
+      src="/images/hero.svg"
+      alt="简谱转五线谱插画：节拍器、120 BPM 表盘与 G 调波形卡"
+      className="w-full h-auto object-contain max-h-[400px] rounded-lg"
+    />
+  );
+}
+
+function HeroIllustrationZhLegacyUnused() {
+  return (
     <svg
       viewBox="0 0 400 240"
       role="img"
-      aria-label="简谱数字 1、2、3 对应五线谱音符的插图"
+      aria-label="unused"
       className="w-full h-auto object-contain max-h-[400px] rounded-lg"
     >
       <rect x="0" y="0" width="400" height="240" rx="12" fill="#F8F9FF" />
