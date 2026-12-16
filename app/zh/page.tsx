@@ -2,6 +2,118 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 
+function HeroIllustrationZh() {
+  return (
+    <img
+      src="/images/hero.svg"
+      alt="简谱转五线谱插画：节拍器、120 BPM 表盘与 G 调波形卡"
+      className="w-full h-auto object-contain max-h-[400px] rounded-lg"
+    />
+  );
+}
+
+function HeroIllustrationZhLegacyUnused() {
+  return (
+    <svg
+      viewBox="0 0 400 240"
+      role="img"
+      aria-label="unused"
+      className="w-full h-auto object-contain max-h-[400px] rounded-lg"
+    >
+      <rect x="0" y="0" width="400" height="240" rx="12" fill="#F8F9FF" />
+      <text x="90" y="50" textAnchor="middle" fontSize="26" fontWeight="700" fill="#2563EB">1</text>
+      <text x="190" y="50" textAnchor="middle" fontSize="26" fontWeight="700" fill="#2563EB">2</text>
+      <text x="290" y="50" textAnchor="middle" fontSize="26" fontWeight="700" fill="#2563EB">3</text>
+      <line x1="90" y1="62" x2="90" y2="114" stroke="#ADC6FF" strokeWidth="2" strokeDasharray="4 5" />
+      <line x1="190" y1="62" x2="190" y2="106" stroke="#ADC6FF" strokeWidth="2" strokeDasharray="4 5" />
+      <line x1="290" y1="62" x2="290" y2="98" stroke="#ADC6FF" strokeWidth="2" strokeDasharray="4 5" />
+      <line x1="40" y1="120" x2="360" y2="120" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="136" x2="360" y2="136" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="152" x2="360" y2="152" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="168" x2="360" y2="168" stroke="#C2C6D6" strokeWidth="1.5" />
+      <line x1="40" y1="184" x2="360" y2="184" stroke="#C2C6D6" strokeWidth="1.5" />
+      <ellipse cx="90" cy="128" rx="9" ry="7" fill="#121C2A" />
+      <line x1="98" y1="128" x2="98" y2="88" stroke="#121C2A" strokeWidth="2" />
+      <ellipse cx="190" cy="120" rx="9" ry="7" fill="#121C2A" />
+      <line x1="198" y1="120" x2="198" y2="80" stroke="#121C2A" strokeWidth="2" />
+      <ellipse cx="290" cy="112" rx="9" ry="7" fill="#121C2A" />
+      <line x1="298" y1="112" x2="298" y2="72" stroke="#121C2A" strokeWidth="2" />
+      <text x="200" y="214" textAnchor="middle" fontSize="14" fontWeight="600" fill="#424754">1 · 2 · 3 → C · D · E</text>
+    </svg>
+  );
+}
+
+export const metadata = {
+  title: "NotaBridge 谱桥 - 免费在线音乐工具集合",
+  description:
+    "NotaBridge（谱桥）是免费在线音乐工具集合：简谱转五线谱、BPM 查找、调性识别、和弦识别与记谱学习课程，全部在浏览器中完成，免费、无需注册。",
+};
+
+const HOME_TOOLS = [
+  {
+    href: "/zh/convert",
+    title: "简谱转五线谱转换器",
+    body: "旗舰工具：用数字 1–7 输入简谱，实时解析并生成标准五线谱，支持调号、拍号、速度、歌词与八度高低音记号，可在简谱、五线谱、对照三个视图间切换，并导出 PNG 图片。",
+    cta: "打开转换器",
+    badge: "旗舰工具",
+  },
+  {
+    href: "/zh/bpm-finder",
+    title: "BPM 查找工具",
+    body: "跟着节奏点击打拍子，或拖入音频文件本地分析，即可测出歌曲速度（BPM），提供一位小数精确读数、置信度与半速/倍速参考。",
+    cta: "测量歌曲 BPM",
+  },
+  {
+    href: "/zh/key-finder",
+    title: "调性查找工具",
+    body: "把音频文件拖进页面，在浏览器本地分析出最可能的调、相对调、Camelot 码和次可能的调，并支持试听对比。文件不上传服务器。",
+    cta: "查找歌曲调性",
+  },
+  {
+    href: "/zh/chord-finder",
+    title: "和弦识别工具",
+    body: "拖入音频文件，在浏览器本地检测出完整的和弦进行、每段的置信度与整体调性估计，适合扒歌、弹唱与编曲。",
+    cta: "识别歌曲和弦",
+  },
+  {
+    href: "/zh/metronome",
+    title: "在线节拍器",
+    body: "免费浏览器节拍器：点击测速（tap tempo）设定速度，可选拍号与小节，配合节拍声与视觉闪烁辅助练习，全部在本地完成。",
+    cta: "打开节拍器",
+  },
+  {
+    href: "/zh/tuner",
+    title: "在线调音器",
+    body: "用麦克风给吉他或贝斯调音：实时检测音高并显示与目标音的偏差，内置常用调弦，全部在浏览器内本地处理。",
+    cta: "打开调音器",
+  },
+  {
+    href: "/zh/learn",
+    title: "学习中心",
+    body: "免费专题课程：什么是简谱、简谱与五线谱的区别、如何识读数字谱等，帮助你在使用工具的同时提升识谱能力。",
+    cta: "进入学习中心",
+  },
+];
+
+const FAQS = [
+  {
+    q: "NotaBridge 是免费的吗？",
+    a: "是。简谱转五线谱、调性查找和 BPM 测速都免费，无需注册账号，直接打开页面即可使用。",
+  },
+  {
+    q: "简谱转五线谱支持哪些记号？",
+    a: "数字 1–7 表示音符，0 为休止符，下划线表示八分、十六分音符，- 表示延长音，. 表示附点，' 和 , 表示高八度、低八度，| 为小节线。转换器页面内有完整速查表。",
+  },
+  {
+    q: "我的音频文件会被上传吗？",
+    a: "不会。调性查找和 BPM 测速都在你的浏览器内本地完成解码与分析，音频数据不经过任何服务器，也不会被存储。",
+  },
+  {
+    q: "支持五线谱转简谱吗？",
+    a: "暂不支持。目前简谱转五线谱功能完整可用，五线谱转简谱在开发计划中。",
+  },
+];
+
 export default function HomePageZh() {
   return (
     <>
@@ -11,17 +123,17 @@ export default function HomePageZh() {
         <section className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center py-8">
           <div className="flex flex-col gap-6">
             <h1 className="text-4xl md:text-5xl font-bold text-on-surface tracking-tight">
-              连接简谱与五线谱的在线记谱工具
+              免费在线音乐工具集合
             </h1>
             <p className="text-lg text-on-surface-variant">
-              将简谱转换为五线谱，同时学习两种记谱方式的对应关系。
+              NotaBridge 汇集简谱转五线谱、BPM 查找、调性识别、和弦识别与记谱学习等多种免费工具，全部在浏览器中完成，无需注册。
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <Link
                 href="/zh/convert"
                 className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
               >
-                开始转换
+                打开旗舰工具：简谱转五线谱
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
@@ -38,17 +150,64 @@ export default function HomePageZh() {
             </div>
           </div>
           <div className="flex justify-center items-center p-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
-            <img
-              src="/images/hero-zh.png"
-              alt="简谱与五线谱对照的音乐教材风格插图"
-              className="w-full h-auto object-contain max-h-[400px] rounded-lg"
-            />
+            <HeroIllustrationZh />
+          </div>
+        </section>
+
+        {/* Tools */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface text-center">热门工具</h2>
+          <p className="text-lg text-on-surface-variant text-center">
+            从记谱转换到音频分析，每一样都免费、无需注册。
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {HOME_TOOLS.map((tool) => (
+              <div
+                key={tool.href}
+                className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3"
+              >
+                <h3 className="text-xl font-semibold text-on-surface">{tool.title}</h3>
+                <p className="text-base text-on-surface-variant flex-grow">{tool.body}</p>
+                {"badge" in tool && tool.badge && (
+                  <span className="inline-flex items-center gap-1 w-fit text-sm font-semibold text-[#1D4ED8] bg-primary/10 px-3 py-1 rounded-full">
+                    {tool.badge}
+                  </span>
+                )}
+                <Link
+                  href={tool.href}
+                  className="text-primary font-medium text-sm hover:underline mt-2 inline-flex items-center gap-1"
+                >
+                  {tool.cta}
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              </div>
+            ))}
+            <div
+              key="more-tools"
+              className="bg-surface-container-low rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3"
+            >
+              <h3 className="text-xl font-semibold text-on-surface">更多内容</h3>
+              <p className="text-base text-on-surface-variant flex-grow">
+                浏览谱例库与学习中心，了解简谱与五线谱的对应关系，让工具用得更顺手。
+              </p>
+              <Link
+                href="/zh/learn"
+                className="text-primary font-medium text-sm hover:underline mt-2 inline-flex items-center gap-1"
+              >
+                查看学习中心
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </Link>
+            </div>
           </div>
         </section>
 
         {/* How it works */}
         <section className="flex flex-col gap-6">
-          <h2 className="text-3xl font-semibold text-on-surface text-center">功能介绍</h2>
+          <h2 className="text-3xl font-semibold text-on-surface text-center">功能介绍：简谱转五线谱</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               { icon: "keyboard", title: "输入简谱", body: "使用键盘快速输入数字简谱。" },
@@ -82,7 +241,7 @@ export default function HomePageZh() {
                 <h3 className="text-xl font-semibold text-on-surface">{card.title}</h3>
                 <p className="text-base text-on-surface-variant">{card.body}</p>
                 {"badge" in card && (
-                  <span className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-primary bg-primary/5 px-2 py-1 rounded-full">
+                  <span className="inline-flex items-center gap-1 mt-1 text-sm font-semibold text-[#1D4ED8] bg-primary/10 px-3 py-1 rounded-full">
                     {card.badge}
                   </span>
                 )}

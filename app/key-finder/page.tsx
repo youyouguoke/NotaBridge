@@ -172,6 +172,16 @@ export default function KeyFinderPage() {
               </p>
             </a>
             <a
+              href="/numbered-notation-to-staff-notation"
+              className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] hover:border-primary transition-colors flex flex-col gap-2"
+            >
+              <h3 className="text-xl font-semibold text-primary">Numbered Notation to Staff Notation</h3>
+              <p className="text-base text-on-surface-variant">
+                Understand how jianpu (numbered notation) converts into staff notation — pitch,
+                octaves, rhythm and key signatures — with a worked example.
+              </p>
+            </a>
+            <a
               href="/converter"
               className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] hover:border-primary transition-colors flex flex-col gap-2"
             >

@@ -17,7 +17,6 @@ const DURATION_MAP: Record<DurationType, { type: string; duration: number }> = {
   sixteenth: { type: "16th", duration: 1 },
 };
 
-const MEASURES_PER_ROW = 4;
 
 function pitchNameAndOctave(midi: number): { step: string; alter: number; octave: number } {
   const octave = Math.floor(midi / 12) - 1;
@@ -57,7 +56,6 @@ export function generateMusicXML(score: ScoreAST, measureWidths?: number[]): str
   const parts = score.measures.map((measure, mIdx) => {
     const notesXml = measure.notes.map((n, nIdx) => noteToXml(n, mIdx, nIdx, score, divisions)).join("\n");
     const widthAttr = measureWidths?.[mIdx] ? ` width="${measureWidths[mIdx].toFixed(1)}"` : "";
-    const newSystem = mIdx > 0 && mIdx % MEASURES_PER_ROW === 0 ? "      <print new-system=\"yes\"/>\n" : "";
     return `    <measure number="${mIdx + 1}"${widthAttr}>
       <attributes>
         <divisions>${divisions}</divisions>
@@ -65,16 +63,19 @@ export function generateMusicXML(score: ScoreAST, measureWidths?: number[]): str
         ${mIdx === 0 ? keySignatureToXml(score.keySignature) : ""}
         ${mIdx === 0 ? clefToXml() : ""}
       </attributes>
-      ${newSystem}${notesXml}
+      ${notesXml}
     </measure>`;
   });
 
+  // Deliberately emit no <work>/<movement-title>/credit elements: OSMD would
+  // reserve a title band at the top of the engraving even when the title is
+  // not drawn, leaving a large blank strip above the first system.
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="4.0">
   <part-list>
     <score-part id="P1">
-      <part-name>${escapeXml(score.metadata.title || "Music")}</part-name>
+      <part-name></part-name>
     </score-part>
   </part-list>
   <part id="P1">
@@ -118,6 +119,7 @@ function noteToXml(
     return `      <note>
         <rest/>
         <duration>${duration}</duration>
+        <voice>1</voice>
         <type>${dur.type}</type>
         ${dotted}
       </note>`;
@@ -148,6 +150,7 @@ function noteToXml(
           <octave>${octave}</octave>
         </pitch>
         <duration>${duration}</duration>
+        <voice>1</voice>
         <type>${dur.type}</type>
         ${dotted}
         ${accidentalXml}

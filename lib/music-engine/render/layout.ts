@@ -76,21 +76,15 @@ export function computeScoreLayout(
     duration: number;
   }
 
-  const rows: MeasureBlock[][] = [];
-  let current: MeasureBlock[] = [];
-  for (const measure of score.measures) {
-    if (current.length >= measuresPerRow) {
-      rows.push(current);
-      current = [];
-    }
-    current.push({
-      notes: measure.notes,
-      duration: measureDuration(measure.notes),
-    });
-  }
-  if (current.length > 0) {
-    rows.push(current);
-  }
+  const rows: MeasureBlock[][] = computeRowAssignments(
+    score.measures.length,
+    measuresPerRow
+  ).map((measureIndices) =>
+    measureIndices.map((measureIdx) => ({
+      notes: score.measures[measureIdx].notes,
+      duration: measureDuration(score.measures[measureIdx].notes),
+    }))
+  );
 
   const rowLayouts: RowLayout[] = rows.map((row) => {
     const layouts = row.map((measure, mIdx) => {
@@ -131,4 +125,24 @@ export function computeScoreLayout(
     beatWidth,
     clefOffset: _hasClef ? CLEF_WIDTH : 0,
   };
+}
+
+/**
+ * Shared measure-to-row assignment used by both the jianpu and staff
+ * renderers so that a given measure always appears in the same row (and at
+ * the same barline boundaries) in both notations.
+ */
+export function computeRowAssignments(
+  measureCount: number,
+  measuresPerRow = DEFAULT_MEASURES_PER_ROW
+): number[][] {
+  const perRow = Math.max(1, Math.floor(measuresPerRow || DEFAULT_MEASURES_PER_ROW));
+  const rows: number[][] = [];
+  for (let start = 0; start < measureCount; start += perRow) {
+    const count = Math.min(perRow, measureCount - start);
+    const row: number[] = [];
+    for (let i = 0; i < count; i++) row.push(start + i);
+    rows.push(row);
+  }
+  return rows;
 }

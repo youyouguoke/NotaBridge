@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { parseJianpuWithErrors } from "@/lib/music-engine/parser/parser";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 import Header from "@/components/layout/Header";
@@ -9,8 +9,10 @@ import JianpuRenderer, { JianpuRendererRef } from "./JianpuRenderer";
 import StaffRenderer, { StaffRendererRef } from "./StaffRenderer";
 import ExportToolbar from "./ExportToolbar";
 import SyntaxGuide from "./SyntaxGuide";
+import SymbolPanel from "./SymbolPanel";
 import KeyHint from "./KeyHint";
 import Link from "next/link";
+import { trackEvent } from "@/app/Analytics";
 
 const KEYS = ["C", "G", "D", "F", "Bb"] as const;
 const TIMES = ["4/4", "3/4", "2/4", "6/8"] as const;
@@ -73,14 +75,15 @@ interface ConverterProps {
 
 export default function Converter({ locale = "en" }: ConverterProps) {
   const t = locale === "zh" ? ZH_LOCALE : EN_LOCALE;
-  const [source, setSource] = useState(locale === "zh" ? "1 1 5 5 | 6 6 5 -" : "1 1 5 5 | 6 6 5 -");
-  const [lyrics, setLyrics] = useState(locale === "zh" ? "小 小 星 星 | 亮 亮 星 -" : "小 小 星 星 | 亮 亮 星 -");
+  const [source, setSource] = useState("1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -");
+  const [lyrics, setLyrics] = useState("Twin kle twin kle | lit tle star | How I won der | what you are");
   const [key, setKey] = useState<string>("C");
   const [time, setTime] = useState<string>("4/4");
   const [tempo, setTempo] = useState(120);
   const [view, setView] = useState<"numbered" | "staff" | "compare">("numbered");
   const [errors, setErrors] = useState<string[]>([]);
 
+  const notationRef = useRef<HTMLTextAreaElement | null>(null);
   const jianpuRef = useRef<JianpuRendererRef | null>(null);
   const staffRef = useRef<StaffRendererRef | null>(null);
 
@@ -168,7 +171,27 @@ export default function Converter({ locale = "en" }: ConverterProps) {
             <KeyHint keyTonic={key} locale={locale} />
 
             <div className="flex-grow flex flex-col gap-2">
+              <SymbolPanel
+                locale={locale}
+                onInsert={(char) => {
+                  const el = notationRef.current;
+                  if (!el) {
+                    setSource((prev) => prev + char);
+                    return;
+                  }
+                  const start = el.selectionStart ?? source.length;
+                  const end = el.selectionEnd ?? source.length;
+                  const next = source.slice(0, start) + char + source.slice(end);
+                  setSource(next);
+                  const caret = start + char.length;
+                  requestAnimationFrame(() => {
+                    el.focus();
+                    el.setSelectionRange(caret, caret);
+                  });
+                }}
+              />
               <textarea
+                ref={notationRef}
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
                 className="flex-grow min-h-[160px] w-full bg-surface-container-lowest border border-outline-variant rounded-lg p-4 font-mono text-lg resize-none focus:border-primary focus:ring-1 focus:ring-primary outline-none"
@@ -188,8 +211,8 @@ export default function Converter({ locale = "en" }: ConverterProps) {
             <div className="flex items-center justify-between pt-2">
               <button
                 onClick={() => {
-                  setSource("1 1 5 5 | 6 6 5 -");
-                  setLyrics("小 小 星 星 | 亮 亮 星 -");
+                  setSource("1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -");
+                  setLyrics("Twin kle twin kle | lit tle star | How I won der | what you are");
                 }}
                 className="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors underline"
               >

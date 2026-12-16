@@ -37,8 +37,31 @@ export default async function LessonPageZh({ params }: { params: Promise<{ slug:
                   <p key={pidx}>{p}</p>
                 ))}
               </div>
+              {section.link && (
+                <Link href={section.link.href} className="text-primary hover:underline text-sm font-medium inline-flex items-center gap-1 mt-2">
+                  {section.link.labelZh}
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </Link>
+              )}
             </section>
           ))}
+          {lesson.cta && (
+            <section className="bg-surface-container-lowest rounded-2xl p-6 border border-[#E5E7EB] flex flex-col items-start gap-3">
+              <h2 className="text-xl font-semibold text-on-surface">{lesson.cta.headingZh}</h2>
+              <p className="text-base text-on-surface-variant leading-relaxed">{lesson.cta.bodyZh}</p>
+              <Link
+                href={lesson.cta.href}
+                className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
+              >
+                {lesson.cta.buttonLabelZh}
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </Link>
+            </section>
+          )}
         </article>
       </main>
       <Footer />

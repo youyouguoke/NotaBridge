@@ -30,10 +30,11 @@ export default function Header() {
 
   const navItems = [
     { href: isZh ? "/zh/convert" : "/convert", label: isZh ? "转换器" : "Converter" },
-    { href: isZh ? "/zh/compare" : "/compare", label: isZh ? "谱例库" : "Compare" },
-    { href: isZh ? "/zh/learn" : "/learn", label: isZh ? "学习" : "Learn" },
     { href: isZh ? "/zh/bpm-finder" : "/bpm-finder", label: isZh ? "BPM 测速" : "BPM Finder" },
     { href: isZh ? "/zh/key-finder" : "/key-finder", label: isZh ? "调性查找" : "Key Finder" },
+    { href: isZh ? "/zh/chord-finder" : "/chord-finder", label: isZh ? "和弦识别" : "Chord Finder" },
+    { href: isZh ? "/zh/metronome" : "/metronome", label: isZh ? "节拍器" : "Metronome" },
+    { href: isZh ? "/zh/tuner" : "/tuner", label: isZh ? "调音器" : "Tuner" },
   ];
 
   const localeHref = useMemo(() => getLocaleHref(pathname, isZh), [pathname, isZh]);
@@ -50,12 +51,17 @@ export default function Header() {
         {/* Logo */}
         <Link
           href={isZh ? "/zh" : "/"}
-          className="flex items-center gap-2.5 text-xl md:text-2xl font-semibold text-primary dark:text-primary-fixed hover:opacity-80 transition-opacity"
+          className="flex items-center gap-2.5 text-xl md:text-2xl font-semibold text-primary dark:text-on-primary-fixed hover:opacity-80 transition-opacity"
         >
           <img
             src="/images/logo.jpg"
-            alt="NotaBridge logo"
-            className="h-8 w-auto rounded-lg shadow-sm"
+            alt="NotaBridge – 音符与桥 logo"
+            width={32}
+            height={32}
+            className="h-8 w-8 object-contain rounded-lg shadow-sm"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
           />
           <span>NotaBridge</span>
         </Link>
