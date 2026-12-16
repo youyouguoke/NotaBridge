@@ -97,7 +97,7 @@ export default function ComparePage() {
         <section className="space-y-4 mb-12">
           <h2 className="text-2xl font-semibold text-on-surface">Pick by difficulty: start with songs using only 1–5</h2>
           <p className="text-base text-on-surface-variant leading-relaxed">
-            The easiest melodies here — Twinkle Twinkle Little Star, Ode to Joy, Mary Had a Little Lamb and Two Tigers — stay inside the digits 1–5 in C major, with no octave dots, so they are ideal first readings. Jasmine Flower is the step up: it reaches 6 and a single high <code className="font-mono">1&apos;</code>, and mixes quarter, eighth and sixteenth rhythms in F major.
+            The easiest melodies here — Twinkle Twinkle Little Star, Ode to Joy, Mary Had a Little Lamb and Two Tigers — stay inside the digits 1–5 in C major, with no octave dots, so they are ideal first readings. Jasmine Flower is the step up: it reaches 6 and a single high <code className="font-mono">1&apos;</code>, and mixes quarter, eighth and sixteenth rhythms in F major. For a fully worked beginner example with pasteable jianpu, a C-major staff comparison and a C→G transposition walkthrough, open the <Link href="/compare/two-tigers" className="text-primary hover:underline">two tigers 两只老虎 简谱与五线谱对照</Link> page.
           </p>
         </section>
 
