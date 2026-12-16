@@ -326,6 +326,154 @@ function TigersGuide() {
   );
 }
 
+const ODE_NOTATION =
+  "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3 2 2 - | 3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2 1 1 -";
+const ODE_LYRICS_ZH =
+  "欢 乐 女 神 | 圣 洁 美 丽 | 灿 烂 光 芒 | 照 大 地 | 我 们 心 中 | 充 满 热 情 | 来 到 你 的 | 圣 殿 里";
+const ODE_LYRICS_EN =
+  "Joy- ful, joy- ful, | we a- dore Thee, | God of glo- ry, | Lord of love; | Hearts un- fold like | flowers be- fore Thee, | o- pen- ing to | the sun a- bove.";
+
+const ODE_FAQ = [
+  {
+    q: "「3 2 2 -」里的短横线是什么意思？",
+    a: "数字后的短横线表示把上一个音多保持一拍，所以 2 - 是 4/4 里占两拍的二分音符。《欢乐颂》只在第四句和第八句句尾出现延长音，其余全部是一字一拍的四分音符，节奏非常规整。",
+  },
+  {
+    q: "为什么欢乐颂的简谱里没有 6 和 7？",
+    a: "整段 ode to joy jianpu 旋律只在 1 到 5 之间进行，最高的 5 也是从 4 级进到达，从不出现 6、7，也不需要高音点或低音点。五个数字就能唱完整首歌，这正是它被广泛用作入门曲的原因。",
+  },
+  {
+    q: "英文歌词能和音符逐字对上吗？",
+    a: "可以。每小节的音节数和音符数完全一致：3 3 4 5 的乐句各对四个音节，收尾的 3 2 2 - 与 2 1 1 - 各对三个音节，短横线让最后一个音节多占一拍。粘贴时保持音节间单个空格、小节间用 |，解析器会把每个音节挂到正确的音符下方。",
+  },
+  {
+    q: "速度 120 会不会唱得太快？",
+    a: "q=120 是本页默认的明快速度，跟唱练习时可以在转换器里把速度改到 80–90，唱顺了再调回 120。改速度只影响播放与谱面标注，数字本身一个都不用动。",
+  },
+];
+
+function OdeToJoyGuide() {
+  return (
+    <section className="max-w-[1280px] mx-auto w-full px-4 md:px-16 pb-16 space-y-12">
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">欢乐颂简谱（可直接粘贴）</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          下面是贝多芬《欢乐颂》（Ode to Joy）主旋律的完整简谱：C 调、4/4、速度 120，逐小节用 | 分隔。整段复制，粘进下方给出的站内转换器即可原样渲染出与本页一致的谱面——同样的旋律、同样的小节线、同样的节奏。这就是常被搜索的 ode to joy jianpu / 欢乐颂简谱版本：只用数字 1–5，没有任何下划线、八度点或附点，粘贴解析零意外。
+        </p>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm space-y-4">
+          <div>
+            <h3 className="text-lg font-semibold text-on-surface mb-2">简谱（C 调，4/4，q=120）</h3>
+            <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{ODE_NOTATION}</pre>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">欢乐颂 简谱 五线谱对照（C 大调 · 4/4）</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          本页上方的简谱和五线谱由同一份数据实时渲染，两种谱面保证一致。在 C 大调的五线谱视图里，数字 1 落在下加一线（中央 C），3 落在第一线（E），5 落在第二线（G）；句尾的延长音显示为无符干的空心二分音符符头。鼠标悬停任一音符，另一边的对应音符会同时高亮——起句的 3 3 4 5 在两个视图里一起亮起，一眼就能看到一个数字在欢乐颂 简谱 五线谱之间如何对应。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">逐句歌词与音符对齐</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          中英文歌词都和简谱按同样的小节划分逐字对应，一字一音：第一句「欢乐女神 / Joy-ful, joy-ful」对 3 3 4 5；第二句「圣洁美丽 / we a-dore Thee」对 5 4 3 2；第四句「照大地 / Lord of love」三个字对 3 2 2，短横线让末字多保持一拍。把下面任一段歌词连同上面的简谱一起粘进转换器，每个音符下方都会显示出对应的字。
+        </p>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm space-y-4">
+          <div>
+            <h3 className="text-lg font-semibold text-on-surface mb-2">中文歌词</h3>
+            <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{ODE_LYRICS_ZH}</pre>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-on-surface mb-2">英文歌词</h3>
+            <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{ODE_LYRICS_EN}</pre>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">音域与演唱难点</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          全曲音域从 1 到 5——C 大调的中央 C 到 G，纯五度——旋律从不离开 1–5：没有八度点、没有 6 和 7，最高的 5 也是从 4 级进到达而非跳进，对几乎所有声部都很舒适。唯一的小难点是起句的连续同音（3 3 …）和偏快的 q=120：练习时可以在转换器里把速度降到 80–90，唱稳后再调回。节奏上全曲只有四分音符和句尾的延长音，没有比一音一拍更密的音型，比《两只老虎》的八分音符句更简单。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">换调示例：C 调到 G 调的数字变化</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          简谱是首调记谱，换调时数字一个都不用改，变的只是 1 坐在哪个音高上。起句在 C 调（1 = C）里是 3 3 4 5，实际唱 E–E–F–G；把调号切到 G 调（1 = G），同样的数字变成唱 B–B–C–D——整体上移纯五度，适合觉得 C 调偏低的歌者。五线谱的调号多出一个升号（F#），因为 G 大调要升 F；粘进去的数字串本身纹丝不动。想试 D、F 或 Bb 调也一样，在
+          {" "}
+          <Link href="/zh/convert" className="text-primary hover:underline">
+            转换器
+          </Link>{" "}
+          里换个调号下拉框，五线谱当场重排。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">用转换器自己改调、改速度：三步就够</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">1. 粘入简谱与歌词</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              打开
+              {" "}
+              <Link href="/zh/convert" className="text-primary hover:underline">
+                /zh/convert
+              </Link>
+              ，把上面的完整欢乐颂简谱粘进简谱输入框，歌词粘进歌词输入框，谱面随输入实时生成，和本页完全一致。
+            </p>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">2. 换调、换速度</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              调号选 C、拍号 4/4、速度 120 得到本页的谱面；想升就切到 G，想慢练就把速度改到 80，简谱和五线谱两个视图一起变，数字不用动。
+            </p>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">3. 对照、导出 PNG</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              切到「对照」标签，悬停任一音符核对双谱联动高亮的对应关系，确认后用各视图的下载按钮把简谱或五线谱导出成 PNG。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">常见问题</h2>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm space-y-5">
+          {ODE_FAQ.map((item) => (
+            <div key={item.q}>
+              <h3 className="text-lg font-semibold text-on-surface mb-1">{item.q}</h3>
+              <p className="text-base text-on-surface-variant leading-relaxed">{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">谱例库：挑下一首</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          读完这一首，可以去
+          {" "}
+          <Link href="/zh/compare" className="text-primary hover:underline">
+            谱例库
+          </Link>{" "}
+          挑下一首：《玛丽有只小羊羔》和本曲同样只用 1–5，《两只老虎》加入了八分音符下划线（
+          <code className="bg-surface-container px-1 rounded">5_</code>
+          ），《茉莉花》则用到高音点和附点节奏，难度逐级递进。每一首都能粘进
+          {" "}
+          <Link href="/zh/convert" className="text-primary hover:underline">
+            转换器
+          </Link>{" "}
+          换调、对照、导出。
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
 }
@@ -368,6 +516,7 @@ export default async function CompareDetailPageZh({ params }: { params: Promise<
         {slug === "mary-had-a-little-lamb" && <MaryGuide />}
         {slug === "jasmine-flower" && <JasmineGuide />}
         {slug === "two-tigers" && <TigersGuide />}
+        {slug === "ode-to-joy" && <OdeToJoyGuide />}
       </main>
       <Footer />
     </>
