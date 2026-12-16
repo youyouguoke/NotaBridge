@@ -12,7 +12,7 @@ const inter = Inter({
 const siteUrl = "https://notabridge.app";
 const siteTitle = "NotaBridge - The easiest bridge between numbered notation and staff notation";
 const siteDescription = "Convert numbered notation into sheet music and learn how both systems represent the same melody.";
-const ogImage = `${siteUrl}/images/logo-new.png`;
+const ogImage = `${siteUrl}/images/logo.svg`;
 
 export const metadata: Metadata = {
   title: siteTitle,
