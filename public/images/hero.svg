@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="Warm illustration: numbered notation fading into staff notation, with a metronome, a 120 BPM dial and a G-major waveform card">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF3E4"/>
+      <stop offset="0.55" stop-color="#F7E7CC"/>
+      <stop offset="1" stop-color="#F3D9B0"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C05A2E"/>
+      <stop offset="1" stop-color="#E8A857" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="warmGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C05A2E"/>
+      <stop offset="1" stop-color="#E8A857"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFD9A0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFD9A0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="800" cy="430" r="520" fill="url(#glow)"/>
+
+  <!-- Numbered notation (left) -->
+  <g fill="#B04A24" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="600">
+    <text x="120" y="330">1</text>
+    <text x="185" y="300">2</text>
+    <text x="250" y="330">3</text>
+    <text x="315" y="300">1</text>
+    <text x="380" y="360">5</text>
+    <text x="445" y="330">6</text>
+  </g>
+  <g stroke="#B04A24" stroke-width="4" stroke-linecap="round" opacity="0.85">
+    <line x1="150" y1="345" x2="150" y2="400"/>
+    <line x1="215" y1="315" x2="215" y2="370"/>
+    <line x1="280" y1="345" x2="280" y2="400"/>
+    <line x1="345" y1="315" x2="345" y2="370"/>
+    <line x1="410" y1="375" x2="410" y2="430"/>
+    <line x1="475" y1="345" x2="475" y2="400"/>
+  </g>
+  <text x="120" y="470" font-family="Georgia, serif" font-size="30" fill="#A34A2A" opacity="0.9">简谱</text>
+
+  <!-- Transition arrows / gradient bridge -->
+  <g stroke="url(#fade)" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.9">
+    <path d="M520 340 C 600 300, 660 300, 740 330"/>
+    <path d="M520 380 C 600 350, 660 360, 740 380"/>
+  </g>
+  <path d="M740 330 L 700 322 L 706 336 Z" fill="#E8A857"/>
+
+  <!-- Staff notation (right of bridge) -->
+  <g stroke="#9A4A22" stroke-width="3">
+    <line x1="760" y1="290" x2="1300" y2="290"/>
+    <line x1="760" y1="318" x2="1300" y2="318"/>
+    <line x1="760" y1="346" x2="1300" y2="346"/>
+    <line x1="760" y1="374" x2="1300" y2="374"/>
+    <line x1="760" y1="402" x2="1300" y2="402"/>
+  </g>
+  <!-- Treble clef (simplified path) -->
+  <path d="M795 430 C 780 400 800 370 810 350 C 820 330 815 300 800 285 C 810 260 840 265 840 295 C 840 320 820 345 815 365 C 810 385 825 405 840 400 C 855 395 855 375 845 370 C 838 367 832 372 833 380" fill="none" stroke="#9A4A22" stroke-width="7" stroke-linecap="round"/>
+  <!-- Notes -->
+  <g fill="#9A4A22">
+    <ellipse cx="920" cy="346" rx="16" ry="12"/><rect x="934" y="290" width="5" height="56" rx="2"/>
+    <ellipse cx="1010" cy="332" rx="16" ry="12"/><rect x="1024" y="276" width="5" height="56" rx="2"/>
+    <ellipse cx="1100" cy="360" rx="16" ry="12"/><rect x="1114" y="304" width="5" height="56" rx="2"/>
+    <ellipse cx="1190" cy="318" rx="16" ry="12"/><rect x="1204" y="262" width="5" height="56" rx="2"/>
+  </g>
+  <path d="M934 290 C 990 270 1050 280 1100 304" fill="none" stroke="#9A4A22" stroke-width="6"/>
+  <path d="M1024 276 C 1080 256 1140 264 1190 262" fill="none" stroke="#9A4A22" stroke-width="6"/>
+  <text x="760" y="470" font-family="Georgia, serif" font-size="30" fill="#A34A2A" opacity="0.9">五线谱</text>
+
+  <!-- Metronome -->
+  <g transform="translate(280,600)">
+    <path d="M0 160 L 45 0 L 135 160 Z" fill="#E8A857" stroke="#B04A24" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="-14" y="160" width="172" height="24" rx="8" fill="#C05A2E"/>
+    <line x1="90" y1="20" x2="62" y2="120" stroke="#7A3316" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="76" cy="76" r="16" fill="#FFF6E8" stroke="#7A3316" stroke-width="5"/>
+    <circle cx="90" cy="20" r="7" fill="#7A3316"/>
+    <g stroke="#B04A24" stroke-width="3" opacity="0.7">
+      <line x1="52" y1="60" x2="74" y2="60"/>
+      <line x1="58" y1="96" x2="80" y2="96"/>
+      <line x1="66" y1="130" x2="88" y2="130"/>
+    </g>
+  </g>
+
+  <!-- 120 BPM dial -->
+  <g transform="translate(790,640)">
+    <circle r="120" fill="#FFF6E8" stroke="#B04A24" stroke-width="8"/>
+    <circle r="98" fill="none" stroke="#E8A857" stroke-width="4"/>
+    <g stroke="#C05A2E" stroke-width="5" stroke-linecap="round">
+      <line x1="0" y1="-108" x2="0" y2="-92"/>
+      <line x1="76.4" y1="-76.4" x2="65" y2="-65"/>
+      <line x1="108" y1="0" x2="92" y2="0"/>
+      <line x1="76.4" y1="76.4" x2="65" y2="65"/>
+      <line x1="0" y1="108" x2="0" y2="92"/>
+      <line x1="-76.4" y1="76.4" x2="-65" y2="65"/>
+      <line x1="-108" y1="0" x2="-92" y2="0"/>
+      <line x1="-76.4" y1="-76.4" x2="-65" y2="-65"/>
+    </g>
+    <path d="M 0 -98 A 98 98 0 0 1 69.3 -69.3" fill="none" stroke="#C05A2E" stroke-width="12" stroke-linecap="round"/>
+    <line x1="0" y1="12" x2="56" y2="-48" stroke="#7A3316" stroke-width="8" stroke-linecap="round"/>
+    <circle r="13" fill="#B04A24"/>
+    <text y="64" text-anchor="middle" font-family="Georgia, serif" font-size="44" font-weight="700" fill="#A34A2A">120</text>
+    <text y="92" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#A34A2A" opacity="0.85">BPM</text>
+  </g>
+
+  <!-- G major waveform card -->
+  <g transform="translate(1000,560)">
+    <rect width="460" height="240" rx="24" fill="#FFF6E8" stroke="#D8A25E" stroke-width="5"/>
+    <text x="32" y="58" font-family="Georgia, serif" font-size="36" font-weight="700" fill="#A34A2A">G 调 · G Major</text>
+    <g stroke="url(#warmGrad)" stroke-width="9" stroke-linecap="round">
+      <line x1="44" y1="135" x2="44" y2="165"/>
+      <line x1="76" y1="115" x2="76" y2="185"/>
+      <line x1="108" y1="95" x2="108" y2="205"/>
+      <line x1="140" y1="125" x2="140" y2="175"/>
+      <line x1="172" y1="105" x2="172" y2="195"/>
+      <line x1="204" y1="135" x2="204" y2="165"/>
+      <line x1="236" y1="90" x2="236" y2="210"/>
+      <line x1="268" y1="120" x2="268" y2="180"/>
+      <line x1="300" y1="100" x2="300" y2="200"/>
+      <line x1="332" y1="130" x2="332" y2="170"/>
+      <line x1="364" y1="112" x2="364" y2="188"/>
+      <line x1="396" y1="132" x2="396" y2="168"/>
+    </g>
+    <path d="M44 150 C 110 110, 180 190, 236 150 C 300 105, 360 180, 416 150" fill="none" stroke="#B04A24" stroke-width="4" opacity="0.8"/>
+  </g>
+
+  <!-- Decorative warm dots -->
+  <g fill="#E8A857" opacity="0.7">
+    <circle cx="1500" cy="140" r="10"/>
+    <circle cx="80" cy="120" r="8"/>
+    <circle cx="1440" cy="820" r="12"/>
+  </g>
+</svg>
