@@ -51,7 +51,7 @@ export default function Header() {
         {/* Logo */}
         <Link
           href={isZh ? "/zh" : "/"}
-          className="flex items-center gap-2.5 text-xl md:text-2xl font-semibold text-primary dark:text-on-primary-fixed hover:opacity-80 transition-opacity"
+          className="flex items-center gap-2.5 text-xl md:text-2xl font-semibold text-primary dark:text-on-primary-fixed transition-colors hover:text-[#1D4ED8]"
         >
           <img
             src="/images/logo.svg"

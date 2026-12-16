@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NotaBridge 单文件转换器 — 简谱转五线谱</title>
+<!--
+  完整单文件版简谱 → 五线谱转换器（零构建、零服务器）。
+  直接用浏览器打开本文件即可使用。
+
+  资源说明：
+  - OpenSheetMusicDisplay (OSMD) 从 CDN 以普通 <script> 加载（非 ES module，
+    以便 file:// 协议直接打开时无需 CORS）。OSMD 内嵌的 VexFlow 已自带
+    Bravura 音乐字形，正常情况下无需额外字体文件。
+  - 若本文件与 public/fonts/Bravura.woff2 同目录可用，会尝试以 FontFace
+    本地加载 Bravura 以保证字形一致；加载失败时静默回退到内嵌字形，
+    不产生控制台错误。
+  - 核心的简谱解析与 MusicXML 生成逻辑为 lib/music-engine/parser 与
+    lib/music-engine/render/musicxml 的精简自含实现，本文件不依赖任何构建。
+
+  版式与线上 /convert 修复一致：小节在同一行系统内连排（无强制换行）、
+  音符按容器宽度铺开、歌词渲染在五线谱下方且预留间距不与音符重叠。
+-->
+<script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@2.1.2/build/opensheetmusicdisplay.min.js"></script>
+<style>
+  :root {
+    --surface: #faf7f2;
+    --panel: #ffffff;
+    --border: #d7d2c9;
+    --text: #1f1b16;
+    --text-muted: #5f5a52;
+    --primary: #2e5e4e;
+    --error-bg: #fdeceb;
+    --error-text: #8c1d18;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header.app {
+    background: #14231d;
+    color: #ffffff;
+    padding: 14px 24px;
+  }
+  header.app .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.02em; }
+  header.app .tagline { font-size: 0.85rem; color: #cfe0d8; }
+  main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 960px) { .grid { grid-template-columns: 1fr 1fr; } }
+  section.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  h1 { font-size: 1.4rem; margin: 0; }
+  p.sub { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .controls label { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--text-muted); }
+  select, input[type="number"], textarea {
+    font: inherit;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+  textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+  textarea#notation { min-height: 150px; font-size: 1.05rem; }
+  textarea#lyrics { min-height: 70px; }
+  .hint { font-size: 0.78rem; color: var(--text-muted); margin: 0; }
+  .errors { background: var(--error-bg); color: var(--error-text); border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; }
+  .errors:empty { display: none; }
+  #osmd-container {
+    width: 100%;
+    min-height: 260px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-x: auto;
+    padding: 8px 4px;
+  }
+  footer.note { max-width: 1280px; margin: 0 auto; padding: 0 16px 40px; color: var(--text-muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="brand">NotaBridge</div>
+  <div class="tagline">单文件版 · 编号谱（简谱）→ 五线谱转换 · 浏览器直接打开即可使用</div>
+</header>
+
+<main>
+  <div class="grid">
+    <section class="panel">
+      <h1>输入简谱</h1>
+      <p class="sub">在下方输入数字简谱，右侧自动生成五线谱。修改调号 / 拍号 / 速度会立即重新渲染。</p>
+      <div class="controls">
+        <label>调号
+          <select id="key">
+            <option value="C" selected>C Major</option>
+            <option value="G">G Major</option>
+            <option value="D">D Major</option>
+            <option value="A">A Major</option>
+            <option value="F">F Major</option>
+            <option value="Bb">Bb Major</option>
+            <option value="Eb">Eb Major</option>
+          </select>
+        </label>
+        <label>拍号
+          <select id="time">
+            <option value="4/4" selected>4/4</option>
+            <option value="3/4">3/4</option>
+            <option value="2/4">2/4</option>
+            <option value="6/8">6/8</option>
+          </select>
+        </label>
+        <label>速度 (BPM)
+          <input id="tempo" type="number" min="30" max="300" step="1" value="120" />
+        </label>
+      </div>
+      <textarea id="notation" placeholder="在此输入简谱...&#10;例如：1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -">1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -</textarea>
+      <textarea id="lyrics" placeholder="输入歌词（可选）...">Twin kle twin kle | lit tle star | How I won der | what you are</textarea>
+      <p class="hint">节奏标记：1_ = 八分音符，1__ = 十六分音符，1- = 二分音符，1-- = 全音符；1' = 高八度，1, = 低八度，0 = 休止符，| = 小节线。</p>
+      <div id="errors" class="errors"></div>
+    </section>
+
+    <section class="panel">
+      <h1>五线谱（OSMD + Bravura）</h1>
+      <div id="osmd-container"></div>
+      <p class="hint">小节在同一行系统内连排，音符随容器宽度铺开，歌词显示在谱下方。</p>
+    </section>
+  </div>
+</main>
+
+<footer class="note">
+  本页面为离线单文件版本；OSMD 通过 CDN 加载（首次打开需联网），乐谱字形使用 Bravura。其余转换逻辑全部内嵌于本文件。
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- 尝试本地加载 Bravura（与 public/fonts/Bravura.woff2 同目录时） ----------
+  // 失败时静默回退：OSMD 内嵌的 VexFlow 已自带 Bravura 字形。
+  try {
+    if (document.fonts && FontFace) {
+      var bravura = new FontFace("Bravura", "url(fonts/Bravura.woff2) format('woff2')");
+      bravura.load().then(function (f) { document.fonts.add(f); }).catch(function () {});
+    }
+  } catch (e) { /* ignore */ }
+
+  // ---------- 调号 / 音名表（精简自 lib/music-engine/parser） ----------
+  var SEMITONES_MAJOR = [0, 2, 4, 5, 7, 9, 11];
+  var KEY_SEMITONES = { C: 0, "C#": 1, Db: 1, D: 2, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 };
+  var PITCH_NAMES_SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  var KEY_TO_FIFTHS = { C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, "F#": 6, F: -1, Bb: -2, Eb: -3, Ab: -4, Db: -5, Gb: -6 };
+  var DURATION_VALUE = { whole: 4, half: 2, quarter: 1, eighth: 0.5, sixteenth: 0.25 };
+  var DURATION_XML = { whole: "whole", half: "half", quarter: "quarter", eighth: "eighth", sixteenth: "16th" };
+
+  function degreeToMidi(degree, octave, tonic) {
+    return 60 + (KEY_SEMITONES[tonic] || 0) + SEMITONES_MAJOR[(degree - 1 + 7) % 7] + octave * 12;
+  }
+
+  function midiToStepAlter(midi) {
+    var name = PITCH_NAMES_SHARP[((midi % 12) + 12) % 12];
+    var step = name[0];
+    var alter = name.length > 1 ? (name[1] === "#" ? 1 : -1) : 0;
+    return { step: step, alter: alter, octave: Math.floor(midi / 12) - 1 };
+  }
+
+  // ---------- 简谱解析（精简版，逻辑对应 parser.ts） ----------
+
+  function parseDurationTail(raw) {
+    var type = "quarter";
+    var dotted = false;
+    var consumed = 0;
+    if (raw[consumed] === "-") {
+      while (consumed < raw.length && raw[consumed] === "-") consumed += 1;
+      type = consumed >= 2 ? "whole" : "half";
+    }
+    if (raw[consumed] === ".") { dotted = true; consumed += 1; }
+    if (raw[consumed] === "_") {
+      if (raw.length >= consumed + 2 && raw[consumed + 1] === "_") { type = "sixteenth"; consumed += 2; }
+      else { type = "eighth"; consumed += 1; }
+    }
+    return { type: type, dotted: dotted, consumed: consumed };
+  }
+
+  function parseToken(token, errors) {
+    var slur = false;
+    var t = token;
+    if (t.charAt(0) === "~") { slur = true; t = t.slice(1); }
+    if (t.charAt(0) === "0") {
+      var d = parseDurationTail(t.slice(1));
+      if (d.consumed !== t.length - 1) errors.push("无法识别的休止符 \"" + token + "\"");
+      return { rest: true, duration: { type: d.type, dotted: d.dotted } };
+    }
+    var pos = 0, accidental = null;
+    if (t.charAt(pos) === "#") { accidental = "#"; pos += 1; }
+    else if (t.charAt(pos) === "b") { accidental = "b"; pos += 1; }
+    var dc = t.charAt(pos);
+    if (!dc || !/[1-7]/.test(dc)) {
+      errors.push("无法识别的音符 \"" + token + "\"");
+      return { rest: true, duration: { type: "quarter", dotted: false } };
+    }
+    var degree = parseInt(dc, 10);
+    pos += 1;
+    var octave = 0;
+    while (t.charAt(pos) === "'") { octave += 1; pos += 1; }
+    while (t.charAt(pos) === ",") { octave -= 1; pos += 1; }
+    var tail = t.slice(pos);
+    var d2 = parseDurationTail(tail);
+    if (d2.consumed !== tail.length) errors.push("无法识别的节奏标记 \"" + token + "\"");
+    return { rest: false, degree: degree, octave: octave, accidental: accidental, slur: slur, duration: { type: d2.type, dotted: d2.dotted } };
+  }
+
+  function tokenize(source) {
+    var raw = source.split(/\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    // 折叠独立 "-" / "--" 到前一个音符（1 - = 二分音符，1 - - = 全音符）。
+    var collapsed = [];
+    raw.forEach(function (token) {
+      if (/^-+$/.test(token) && collapsed.length > 0 && !/^[|]/.test(collapsed[collapsed.length - 1]) && !/^-+$/.test(collapsed[collapsed.length - 1])) {
+        collapsed[collapsed.length - 1] += token;
+        return;
+      }
+      collapsed.push(token);
+    });
+    // 展开下划线连音：3_5_ -> "3_" "5_"；圆括号 (6_1'_) 表示连线（slur）。
+    var expanded = [];
+    var groupRe = /([#b]?[1-7][',]*)(_?)(_?)/g;
+    collapsed.forEach(function (token) {
+      if (token === "|" || token === "||") { expanded.push(token); return; }
+      var isSlur = token.charAt(0) === "(" && token.charAt(token.length - 1) === ")";
+      var inner = isSlur ? token.slice(1, -1) : token;
+      if (inner.indexOf("_") === -1) { expanded.push(isSlur ? "~" + inner : inner); return; }
+      var matches = [];
+      var m;
+      groupRe.lastIndex = 0;
+      while ((m = groupRe.exec(inner)) !== null) { if (m[0].length > 0) matches.push(m[0]); }
+      if (matches.length > 1) {
+        matches.forEach(function (mk, i) { expanded.push(isSlur && i < matches.length - 1 ? "~" + mk : mk); });
+      } else {
+        expanded.push(isSlur ? "~" + (matches[0] || inner) : (matches[0] || inner));
+      }
+    });
+    return expanded;
+  }
+
+  function noteQuarterValue(item) {
+    return DURATION_VALUE[item.duration.type] * (item.duration.dotted ? 1.5 : 1);
+  }
+
+  function parseJianpu(source, opts) {
+    var errors = [];
+    var measures = [];
+    if (!source || !source.trim()) {
+      return { errors: ["请输入简谱内容。"], measures: measures };
+    }
+    var lyricLine = opts.lyrics || "";
+    var lyricsByMeasure = lyricLine.split("|").map(function (seg) {
+      return seg.split(/\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    });
+    var tokens = tokenize(source.split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean).join(" "));
+    var current = [];
+    var measureIndex = 0;
+    var lyricIdx = 0;
+    var skipNext = false;
+    tokens.forEach(function (token) {
+      if (token === "|" || token === "||") {
+        measures.push({ index: measureIndex, notes: current });
+        measureIndex += 1;
+        current = [];
+        lyricIdx = 0;
+        skipNext = false;
+        return;
+      }
+      var parsed = parseToken(token, errors);
+      if (!parsed.rest && parsed.degree >= 1 && parsed.degree <= 7) {
+        var ml = lyricsByMeasure[measureIndex] || [];
+        if (!skipNext) {
+          while (lyricIdx < ml.length && ml[lyricIdx] === "-") lyricIdx += 1;
+          if (lyricIdx < ml.length) { parsed.lyric = ml[lyricIdx]; lyricIdx += 1; }
+        }
+        skipNext = !!parsed.slur;
+      }
+      current.push(parsed);
+    });
+    if (current.length > 0) measures.push({ index: measureIndex, notes: current });
+
+    // 校验每小节时值（拍号 -> 每小节四分音符数）。
+    var expected = (opts.numerator / opts.denominator) * 4;
+    measures.forEach(function (measure, idx) {
+      var dur = measure.notes.reduce(function (s, n) { return s + noteQuarterValue(n); }, 0);
+      if (Math.abs(dur - expected) > 0.001) {
+        errors.push("第 " + (idx + 1) + " 小节时值" + (dur < expected ? "不足" : "超出") + " (当前 " + dur.toFixed(2) + " 拍，需要 " + expected.toFixed(2) + " 拍)");
+      }
+    });
+    return { errors: errors, measures: measures };
+  }
+
+  // ---------- MusicXML 生成（精简版，逻辑对应 render/musicxml.ts） ----------
+
+  function escapeXml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+
+  function noteToXml(item, divisions) {
+    var dur = DURATION_XML[item.duration.type];
+    var duration = Math.floor(DURATION_VALUE[item.duration.type] * 4 * divisions);
+    var dot = item.duration.dotted ? "<dot/>" : "";
+    if (item.rest) {
+      return "      <note>\n        <rest/>\n        <duration>" + duration + "</duration>\n        <voice>1</voice>\n        <type>" + dur + "</type>\n        " + dot + "\n      </note>";
+    }
+    var sa = midiToStepAlter(degreeToMidi(item.degree, item.octave, tonic));
+    var alterXml = sa.alter !== 0 ? "<alter>" + sa.alter + "</alter>" : "";
+    var accXml = item.accidental === "#" ? "<accidental>sharp</accidental>" : item.accidental === "b" ? "<accidental>flat</accidental>" : "";
+    var lyricXml = item.lyric ? '<lyric number="1">\n          <text>' + escapeXml(item.lyric) + "</text>\n        </lyric>" : "";
+    return "      <note>\n        <pitch>\n          <step>" + sa.step + "</step>\n          " + alterXml + "\n          <octave>" + sa.octave + "</octave>\n        </pitch>\n        <duration>" + duration + "</duration>\n        <voice>1</voice>\n        <type>" + dur + "</type>\n        " + dot + "\n        " + accXml + "\n        " + lyricXml + "\n      </note>";
+  }
+
+  var tonic = "C";
+
+  function generateMusicXml(measures, tonicName, numerator, denominator, tempo) {
+    tonic = tonicName;
+    var divisions = 4;
+    var parts = measures.map(function (measure, mIdx) {
+      var notesXml = measure.notes.map(function (n) { return noteToXml(n, divisions); }).join("\n");
+      var attrs = mIdx === 0
+        ? "      <attributes>\n        <divisions>" + divisions + "</divisions>\n        <key>\n          <fifths>" + (KEY_TO_FIFTHS[tonicName] || 0) + "</fifths>\n          <mode>major</mode>\n        </key>\n        <time>\n          <beats>" + numerator + "</beats>\n          <beat-type>" + denominator + "</beat-type>\n        </time>\n        <clef>\n          <sign>G</sign>\n          <line>2</line>\n        </clef>\n      </attributes>\n      <direction placement="above">\n        <direction-type>\n          <metronome><beat-unit>quarter</beat-unit><per-minute>" + tempo + "</per-minute></metronome>\n        </direction-type>\n        <sound tempo="" + tempo + ""/>\n      </direction>"
+        : "      <attributes>\n        <divisions>" + divisions + "</divisions>\n      </attributes>";
+      return "    <measure number=""" + (mIdx + 1) + "">\n" + attrs + "\n" + notesXml + "\n    </measure>";
+    });
+    // 不输出 work/title 元素：避免 OSMD 预留标题带造成顶部大片空白。
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="4.0">\n  <part-list>\n    <score-part id="P1"><part-name></part-name></score-part>\n  </part-list>\n  <part id="P1">\n' + parts.join("\n") + "\n  </part>\n</score-partwise>";
+  }
+
+  // ---------- OSMD 渲染 ----------
+
+  var container = document.getElementById("osmd-container");
+  var errorsEl = document.getElementById("errors");
+  var osmd = null;
+  var renderTimer = null;
+
+  function render() {
+    if (typeof OpenSheetMusicDisplay === "undefined") {
+      errorsEl.textContent = "OpenSheetMusicDisplay 尚未加载（首次打开需要联网加载 CDN 资源），请联网后刷新本页。";
+      return;
+    }
+    var tonicName = document.getElementById("key").value;
+    var timeVal = document.getElementById("time").value.split("/");
+    var numerator = parseInt(timeVal[0], 10);
+    var denominator = parseInt(timeVal[1], 10);
+    var tempo = parseInt(document.getElementById("tempo").value, 10) || 120;
+
+    var result = parseJianpu(document.getElementById("notation").value, {
+      lyrics: document.getElementById("lyrics").value,
+      numerator: numerator,
+      denominator: denominator,
+    });
+    errorsEl.textContent = result.errors.length ? result.errors.map(function (e) { return "• " + e; }).join("\n") : "";
+    container.innerHTML = "";
+    if (!result.measures.length) return;
+
+    var xml = generateMusicXml(result.measures, tonicName, numerator, denominator, tempo);
+    try {
+      osmd = new OpenSheetMusicDisplay(container, {
+        backend: "svg",
+        disableCursor: true,
+        drawingParameters: "default",
+        pageBackgroundColor: "#FFFFFF",
+        drawTitle: false,
+        drawPartNames: false,
+        // Endless 页面 + 无强制换行：小节在同一行系统内连排并铺满容器宽度。
+        pageFormat: "Endless",
+      });
+    } catch (e) {
+      return;
+    }
+    // 版式参数与线上 /convert 修复一致：无标题带、歌词在谱下方、末行拉伸铺满。
+    osmd.EngravingRules.PageLeftMargin = 0.04;
+    osmd.EngravingRules.PageRightMargin = 0.04;
+    osmd.EngravingRules.SystemLeftMargin = 0;
+    osmd.EngravingRules.SystemRightMargin = 0;
+    osmd.EngravingRules.StretchLastSystemLine = true;
+    osmd.EngravingRules.PageTopMargin = 0;
+    osmd.EngravingRules.TitleTopDistance = 0;
+    osmd.EngravingRules.TitleBottomDistance = 0;
+    osmd.EngravingRules.LyricsHeight = 2;
+    osmd.EngravingRules.BetweenStaffDistance = 2.5;
+
+    osmd.load(xml)
+      .then(function () {
+        try { osmd.render(); } catch (e) { /* 边界输入不产生控制台噪音 */ }
+      })
+      .catch(function () { /* MusicXML 加载失败静默处理 */ });
+  }
+
+  function scheduleRender() {
+    if (renderTimer) clearTimeout(renderTimer);
+    renderTimer = setTimeout(render, 150);
+  }
+
+  ["key", "time", "tempo"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", render);
+  });
+  document.getElementById("notation").addEventListener("input", scheduleRender);
+  document.getElementById("lyrics").addEventListener("input", scheduleRender);
+  window.addEventListener("resize", scheduleRender);
+
+  render();
+})();
+</script>
+</body>
+</html>
