@@ -310,6 +310,18 @@ function TigersGuide() {
           </div>
         </div>
       </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">对照页与英文版入口</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          想在英文页面查看同一份谱例，访问
+          {" "}
+          <Link href="/compare/two-tigers" className="text-primary hover:underline">
+            two tigers 简谱
+          </Link>{" "}
+          对照页，那里的简谱与本页完全一致，可以直接粘进转换器。
+        </p>
+      </div>
     </section>
   );
 }
