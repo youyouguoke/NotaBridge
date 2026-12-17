@@ -51,6 +51,7 @@ export default function Header() {
         {/* Logo */}
         <Link
           href={isZh ? "/zh" : "/"}
+          prefetch={false}
           className="flex items-center gap-2.5 text-xl md:text-2xl font-semibold text-primary dark:text-on-primary-fixed transition-colors hover:text-[#1D4ED8]"
         >
           <img
@@ -74,6 +75,7 @@ export default function Header() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 className={`relative px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                   active
                     ? "bg-primary-container text-on-primary-container"
@@ -90,6 +92,7 @@ export default function Header() {
         <div className="flex items-center gap-3">
           <Link
             href={localeHref}
+            prefetch={false}
             className="hidden md:flex items-center rounded-full border border-outline-variant/60 bg-surface-container-lowest dark:bg-surface-dim overflow-hidden text-xs font-semibold transition-colors hover:border-primary/40"
             aria-label={isZh ? "Switch to English" : "切换到中文"}
           >
@@ -135,6 +138,7 @@ export default function Header() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 className={`block px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                   active
                     ? "bg-primary-container text-on-primary-container"
@@ -148,6 +152,7 @@ export default function Header() {
           <div className="pt-2">
             <Link
               href={localeHref}
+              prefetch={false}
               className="flex items-center rounded-full border border-outline-variant/60 bg-surface-container-lowest dark:bg-surface-dim overflow-hidden text-xs font-semibold w-fit"
             >
               <span className={`px-4 py-2 ${!isZh ? "bg-primary text-on-primary" : "text-on-surface-variant"}`}>
