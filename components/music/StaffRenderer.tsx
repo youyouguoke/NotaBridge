@@ -116,8 +116,11 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
 
     // Match the jianpu horizontal extents so per-measure widths (and thus
     // barlines) align closely between the two views.
-    osmd.EngravingRules.PageLeftMargin = LEFT_MARGIN;
-    osmd.EngravingRules.PageRightMargin = RIGHT_MARGIN;
+    // OSMD EngravingRules distances use a unit of 10px: passing the pixel
+    // constants directly made LEFT_MARGIN=24 reserve 240px of blank space at
+    // the left edge. Divide by 10 to convert pixels into engraving units.
+    osmd.EngravingRules.PageLeftMargin = LEFT_MARGIN / 10;
+    osmd.EngravingRules.PageRightMargin = RIGHT_MARGIN / 10;
     osmd.EngravingRules.SystemLeftMargin = 0;
     osmd.EngravingRules.SystemRightMargin = 0;
     osmd.EngravingRules.StretchLastSystemLine = true;
@@ -129,8 +132,11 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     osmd.EngravingRules.TitleTopDistance = 0;
     osmd.EngravingRules.TitleBottomDistance = 0;
     // Give lyrics room below the staff instead of squeezing them against it.
-    osmd.EngravingRules.LyricsHeight = 2;
-    osmd.EngravingRules.BetweenStaffDistance = 2.5;
+    // All values are in 10px units: 3 units = 30px reserved per lyric line,
+    // 3.5 units = 35px minimum gap between staves, so lyric syllables sit
+    // clearly below the notes without overlapping them or each other.
+    osmd.EngravingRules.LyricsHeight = 3;
+    osmd.EngravingRules.BetweenStaffDistance = 3.5;
 
     const renderScore = () => {
       try {
