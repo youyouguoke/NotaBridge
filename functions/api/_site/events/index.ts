@@ -39,7 +39,10 @@ function randomHex(n: number): string {
 
 export const onRequestPost = async ({ request, env }: ContextLike): Promise<Response> => {
   const db = env?.DB;
-  if (!db) return new Response("event storage unavailable", { status: 503 });
+  // Measurement must never surface an error to the page: when storage is not
+  // configured, drop the event silently instead of answering 503 (the browser
+  // would otherwise log a failed resource request on /convert).
+  if (!db) return new Response(null, { status: 204 });
 
   let body: unknown;
   try {
@@ -80,7 +83,9 @@ export const onRequestPost = async ({ request, env }: ContextLike): Promise<Resp
       .bind(id, name, path, propsJson, occurred_at, sid === undefined || sid === null ? null : sid)
       .run();
   } catch {
-    return new Response("insert failed", { status: 500 });
+    // A failed insert drops this one event; answering 500 here would put a
+    // failed resource load in the visitor's console on every page.
+    return new Response(null, { status: 204 });
   }
 
   return new Response(null, { status: 200 });
