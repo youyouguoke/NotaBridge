@@ -312,6 +312,101 @@ export const LESSONS: Lesson[] = [
   },
 ];
 
+export interface LearnPathExample {
+  name: string;
+  hint: string;
+  notation: string;
+  href: string;
+  ctaLabel: string;
+}
+
+export interface LearnPathLevel {
+  level: number;
+  title: string;
+  intro: string;
+  lessonSlug?: string;
+  examples: LearnPathExample[];
+}
+
+// Difficulty-ordered starter path for /learn: each example is copy-ready for /convert.
+export const LEARN_PATH: LearnPathLevel[] = [
+  {
+    level: 1,
+    title: "Beginner: quarter notes only, C major",
+    intro:
+      "Start with the simplest possible material: one digit per beat, no octave dots, no dotted rhythms. Set the converter to 1 = C and 4/4, paste, and compare what you hear with the staff.",
+    lessonSlug: "jianpu",
+    examples: [
+      {
+        name: "Ode to Joy — opening phrase",
+        hint:
+          "Only the digits 1–5, all quarter notes, one held beat at the end. If it parses, you have the fundamentals.",
+        notation: "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2 1 1 -",
+        href: "/convert",
+        ctaLabel: "Convert this in the converter",
+      },
+      {
+        name: "Twinkle Twinkle Little Star — first verse",
+        hint:
+          "Still quarter notes and dashes only. The | bar lines split it into 4/4 measures; keep them when you paste.",
+        notation: "1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -",
+        href: "/convert",
+        ctaLabel: "Convert this in the converter",
+      },
+    ],
+  },
+  {
+    level: 2,
+    title: "Intermediate: held notes, faster motion and full phrases",
+    intro:
+      "Same digits, longer phrases and more held beats. Paste with 1 = C and 4/4, then try switching the key to G — the digits never change, only the staff does.",
+    lessonSlug: "how-to-read",
+    examples: [
+      {
+        name: "Mary Had a Little Lamb",
+        hint:
+          "Eight measures with repeated-note hooks. Notice how - holds the last note of each phrase one extra beat.",
+        notation: "3 2 1 2 | 3 3 3 - | 2 2 2 - | 3 5 5 - | 3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1 - - -",
+        href: "/convert",
+        ctaLabel: "Convert this in the converter",
+      },
+      {
+        name: "Two Tigers",
+        hint:
+          "Adds eighth notes: 5_ is a half-beat note. Paste, then hover the beamed notes to see underscores become beams on the staff.",
+        notation: "1 2 3 1 | 1 2 3 1 | 3 4 5 - | 3 4 5 - | 5_ 6_ 5_ 4_ 3 1 | 5_ 6_ 5_ 4_ 3 1 | 2 5 1 - | 2 5 1 -",
+        href: "/convert",
+        ctaLabel: "Convert this in the converter",
+      },
+    ],
+  },
+  {
+    level: 3,
+    title: "Advanced: octave dots and beamed sixteenth groups",
+    intro:
+      "Now the decorations: an apostrophe raises a note one octave (3' = high mi) and a comma lowers it (6, = low la). Paste with 1 = C and 4/4 and watch the staff place notes above and below the home octave.",
+    lessonSlug: "reading-jianpu-symbols",
+    examples: [
+      {
+        name: "Up-and-down scale run with octave dots",
+        hint:
+          "One octave up and back down. Every 1' should land an octave above the opening 1 on the staff.",
+        notation: "1 2 3 4 | 5 6 7 1' | 7 6 5 4 | 3 2 1 -",
+        href: "/convert",
+        ctaLabel: "Convert this in the converter",
+      },
+      {
+        name: "Skipping phrase with low octave",
+        hint:
+          "Mixes a low 5, with sixteenth notes (5__). If the parser flags a token, check it against the syntax guide in the converter.",
+        notation: "1_ 3_ 5_ 3_ | 5, 6, 5, - | 1__ 2__ 3__ 4__ 5 - | 5 3 1 -",
+        href: "/convert",
+        ctaLabel: "Convert this in the converter",
+      },
+    ],
+  },
+];
+
 export function getLessonBySlug(slug: string): Lesson | undefined {
   return LESSONS.find((l) => l.slug === slug);
 }
