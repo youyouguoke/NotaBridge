@@ -18,7 +18,6 @@ type AnalyticsTags = {
   ga4?: string;
   clarity?: string;
   gtm?: string;
-  cloudflare?: string;
   plausible?: { src?: string; domain?: string };
 };
 
@@ -70,12 +69,6 @@ export default function Analytics() {
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
       appendScript("https://www.googletagmanager.com/gtm.js?id=" + tags.gtm);
-    }
-
-    if (tags.cloudflare) {
-      appendScript("https://static.cloudflareinsights.com/beacon.min.js", {
-        "data-cf-beacon": JSON.stringify({ token: tags.cloudflare }),
-      });
     }
 
     if (tags.plausible?.src) {

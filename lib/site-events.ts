@@ -3,6 +3,12 @@
  * Posts events to POST /api/_site/events (no analytics vendor URLs here).
  * Analytics tag ids are read from lib/site-config.json analyticsTags (the site's
  * own settings); the loaders live in app/Analytics.tsx.
+ *
+ * The production site is a Next static export (next.config.ts output: 'export'),
+ * so this route is not deployed there. The first failed send (404 or network
+ * failure) sets a module-level flag and the helper never sends again for the
+ * page session. Every send is wrapped in try/catch and its promise rejection is
+ * caught, so no console error ever surfaces from the event sender.
  */
 
 import siteConfig from "./site-config.json";
@@ -13,7 +19,12 @@ const analyticsTags = (siteConfig.analyticsTags ?? {}) as {
   gtm?: string;
 };
 
+// Module-level, in-memory only: the first failed send (404 or network failure)
+// stops all further sends for this page session.
+let disabled = false;
+
 function post(name: string, path?: string, props?: Record<string, unknown>): void {
+  if (disabled) return;
   const body = JSON.stringify({
     name,
     path: path ?? (typeof window !== "undefined" ? window.location.pathname : undefined),
@@ -26,16 +37,26 @@ function post(name: string, path?: string, props?: Record<string, unknown>): voi
       window.clarity?.("event", name);
       window.clarity?.("set", "funnel_step", name);
     }
-    const blob = new Blob([body], { type: "application/json" });
-    if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-      navigator.sendBeacon("/api/_site/events", blob);
-    } else if (typeof fetch === "function") {
-      fetch("/api/_site/events", {
-        method: "POST",
-        body,
-        keepalive: true,
-      }).then((r) => r.body?.cancel()).catch(() => {});
-    }
+    if (typeof fetch !== "function") return;
+    fetch("/api/_site/events", {
+      method: "POST",
+      body,
+      keepalive: true,
+    })
+      .then((r) => {
+        // Any failed response stops sending for good: the production site is a
+        // static export with no events route, so every send there 404s.
+        if (!r.ok) disabled = true;
+        // Drain the (empty) response so the connection is released.
+        if (r.body) {
+          r.body.cancel().catch(() => {});
+        }
+      })
+      .catch(() => {
+        // Fetch rejected (network failure, abort or CORS): stop sending, and
+        // never let the rejection surface anywhere.
+        disabled = true;
+      });
   } catch {
     // never let measurement break the page
   }
