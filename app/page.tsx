@@ -239,6 +239,139 @@ export default function HomePage() {
           </Link>
         </section>
 
+        {/* Direct answer: What this site is */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            What this site is — NotaBridge direct answer
+          </h2>
+          <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-4">
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              NotaBridge (notabridge.app) is a free, no-signup collection of numbered-notation
+              (jianpu) and music tools that run locally in your browser. You can convert jianpu
+              into standard staff notation, find a song’s key, BPM or chords, practice with a
+              metronome, tune an instrument, and learn to read both notation systems — with no
+              account and no installation required.
+            </p>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              The flagship{" "}
+              <Link href="/convert" className="text-primary font-medium hover:underline">
+                jianpu to staff notation converter
+              </Link>{" "}
+              lets you enter numbered notation, choose the key, meter and tempo, watch standard
+              staff notation generate live, and export the finished score as a PNG image.
+            </p>
+          </div>
+        </section>
+
+        {/* Worked example */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            A reproducible example: 1 1 5 5 | 6 6 5 -
+          </h2>
+          <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-4">
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              To reproduce this numbered notation to staff notation conversion yourself, open the{" "}
+              <Link href="/convert" className="text-primary font-medium hover:underline">
+                converter at /convert
+              </Link>
+              , paste the line below, and set the key to C major, the time signature to 4/4, and
+              the tempo to q=72 (quarter note = 72 BPM):
+            </p>
+            <div className="bg-[#F8F9FF] rounded-lg p-4 border border-[#E5E7EB] font-mono text-sm md:text-base text-on-surface flex flex-wrap gap-x-6 gap-y-2">
+              <span>Notation: 1 1 5 5 | 6 6 5 -</span>
+              <span>Key: C major</span>
+              <span>Meter: 4/4</span>
+              <span>Tempo: q=72</span>
+            </div>
+            <ul className="list-disc pl-5 flex flex-col gap-2 text-base text-on-surface-variant leading-relaxed">
+              <li>
+                <strong>Bar 1 (1 1 5 5):</strong> scale degrees 1, 1, 5, 5 map to{" "}
+                <strong>C4, C4, G4, G4</strong> as four quarter notes (one beat each), filling
+                all four beats of the 4/4 measure.
+              </li>
+              <li>
+                <strong>Bar 2 (6 6 5 -):</strong> scale degrees 6 and 6 map to{" "}
+                <strong>A4, A4 as quarter notes</strong> (one beat each), followed by scale
+                degree 5 mapping to <strong>G4 as a dotted half note</strong> (three beats),
+                completing the four-beat bar.
+              </li>
+            </ul>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              At q=72, each quarter note lasts about 0.83 seconds, so each four-beat bar takes
+              roughly 3.33 seconds. Enter this line at{" "}
+              <Link href="/convert" className="text-primary font-medium hover:underline">
+                /convert
+              </Link>{" "}
+              to see the staff notation appear live, compare both notation systems side by side,
+              and export the result as a PNG.
+            </p>
+          </div>
+        </section>
+
+        {/* Three-step guide */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            From numbered notation to staff notation in three steps
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                step: "1",
+                title: "Paste numbered notation",
+                body: "Open the jianpu to staff notation converter at /convert and paste or type your jianpu digits (1–7, with 0 for rests and - for held notes) into the input area.",
+              },
+              {
+                step: "2",
+                title: "Select key, meter and tempo",
+                body: "Choose and transpose the key (such as C major), set the time signature (such as 4/4) and tempo (such as q=72), and the staff notation regenerates live as you adjust the settings.",
+              },
+              {
+                step: "3",
+                title: "Compare and export PNG",
+                body: "Switch to the compare view to check every pitch and duration against the original numbered notation side by side, then export a clean PNG of the score to save or share.",
+              },
+            ].map((item) => (
+              <div
+                key={item.step}
+                className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3"
+              >
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-[#1D4ED8] font-semibold text-sm">
+                  {item.step}
+                </span>
+                <h3 className="text-xl font-semibold text-on-surface">{item.title}</h3>
+                <p className="text-base text-on-surface-variant leading-relaxed">{item.body}</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <Link
+              href="/convert"
+              className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
+            >
+              Try the converter at /convert
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </Link>
+          </div>
+        </section>
+
+        {/* Audio privacy */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            Are audio files processed locally, or uploaded?
+          </h2>
+          <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              All audio tools on NotaBridge process your files locally in your browser and do not
+              upload them. When you drop an audio file into the Key Finder, BPM Finder or Chord
+              Finder, your browser decodes and analyzes the sound on your own device using the Web
+              Audio API; microphone pitch detection in the Tuner is also handled locally. Your
+              audio file never leaves your device and is not sent to or stored on any server.
+            </p>
+          </div>
+        </section>
+
         <p className="text-xs text-on-surface-variant">Last updated: 2026-12-12</p>
       </main>
       <Footer />
