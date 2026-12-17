@@ -8,6 +8,10 @@ import {
   TimeSignature,
 } from "@/lib/music-engine/ast/types";
 import { degreeToMidi, PITCH_NAMES_SHARP } from "@/lib/music-engine/parser/parser";
+import {
+  computeRowAssignments,
+  DEFAULT_MEASURES_PER_ROW,
+} from "@/lib/music-engine/render/layout";
 
 const DURATION_MAP: Record<DurationType, { type: string; duration: number }> = {
   whole: { type: "whole", duration: 16 },
@@ -51,13 +55,27 @@ function keyToFifths(key: KeySignature): number {
   return map[key.tonic] ?? 0;
 }
 
-export function generateMusicXML(score: ScoreAST, measureWidths?: number[]): string {
+export function generateMusicXML(
+  score: ScoreAST,
+  measureWidths?: number[],
+  measuresPerRow = DEFAULT_MEASURES_PER_ROW
+): string {
   const divisions = 4;
+  const rowStarts = new Set(
+    computeRowAssignments(score.measures.length, measuresPerRow)
+      .slice(1)
+      .map((row) => row[0])
+  );
   const parts = score.measures.map((measure, mIdx) => {
     const notesXml = measure.notes.map((n, nIdx) => noteToXml(n, mIdx, nIdx, score, divisions)).join("\n");
-    const widthAttr = measureWidths?.[mIdx] ? ` width="${measureWidths[mIdx].toFixed(1)}"` : "";
+    const measureWidth = measureWidths?.[mIdx];
+    const widthAttr =
+      measureWidth !== undefined && Number.isFinite(measureWidth) && measureWidth > 0
+        ? ` width="${measureWidth.toFixed(1)}"`
+        : "";
+    const systemBreak = rowStarts.has(mIdx) ? `<print new-system="yes"/>\n      ` : "";
     return `    <measure number="${mIdx + 1}"${widthAttr}>
-      <attributes>
+      ${systemBreak}<attributes>
         <divisions>${divisions}</divisions>
         ${mIdx === 0 ? timeSignatureToXml(score.timeSignature) : ""}
         ${mIdx === 0 ? keySignatureToXml(score.keySignature) : ""}
