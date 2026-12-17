@@ -40,14 +40,20 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
       const url = URL.createObjectURL(svgBlob);
 
       const img = new Image();
-      const rect = container.getBoundingClientRect();
       const scale = 2;
+
+      // Use the SVG's engraved natural size (viewBox) so the exported PNG is
+      // pixel-identical to what the page shows, even when the container is
+      // narrower than the engraving (mobile overflow-x scroll) or zoomed.
+      const vb = svg.viewBox?.baseVal;
+      const naturalWidth = vb && vb.width > 0 ? vb.width : svg.getBoundingClientRect().width;
+      const naturalHeight = vb && vb.height > 0 ? vb.height : svg.getBoundingClientRect().height;
 
       return new Promise<string | null>((resolve) => {
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.floor(rect.width * scale));
-          canvas.height = Math.max(1, Math.floor(rect.height * scale));
+          canvas.width = Math.max(1, Math.floor(naturalWidth * scale));
+          canvas.height = Math.max(1, Math.floor(naturalHeight * scale));
           const ctx = canvas.getContext("2d");
           if (!ctx) {
             resolve(null);
