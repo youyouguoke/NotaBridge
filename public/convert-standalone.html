@@ -343,9 +343,9 @@
     var parts = measures.map(function (measure, mIdx) {
       var notesXml = measure.notes.map(function (n) { return noteToXml(n, divisions); }).join("\n");
       var attrs = mIdx === 0
-        ? "      <attributes>\n        <divisions>" + divisions + "</divisions>\n        <key>\n          <fifths>" + (KEY_TO_FIFTHS[tonicName] || 0) + "</fifths>\n          <mode>major</mode>\n        </key>\n        <time>\n          <beats>" + numerator + "</beats>\n          <beat-type>" + denominator + "</beat-type>\n        </time>\n        <clef>\n          <sign>G</sign>\n          <line>2</line>\n        </clef>\n      </attributes>\n      <direction placement="above">\n        <direction-type>\n          <metronome><beat-unit>quarter</beat-unit><per-minute>" + tempo + "</per-minute></metronome>\n        </direction-type>\n        <sound tempo="" + tempo + ""/>\n      </direction>"
+        ? "      <attributes>\n        <divisions>" + divisions + "</divisions>\n        <key>\n          <fifths>" + (KEY_TO_FIFTHS[tonicName] || 0) + "</fifths>\n          <mode>major</mode>\n        </key>\n        <time>\n          <beats>" + numerator + "</beats>\n          <beat-type>" + denominator + "</beat-type>\n        </time>\n        <clef>\n          <sign>G</sign>\n          <line>2</line>\n        </clef>\n      </attributes>\n      <direction placement=\"above\">\n        <direction-type>\n          <metronome><beat-unit>quarter</beat-unit><per-minute>" + tempo + "</per-minute></metronome>\n        </direction-type>\n        <sound tempo=\"" + tempo + "\"/>\n      </direction>"
         : "      <attributes>\n        <divisions>" + divisions + "</divisions>\n      </attributes>";
-      return "    <measure number=""" + (mIdx + 1) + "">\n" + attrs + "\n" + notesXml + "\n    </measure>";
+      return "    <measure number=\"" + (mIdx + 1) + "\">\n" + attrs + "\n" + notesXml + "\n    </measure>";
     });
     // 不输出 work/title 元素：避免 OSMD 预留标题带造成顶部大片空白。
     return '<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="4.0">\n  <part-list>\n    <score-part id="P1"><part-name></part-name></score-part>\n  </part-list>\n  <part id="P1">\n' + parts.join("\n") + "\n  </part>\n</score-partwise>";
