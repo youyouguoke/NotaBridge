@@ -4,7 +4,11 @@ import { useEffect, useRef, useImperativeHandle, forwardRef } from "react";
 import { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 import { generateMusicXML } from "@/lib/music-engine/render/musicxml";
-import { LEFT_MARGIN, RIGHT_MARGIN } from "@/lib/music-engine/render/layout";
+import {
+  computeScoreLayout,
+  LEFT_MARGIN,
+  RIGHT_MARGIN,
+} from "@/lib/music-engine/render/layout";
 
 export interface StaffRendererRef {
   exportPng: () => Promise<string | null>;
@@ -13,6 +17,7 @@ export interface StaffRendererRef {
 export interface StaffRendererProps {
   score: ScoreAST;
   width?: number;
+  measuresPerRow?: number;
   hoveredNoteId?: string | null;
   onHover?: (id: string | null) => void;
 }
@@ -23,7 +28,7 @@ export interface StaffRendererProps {
 // error when the file is not published.
 
 const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function StaffRendererInner(
-  { score, width = 720, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
+  { score, width = 720, measuresPerRow, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -110,9 +115,14 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     }
     osmdRef.current = osmd;
 
-    // No forced system breaks: let OSMD lay out measures continuously within
-    // the container width.
-    const xml = generateMusicXML(score);
+    // Share JianpuRenderer's row assignment and proportional measure widths.
+    // Explicit system breaks prevent OSMD from independently wrapping a narrow
+    // container into one measure per system.
+    const layout = computeScoreLayout(score, width, false, measuresPerRow);
+    const measureWidths = layout.rows.flatMap((row) =>
+      row.measures.map((measure) => measure.width)
+    );
+    const xml = generateMusicXML(score, measureWidths, measuresPerRow);
 
     // Match the jianpu horizontal extents so per-measure widths (and thus
     // barlines) align closely between the two views.
@@ -123,7 +133,9 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     osmd.EngravingRules.PageRightMargin = RIGHT_MARGIN / 10;
     osmd.EngravingRules.SystemLeftMargin = 0;
     osmd.EngravingRules.SystemRightMargin = 0;
-    osmd.EngravingRules.StretchLastSystemLine = true;
+    // Preserve proportional widths on a partial final row instead of stretching
+    // its remaining measures to fill the whole system.
+    osmd.EngravingRules.StretchLastSystemLine = false;
 
     // OSMD EngravingRules distances are in 10px units: a PageTopMargin of 20
     // reserved a 200px blank title band above the first system. Zero out the
@@ -176,7 +188,7 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
       osmdRef.current = null;
       container.innerHTML = "";
     };
-  }, [score]);
+  }, [score, width, measuresPerRow]);
 
   return (
     <div

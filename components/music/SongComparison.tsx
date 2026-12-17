@@ -23,7 +23,8 @@ export default function SongComparison({ song, locale = "en" }: SongComparisonPr
     const el = wrapperRef.current;
     const update = () => {
       const rect = el.getBoundingClientRect();
-      setWidth(Math.max(320, Math.floor(rect.width)));
+      // Both sections have p-6 padding; measure their actual content width.
+      setWidth(Math.max(320, Math.floor(rect.width) - 48));
     };
     update();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
@@ -44,24 +45,30 @@ export default function SongComparison({ song, locale = "en" }: SongComparisonPr
     });
   }, [song, activeLyrics]);
 
+  const scoreWidth = Math.max(640, width);
+
   const handleHover = useCallback((id: string | null) => {
     setHoveredNoteId(id);
   }, []);
 
   return (
     <div ref={wrapperRef} className="flex flex-col gap-8">
-      <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+      <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm overflow-x-auto">
         <h2 className="text-xl font-semibold text-on-surface mb-4">
           {isZh ? "简谱" : "Numbered Notation"}
         </h2>
-        <JianpuRenderer score={score} width={width} measuresPerRow={song.measuresPerRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        <div style={{ width: scoreWidth, minWidth: scoreWidth }}>
+          <JianpuRenderer score={score} width={scoreWidth} measuresPerRow={song.measuresPerRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        </div>
       </section>
 
-      <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+      <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm overflow-x-auto">
         <h2 className="text-xl font-semibold text-on-surface mb-4">
           {isZh ? "五线谱" : "Staff Notation"}
         </h2>
-        <StaffRenderer score={score} width={width} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        <div style={{ width: scoreWidth, minWidth: scoreWidth }}>
+          <StaffRenderer score={score} width={scoreWidth} measuresPerRow={song.measuresPerRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        </div>
       </section>
 
       <p className="text-xs text-on-surface-variant text-center">
