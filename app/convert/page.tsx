@@ -81,6 +81,7 @@ export default function ConvertPage() {
         New to numbered notation?{' '}
         <Link
           href={`/learn?notation=${encodeURIComponent("1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -")}`}
+          prefetch={false}
           className="text-primary hover:underline font-medium"
         >
           Start the learning path
@@ -148,11 +149,11 @@ export default function ConvertPage() {
           <h2 className="text-2xl font-semibold text-on-surface">Notation cheat sheet</h2>
           <p className="text-base text-on-surface-variant leading-relaxed">
             Every mark this converter accepts — duration underlines, octave dots, dashes, dotted rhythms, rests, accidentals and bar lines — is catalogued, with staff-notation equivalents and worked examples, on the{" "}
-            <Link href="/numbered-notation-symbols" className="text-primary hover:underline">
+            <Link href="/numbered-notation-symbols" prefetch={false} className="text-primary hover:underline">
               Numbered Notation symbols reference page
             </Link>
             . For a narrative walkthrough of how a line of jianpu becomes staff notation, read{" "}
-            <Link href="/numbered-notation-to-staff-notation" className="text-primary hover:underline">
+            <Link href="/numbered-notation-to-staff-notation" prefetch={false} className="text-primary hover:underline">
               the numbered notation to staff notation guide
             </Link>
             . The collapsible Syntax Guide inside the converter covers the same input rules while you type.
@@ -178,6 +179,7 @@ export default function ConvertPage() {
           </p>
           <Link
             href="/convert"
+            prefetch={false}
             className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
           >
             Back to the converter
