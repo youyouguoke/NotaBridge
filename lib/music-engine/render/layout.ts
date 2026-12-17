@@ -20,6 +20,7 @@ export interface NoteSlot {
 }
 
 export interface MeasureLayout {
+  measureIndex: number;
   notes: NoteSlot[];
   duration: number;
   width: number;
@@ -27,6 +28,7 @@ export interface MeasureLayout {
 }
 
 export interface RowLayout {
+  measureIndices: number[];
   measures: MeasureLayout[];
   width: number;
   height: number;
@@ -72,6 +74,7 @@ export function computeScoreLayout(
   const measureWidth = beats * beatWidth;
 
   interface MeasureBlock {
+    measureIndex: number;
     notes: NoteOrRest[];
     duration: number;
   }
@@ -81,6 +84,7 @@ export function computeScoreLayout(
     measuresPerRow
   ).map((measureIndices) =>
     measureIndices.map((measureIdx) => ({
+      measureIndex: measureIdx,
       notes: score.measures[measureIdx].notes,
       duration: measureDuration(score.measures[measureIdx].notes),
     }))
@@ -103,6 +107,7 @@ export function computeScoreLayout(
       });
 
       return {
+        measureIndex: measure.measureIndex,
         notes: slots,
         duration: totalDuration,
         width: measureWidth,
@@ -111,6 +116,7 @@ export function computeScoreLayout(
     });
 
     return {
+      measureIndices: row.map((measure) => measure.measureIndex),
       measures: layouts,
       width: innerWidth,
       height: ROW_HEIGHT,

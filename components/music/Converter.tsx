@@ -86,6 +86,8 @@ export default function Converter({ locale = "en" }: ConverterProps) {
   const notationRef = useRef<HTMLTextAreaElement | null>(null);
   const jianpuRef = useRef<JianpuRendererRef | null>(null);
   const staffRef = useRef<StaffRendererRef | null>(null);
+  const previewRef = useRef<HTMLDivElement | null>(null);
+  const [previewWidth, setPreviewWidth] = useState(720);
 
   const score: ScoreAST = useMemo(() => {
     const [numerator, denominator] = time.split("/").map(Number);
@@ -109,6 +111,22 @@ export default function Converter({ locale = "en" }: ConverterProps) {
       measures: [],
     };
   }, [source, lyrics, key, time, tempo]);
+
+  useEffect(() => {
+    const el = previewRef.current;
+    if (!el) return;
+    const update = () => {
+      setPreviewWidth(Math.max(1, Math.floor(el.clientWidth - 32)));
+    };
+    update();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    observer?.observe(el);
+    return () => observer?.disconnect();
+  }, []);
+
+  // Keep a readable beat grid on narrow screens; the preview scrolls instead
+  // of squeezing notes and lyrics into overlapping columns.
+  const renderWidth = Math.max(640, previewWidth);
 
   const tabs: { key: "numbered" | "staff" | "compare"; label: string }[] = [
     { key: "numbered", label: t.tabNumbered },
@@ -245,7 +263,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
               ))}
             </div>
 
-            <div className="flex-grow bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 min-h-[300px] overflow-auto">
+            <div ref={previewRef} className="flex-grow bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 min-h-[300px] overflow-auto">
               {errors.length > 0 && (
                 <div className="bg-error-container text-error rounded-lg p-3 text-sm space-y-1">
                   {errors.map((err, i) => (
@@ -259,13 +277,13 @@ export default function Converter({ locale = "en" }: ConverterProps) {
                   staffRef={view === "staff" || view === "compare" ? staffRef : undefined}
                 />
               </div>
-              <div className="flex items-center justify-center">
-                {view === "numbered" && <JianpuRenderer ref={jianpuRef} score={score} />}
-                {view === "staff" && <StaffRenderer ref={staffRef} score={score} />}
+              <div className="w-full" style={{ minWidth: renderWidth }}>
+                {view === "numbered" && <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} />}
+                {view === "staff" && <StaffRenderer ref={staffRef} score={score} width={renderWidth} />}
                 {view === "compare" && (
                   <div className="grid grid-cols-1 gap-6 w-full">
-                    <JianpuRenderer ref={jianpuRef} score={score} />
-                    <StaffRenderer ref={staffRef} score={score} />
+                    <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} />
+                    <StaffRenderer ref={staffRef} score={score} width={renderWidth} />
                   </div>
                 )}
               </div>
