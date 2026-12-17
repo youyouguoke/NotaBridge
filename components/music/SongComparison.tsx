@@ -11,11 +11,13 @@ interface SongComparisonProps {
   locale?: "en" | "zh";
 }
 
+const MIN_SCORE_WIDTH = 720;
+
 export default function SongComparison({ song, locale = "en" }: SongComparisonProps) {
   const isZh = locale === "zh";
   const activeLyrics = isZh ? song.lyrics : (song.lyricsEn ?? song.lyrics);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(720);
+  const [width, setWidth] = useState(MIN_SCORE_WIDTH);
   const [hoveredNoteId, setHoveredNoteId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -23,7 +25,10 @@ export default function SongComparison({ song, locale = "en" }: SongComparisonPr
     const el = wrapperRef.current;
     const update = () => {
       const rect = el.getBoundingClientRect();
-      setWidth(Math.max(320, Math.floor(rect.width)));
+      // Account for the cards' horizontal padding, while retaining a stable
+      // engraving width on narrow screens so the scroll container can be used
+      // instead of compressing notes and lyrics.
+      setWidth(Math.max(MIN_SCORE_WIDTH, Math.floor(rect.width - 48)));
     };
     update();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
@@ -49,19 +54,23 @@ export default function SongComparison({ song, locale = "en" }: SongComparisonPr
   }, []);
 
   return (
-    <div ref={wrapperRef} className="flex flex-col gap-8">
-      <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+    <div ref={wrapperRef} className="flex flex-col gap-8 min-w-0">
+      <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm min-w-0">
         <h2 className="text-xl font-semibold text-on-surface mb-4">
           {isZh ? "简谱" : "Numbered Notation"}
         </h2>
-        <JianpuRenderer score={score} width={width} measuresPerRow={song.measuresPerRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        <div className="overflow-x-auto">
+          <JianpuRenderer score={score} width={width} measuresPerRow={song.measuresPerRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        </div>
       </section>
 
-      <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+      <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm min-w-0">
         <h2 className="text-xl font-semibold text-on-surface mb-4">
           {isZh ? "五线谱" : "Staff Notation"}
         </h2>
-        <StaffRenderer score={score} width={width} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        <div className="overflow-x-auto">
+          <StaffRenderer score={score} width={width} measuresPerRow={song.measuresPerRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        </div>
       </section>
 
       <p className="text-xs text-on-surface-variant text-center">

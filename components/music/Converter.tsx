@@ -228,7 +228,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
           </section>
 
           {/* Preview Panel */}
-          <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-6 flex flex-col gap-6 h-full">
+          <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-6 flex flex-col gap-6 h-full min-w-0">
             <div className="flex border-b border-outline-variant/30">
               {tabs.map((tab) => (
                 <button
@@ -260,14 +260,16 @@ export default function Converter({ locale = "en" }: ConverterProps) {
                 />
               </div>
               <div className="flex items-center justify-center">
-                {view === "numbered" && <JianpuRenderer ref={jianpuRef} score={score} />}
-                {view === "staff" && <StaffRenderer ref={staffRef} score={score} />}
-                {view === "compare" && (
-                  <div className="grid grid-cols-1 gap-6 w-full">
-                    <JianpuRenderer ref={jianpuRef} score={score} />
-                    <StaffRenderer ref={staffRef} score={score} />
-                  </div>
-                )}
+                <div className="min-w-[720px]">
+                  {view === "numbered" && <JianpuRenderer ref={jianpuRef} score={score} />}
+                  {view === "staff" && <StaffRenderer ref={staffRef} score={score} />}
+                  {view === "compare" && (
+                    <div className="grid grid-cols-1 gap-6 w-full">
+                      <JianpuRenderer ref={jianpuRef} score={score} />
+                      <StaffRenderer ref={staffRef} score={score} />
+                    </div>
+                  )}
+                </div>
               </div>
               <p className="text-xs text-on-surface-variant text-center">
                 {locale === "zh" ? "提示：鼠标悬停在音符上可查看简谱与五线谱的对应关系。" : "Tip: hover over a note to see its match in the other notation."}
