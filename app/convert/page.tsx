@@ -77,6 +77,16 @@ export default function ConvertPage() {
   return (
     <>
       <Converter locale="en" />
+      <p className="max-w-[1280px] mx-auto w-full px-4 md:px-16 pt-4 text-sm text-on-surface-variant">
+        New to numbered notation?{' '}
+        <Link
+          href={`/learn?notation=${encodeURIComponent("1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -")}`}
+          className="text-primary hover:underline font-medium"
+        >
+          Start the learning path
+        </Link>{' '}
+        — graded examples from easy to hard, each ready to paste straight into this converter.
+      </p>
       <main className="max-w-[1280px] mx-auto w-full px-4 md:px-16 pb-16 space-y-12">
         <section className="space-y-6">
           <h2 className="text-2xl font-semibold text-on-surface">Using this page: three moves</h2>

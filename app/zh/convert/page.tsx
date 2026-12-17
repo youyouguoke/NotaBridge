@@ -77,6 +77,16 @@ export default function ConvertPageZh() {
   return (
     <>
       <Converter locale="zh" />
+      <p className="max-w-[1280px] mx-auto w-full px-4 md:px-16 pt-4 text-sm text-on-surface-variant">
+        刚接触简谱？{' '}
+        <Link
+          href={`/zh/learn?notation=${encodeURIComponent("1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -")}`}
+          className="text-primary hover:underline font-medium"
+        >
+          从简谱入门路线开始
+        </Link>{' '}
+        —— 谱例按难度从易到难排列，每一段都能直接粘进本页转换器练习。
+      </p>
       <main className="max-w-[1280px] mx-auto w-full px-4 md:px-16 pb-16 space-y-12">
         <section className="space-y-6">
           <h2 className="text-2xl font-semibold text-on-surface">在本页转换：三步就够</h2>
