@@ -326,6 +326,168 @@ function TigersGuide() {
   );
 }
 
+const TWINKLE_NOTATION =
+  "1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 - | 5 5 4 4 | 3 3 2 - | 5 5 4 4 | 3 3 2 - | 1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -";
+const TWINKLE_LYRICS_ZH =
+  "一 闪 一 闪 | 亮 晶 晶 | 满 天 都 是 | 小 星 星 | 挂 在 天 上 | 放 光 明 | 好 像 许 多 | 小 眼 睛 | 一 闪 一 闪 | 亮 晶 晶 | 满 天 都 是 | 小 星 星";
+const TWINKLE_LYRICS_EN =
+  "Twin- kle twin- kle | lit- tle star | How I won- der | what you are | Up a- bove the | world so high | Like a dia- mond | in the sky | Twin- kle twin- kle | lit- tle star | How I won- der | what you are";
+
+const TWINKLE_FAQ = [
+  {
+    q: "「6 6 5 -」里的短横线是什么意思？",
+    a: "数字后的短横线表示把上一个音多保持一拍，所以 5 - 是 4/4 里占两拍的二分音符。《小星星》只在每句句尾出现延长音，其余全部是一字一拍的四分音符，节奏非常规整。",
+  },
+  {
+    q: "为什么小星星的简谱里没有 7？",
+    a: "整段旋律只在 1 到 6 之间进行：1、2、3、4、5 加上第五、六句最高点用到的 6，从不出现 7，也不需要高音点或低音点。比只用 1–5 的《玛丽有只小羊羔》多了一个 6，但读谱方法完全一样。",
+  },
+  {
+    q: "中文和英文歌词都能和音符逐字对上吗？",
+    a: "可以。每小节的音节数与音符数完全一致：前三句各对四个字/音节，句尾的 5 - 或 1 - 让最后一个字多保持一拍。粘贴时保持字与字之间单个空格、小节之间用 |，解析器会把每个字挂到正确的音符下方。",
+  },
+  {
+    q: "这首和《欢乐颂》哪首更适合第一首？",
+    a: "两首都只用四分音符和句尾延长音。《欢乐颂》只用 1–5，《小星星》多用到 6 并有大量 5 5、6 6 的同音重复；如果 6 对孩子还偏高，可先练欢乐颂，或在转换器里把小星星切到 G 调整体降下来。",
+  },
+];
+
+function TwinkleGuide() {
+  return (
+    <section className="max-w-[1280px] mx-auto w-full px-4 md:px-16 pb-16 space-y-12">
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">小星星简谱（可直接粘贴）</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          下面是《小星星》（Twinkle Twinkle Little Star）完整主歌的简谱：C 调、4/4、速度 72，逐小节用 | 分隔。整段复制，粘进下方给出的站内转换器即可原样渲染出与本页一致的谱面——同样的旋律、同样的小节线、同样的节奏。全曲只用数字 1–6，没有任何下划线、八度点、附点或休止符，粘贴解析零意外：句尾的短横线是唯一的节奏记号。
+        </p>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm space-y-4">
+          <div>
+            <h3 className="text-lg font-semibold text-on-surface mb-2">简谱（C 调，4/4，q=72）</h3>
+            <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{TWINKLE_NOTATION}</pre>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-on-surface mb-2">中文歌词</h3>
+            <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{TWINKLE_LYRICS_ZH}</pre>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-on-surface mb-2">英文歌词</h3>
+            <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{TWINKLE_LYRICS_EN}</pre>
+          </div>
+        </div>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          把简谱和歌词分别粘进
+          {" "}
+          <Link href="/zh/convert" className="text-primary hover:underline">
+            简谱转五线谱转换器
+          </Link>{" "}
+          的输入框，五线谱会随输入实时生成，随时可以换调、对照并导出 PNG。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">五线谱对照：每个数字落在五线谱哪里（C 大调 · 4/4）</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          本页上方的简谱和五线谱由同一份数据实时渲染，两种谱面保证一致。在 C 大调的五线谱视图里：数字 1 落在下加一线（中央 C），2 落在下加一间（D），3 落在第一线（E），4 落在第一间（F），5 落在第二线（G），6 落在第二间（A）——全曲最高的 6 只比 5 高一级，不出现在谱表更上方。句尾的延长音（如
+          <code className="bg-surface-container px-1 rounded">5 -</code>
+          ）显示为无符干的空心二分音符符头。鼠标悬停任一音符，另一边的对应音符会同时高亮：起句的 1 1 5 5 在两个视图里一起亮起，一眼就能看到每个数字在五线谱上的落点。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">逐句歌词与简谱对齐</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          中英文歌词都和简谱按同样的小节划分逐字对应，一字一音：第一小节「一闪一闪 / Twin-kle twin-kle」对 1 1 5 5；第二小节「亮晶晶 / lit-tle star」三个字对 6 6 5，短横线让「晶/star」多保持一拍；第二行「挂在天上放光明 / Up above the world so high」逐字对上 5 5 4 4 | 3 3 2 -。把任一段歌词连同上面的简谱一起粘进转换器，每个音符下方都会显示对应的字。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">节奏与音域：本曲只用 1–6</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          全曲音域从 1 到 6——C 大调的中央 C 到 A，大六度——旋律从不离开 1–6：没有八度点、没有 7，唯一的 6 出现在第一行和第四行的「6 6」，且是从 5 级进到达而非跳进，对儿童和初学者都很舒适。节奏上全曲只有两种时值：四分音符（单个数字）和句尾的二分音符（
+          <code className="bg-surface-container px-1 rounded">5 -</code>
+          、
+          <code className="bg-surface-container px-1 rounded">2 -</code>
+          、
+          <code className="bg-surface-container px-1 rounded">1 -</code>
+          ），没有八分音符、附点或休止符。每小节正好四拍：数 1-2-3-4 时，凡是看到短横线就把上一个音多保持一拍，剩下的三拍由三个数字平分。q=72 的速度从容，跟唱练习时甚至可以直接按原速唱。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">换调示例：改成 1=G 数字不变</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          简谱是首调记谱，换调时数字一个都不用改，变的只是 1 坐在哪个音高上。起句在 C 调（1 = C）里是 1 1 5 5，实际唱 C–C–G–G；把调号切到 G 调（1 = G），同样的数字变成唱 G–G–D–D——整体上移纯五度。如果觉得 C 调偏低，也可以反过来看：G 调下原来的 6 变成高音 E，儿童唱起来更亮；想降则切 F 调（多一个降号 Bb），整体下移大二度。五线谱只是调号栏变化（G 调一个升号 F#），粘进去的数字串纹丝不动。在
+          {" "}
+          <Link href="/zh/convert" className="text-primary hover:underline">
+            转换器
+          </Link>{" "}
+          里换个调号下拉框，五线谱当场重排，合适就直接导出。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">三步在转换器里复现同谱</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">1. 粘入简谱与歌词</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              打开
+              {" "}
+              <Link href="/zh/convert" className="text-primary hover:underline">
+                /zh/convert
+              </Link>
+              ，把上面的完整简谱粘进简谱输入框，中文或英文歌词粘进歌词输入框，谱面随输入实时生成，和本页完全一致。
+            </p>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">2. 选调、换调</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              调号选 C、拍号 4/4、速度 72 得到本页的谱面；想升就切到 G，想降就切 F，简谱和五线谱两个视图一起变，数字不用动。
+            </p>
+          </div>
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-on-surface mb-2">3. 对照、导出 PNG</h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              切到「对照」标签，悬停任一音符核对双谱联动高亮的对应关系，确认后用各视图的下载按钮把简谱或五线谱导出成 PNG。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">小星星常见问题</h2>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm space-y-5">
+          {TWINKLE_FAQ.map((item) => (
+            <div key={item.q}>
+              <h3 className="text-lg font-semibold text-on-surface mb-1">{item.q}</h3>
+              <p className="text-base text-on-surface-variant leading-relaxed">{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">谱例库：挑下一首</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          读完这一首，可以去
+          {" "}
+          <Link href="/zh/compare" className="text-primary hover:underline">
+            谱例库
+          </Link>{" "}
+          挑下一首：《欢乐颂》和《玛丽有只小羊羔》同样只用中音区数字，《两只老虎》加入了八分音符下划线（
+          <code className="bg-surface-container px-1 rounded">5_</code>
+          ），《茉莉花》则用到高音点和附点节奏，难度逐级递进。每一首都能粘进
+          {" "}
+          <Link href="/zh/convert" className="text-primary hover:underline">
+            转换器
+          </Link>{" "}
+          换调、对照、导出。
+        </p>
+      </div>
+    </section>
+  );
+}
+
 const ODE_NOTATION =
   "3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3 2 2 - | 3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2 1 1 -";
 const ODE_LYRICS_ZH =
@@ -516,6 +678,7 @@ export default async function CompareDetailPageZh({ params }: { params: Promise<
         {slug === "mary-had-a-little-lamb" && <MaryGuide />}
         {slug === "jasmine-flower" && <JasmineGuide />}
         {slug === "two-tigers" && <TigersGuide />}
+        {slug === "twinkle-twinkle-little-star" && <TwinkleGuide />}
         {slug === "ode-to-joy" && <OdeToJoyGuide />}
       </main>
       <Footer />
