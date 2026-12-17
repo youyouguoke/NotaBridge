@@ -5,10 +5,9 @@
  * own settings); the loaders live in app/Analytics.tsx.
  *
  * The production site is a Next static export (next.config.ts output: 'export'),
- * so this route is not deployed there. The first failed send (404 or network
- * failure) sets a module-level flag and the helper never sends again for the
- * page session. Every send is wrapped in try/catch and its promise rejection is
- * caught, so no console error ever surfaces from the event sender.
+ * so this route is not deployed there and internal posts are disabled by default.
+ * They can be enabled only for a deployment that explicitly provides the route.
+ * Clarity event marks remain active in either mode.
  */
 
 import siteConfig from "./site-config.json";
@@ -18,6 +17,10 @@ const analyticsTags = (siteConfig.analyticsTags ?? {}) as {
   clarity?: string;
   gtm?: string;
 };
+
+// Static exports have no /api/_site/events route; never probe for it.
+const hasSiteEventsEndpoint =
+  process.env.NEXT_PUBLIC_SHIPSITE_EVENTS_API === "1";
 
 // Module-level, in-memory only: the first failed send (404 or network failure)
 // stops all further sends for this page session.
@@ -37,7 +40,7 @@ function post(name: string, path?: string, props?: Record<string, unknown>): voi
       window.clarity?.("event", name);
       window.clarity?.("set", "funnel_step", name);
     }
-    if (typeof fetch !== "function") return;
+    if (!hasSiteEventsEndpoint || typeof fetch !== "function") return;
     fetch("/api/_site/events", {
       method: "POST",
       body,
