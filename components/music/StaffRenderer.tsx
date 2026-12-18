@@ -6,8 +6,10 @@ import { ScoreAST } from "@/lib/music-engine/ast/types";
 import { generateMusicXML } from "@/lib/music-engine/render/musicxml";
 import {
   computeScoreLayout,
+  computeRowAssignments,
   LEFT_MARGIN,
   RIGHT_MARGIN,
+  STAFF_PX_PER_TENTH,
 } from "@/lib/music-engine/render/layout";
 
 export interface StaffRendererRef {
@@ -148,10 +150,17 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     // jianpu renderer in Compare mode.
     const drawWidth = innerWidth || width;
     const layout = computeScoreLayout(score, drawWidth, false, measuresPerRow);
+    // Pass the exact row assignment from computeScoreLayout so the generated
+    // <print new-system="yes"/> marks correspond one-to-one with the jianpu
+    // rows (no re-derivation inside generateMusicXML can drift from layout).
+    const rowAssignments = computeRowAssignments(
+      score.measures.length,
+      measuresPerRow
+    );
     const measureWidths = layout.rows.flatMap((row) =>
       row.measures.map((measure) => measure.width)
     );
-    const xml = generateMusicXML(score, measureWidths, measuresPerRow);
+    const xml = generateMusicXML(score, measureWidths, rowAssignments);
 
     // Match the jianpu horizontal extents so per-measure widths (and thus
     // barlines) align closely between the two views.
@@ -174,7 +183,19 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     // Giving the engraver a page far wider than the container means no
     // automatic break can ever trigger; the fit-to-container zoom below keeps
     // the engraved width inside the visible box.
-    (osmd.EngravingRules as unknown as Record<string, unknown>).PageWidth = 40000;
+    // PageWidth is in engraving units (1 unit = 10px, matching
+    // STAFF_PX_PER_TENTH). Size it to exactly one row's width plus the page
+    // margins (with small headroom) instead of an arbitrarily huge value: a
+    // 40000-unit page meant OSMD never stretched the explicitly broken
+    // systems to the visible container width, so the per-measure width hints
+    // dominated and the engraver wrapped one measure per system, discarding
+    // the shared jianpu rows. With a one-row page, each explicit
+    // new-system break starts a new system that stretches to the container
+    // width, giving 4 measures per line and vertically aligned barlines.
+    const pageWidthUnits =
+      ((drawWidth + LEFT_MARGIN + RIGHT_MARGIN) / STAFF_PX_PER_TENTH) * 1.05;
+    (osmd.EngravingRules as unknown as Record<string, unknown>).PageWidth =
+      pageWidthUnits;
 
     // OSMD EngravingRules distances are in 10px units: a PageTopMargin of 20
     // reserved a 200px blank title band above the first system. Zero out the
