@@ -49,7 +49,7 @@ const TWO_TIGERS_LINK_TEXT = "two tigers 两只老虎 简谱与五线谱对照";
 
 function TwoTigersLink() {
   return (
-    <Link href="/compare/two-tigers" className="text-primary hover:underline">
+    <Link href="/compare/two-tigers" prefetch={false} className="text-primary hover:underline">
       {TWO_TIGERS_LINK_TEXT}
     </Link>
   );
@@ -93,13 +93,13 @@ function MaryGuide() {
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold text-on-surface">Paste it into the converter: 3 steps</h2>
         <ol className="list-decimal pl-5 space-y-2 text-base text-on-surface-variant leading-relaxed">
-          <li>Copy the notation block above, open <Link href="/convert" className="text-primary hover:underline">/convert</Link>, and paste it into the input box — the score renders as you type.</li>
+          <li>Copy the notation block above, open <Link href="/convert" prefetch={false} className="text-primary hover:underline">/convert</Link>, and paste it into the input box — the score renders as you type.</li>
           <li>Switch the key from C to G (or any other key) and watch both the numbered and staff views transpose together; hover a note to see its twin in the other notation.</li>
           <li>Download whichever view you want as a PNG — the numbered and staff renderers each have their own export button.</li>
         </ol>
         <div className="flex justify-start">
           <Link
-            href="/convert"
+            href="/convert" prefetch={false}
             className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
           >
             Open Mary Had a Little Lamb in the converter
@@ -176,7 +176,7 @@ function JasmineFlowerGuide() {
         </p>
         <div className="flex justify-start">
           <Link
-            href="/convert"
+            href="/convert" prefetch={false}
             className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
           >
             Open Jasmine Flower in the converter
@@ -205,7 +205,7 @@ function JasmineFlowerGuide() {
           {otherSongs.map((s) => (
             <Link
               key={s.slug}
-              href={`/compare/${s.slug}`}
+              href={`/compare/${s.slug}`} prefetch={false}
               className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm hover:border-[#2563EB] transition-colors"
             >
               <h3 className="text-lg font-semibold text-on-surface mb-1">
@@ -218,7 +218,7 @@ function JasmineFlowerGuide() {
             </Link>
           ))}
           <Link
-            href="/convert"
+            href="/convert" prefetch={false}
             className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm hover:border-[#2563EB] transition-colors"
           >
             <h3 className="text-lg font-semibold text-on-surface mb-1">Transpose or export any of these</h3>
@@ -297,13 +297,13 @@ function OdeGuide() {
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold text-on-surface">Convert it yourself in three steps</h2>
         <ol className="list-decimal pl-5 space-y-2 text-base text-on-surface-variant leading-relaxed">
-          <li>Copy the notation block above, open <Link href="/convert" className="text-primary hover:underline">/convert</Link>, and paste it into the input box — the score renders as you type.</li>
+          <li>Copy the notation block above, open <Link href="/convert" prefetch={false} className="text-primary hover:underline">/convert</Link>, and paste it into the input box — the score renders as you type.</li>
           <li>Switch the key from C to G (or any other key) and set your own tempo; both the numbered and staff views transpose together, with dual-score highlight when you hover a note.</li>
           <li>Download whichever view you want as a PNG — the numbered and staff renderers each have their own export button.</li>
         </ol>
         <div className="flex justify-start">
           <Link
-            href="/convert"
+            href="/convert" prefetch={false}
             className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
           >
             Open Ode to Joy in the converter
@@ -372,7 +372,7 @@ function SongGuide({ song }: { song: Song }) {
           {otherSongs.map((s) => (
             <Link
               key={s.slug}
-              href={`/compare/${s.slug}`}
+              href={`/compare/${s.slug}`} prefetch={false}
               className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm hover:border-[#2563EB] transition-colors"
             >
               <h3 className="text-lg font-semibold text-on-surface mb-1">
@@ -385,7 +385,7 @@ function SongGuide({ song }: { song: Song }) {
             </Link>
           ))}
           <Link
-            href="/convert"
+            href="/convert" prefetch={false}
             className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm hover:border-[#2563EB] transition-colors"
           >
             <h3 className="text-lg font-semibold text-on-surface mb-1">Transpose or export any of these</h3>
@@ -407,7 +407,7 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
       <Header />
       <main className="flex-grow max-w-[1280px] mx-auto w-full px-4 md:px-16 py-8">
         <div className="flex flex-col gap-4 mb-6">
-          <Link href="/compare" className="text-sm font-medium text-secondary hover:text-primary w-fit inline-flex items-center gap-1">
+          <Link href="/compare" prefetch={false} className="text-sm font-medium text-secondary hover:text-primary w-fit inline-flex items-center gap-1">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
