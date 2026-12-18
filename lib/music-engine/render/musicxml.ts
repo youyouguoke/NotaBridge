@@ -68,16 +68,31 @@ function keyToFifths(key: KeySignature): number {
   return map[key.tonic] ?? 0;
 }
 
+/**
+ * Per-row measure assignment as produced by computeScoreLayout's
+ * computeRowAssignments (e.g. [[0,1,2,3],[4,5,6,7]]): each inner array is the
+ * ordered list of measure indices belonging to one system/row.
+ */
+export type RowAssignments = number[][];
+
+/**
+ * Generate MusicXML with system breaks that mirror the jianpu layout's row
+ * distribution. Pass `rowAssignments` (from computeRowAssignments, as used by
+ * computeScoreLayout) so OSMD renders exactly the same measures per system as
+ * the jianpu SVG. When omitted, the original computeRowAssignments-based
+ * behavior is preserved.
+ */
 export function generateMusicXML(
   score: ScoreAST,
   measureWidths?: number[],
-  measuresPerRow = DEFAULT_MEASURES_PER_ROW
+  measuresPerRow: number | RowAssignments = DEFAULT_MEASURES_PER_ROW
 ): string {
   const divisions = 4;
+  const rowAssignments: number[][] = Array.isArray(measuresPerRow)
+    ? measuresPerRow
+    : computeRowAssignments(score.measures.length, measuresPerRow);
   const rowStarts = new Set(
-    computeRowAssignments(score.measures.length, measuresPerRow)
-      .slice(1)
-      .map((row) => row[0])
+    rowAssignments.slice(1).map((row) => row[0])
   );
   const parts = score.measures.map((measure, mIdx) => {
     const notesXml = measure.notes.map((n, nIdx) => noteToXml(n, mIdx, nIdx, score, divisions)).join("\n");
