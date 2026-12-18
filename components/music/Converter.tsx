@@ -87,7 +87,9 @@ export default function Converter({ locale = "en" }: ConverterProps) {
   const jianpuRef = useRef<JianpuRendererRef | null>(null);
   const staffRef = useRef<StaffRendererRef | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
-  const [previewWidth, setPreviewWidth] = useState(720);
+  // Safe fallback below the narrowest observed preview content width (~508px);
+  // never seed the renderers with the old 720px default that overflowed.
+  const [previewWidth, setPreviewWidth] = useState(480);
 
   const score: ScoreAST = useMemo(() => {
     const [numerator, denominator] = time.split("/").map(Number);
@@ -126,7 +128,9 @@ export default function Converter({ locale = "en" }: ConverterProps) {
 
   // Keep a readable beat grid on narrow screens; the preview scrolls instead
   // of squeezing notes and lyrics into overlapping columns.
-  const renderWidth = Math.max(640, previewWidth);
+  // Use the ResizeObserver-measured content width directly; the 480 clamp
+  // only covers the brief pre-measurement first paint, never a 720 floor.
+  const renderWidth = Math.max(480, previewWidth);
 
   const tabs: { key: "numbered" | "staff" | "compare"; label: string }[] = [
     { key: "numbered", label: t.tabNumbered },
