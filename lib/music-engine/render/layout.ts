@@ -10,6 +10,13 @@ export const LYRIC_FONT_SIZE = 14;
 export const TITLE_HEIGHT = 0; // page-level heading replaces SVG title
 export const HEADER_INFO_HEIGHT = 24; // key/time/tempo line
 export const STAFF_LINE_SPACE = 11; // shared visual scale
+// MusicXML <measure width> is read by OSMD in tenths of a staff space, where
+// OSMD's own sampling unit at zoom=1 is 10px (its SamplingUnit default). This
+// is independent of the jianpu visual scale above: OSMD stretches each system
+// to fill the container, so only the proportions of the emitted widths matter.
+// Converting layout pixels with this factor reproduces computeScoreLayout's
+// measure proportions exactly inside OSMD's engraving.
+export const STAFF_PX_PER_TENTH = 10;
 export const STAFF_SCALE = 1.15;
 export const CLEF_WIDTH = 92 * STAFF_SCALE; // reserve horizontal space for treble clef
 
