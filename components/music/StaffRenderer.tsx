@@ -48,8 +48,8 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
       const scale = 2;
 
       // Use the SVG's engraved natural size (viewBox) so the exported PNG is
-      // pixel-identical to what the page shows, even when the container is
-      // narrower than the engraving (mobile overflow-x scroll) or zoomed.
+      // pixel-identical to what the page shows, including any fit-to-width
+      // zoom applied to keep the engraving inside the container.
       const vb = svg.viewBox?.baseVal;
       const naturalWidth = vb && vb.width > 0 ? vb.width : svg.getBoundingClientRect().width;
       const naturalHeight = vb && vb.height > 0 ? vb.height : svg.getBoundingClientRect().height;
@@ -155,9 +155,36 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     osmd.EngravingRules.LyricsHeight = 3;
     osmd.EngravingRules.BetweenStaffDistance = 3.5;
 
+    // Render, then verify the engraved system actually fits the container.
+    // The MusicXML <measure width> values are proportional hints, but OSMD's
+    // own staff-space scaling can still engrave the system wider than the
+    // container, producing a horizontal scrollbar in Compare view and fewer
+    // visible measures than the jianpu's 4-per-row layout. Measuring the
+    // rendered SVG and applying a compensating osmd.Zoom keeps the explicit
+    // new-system breaks (4 measures per row) while shrinking the engraving to
+    // exactly the container's inner width — the same width the jianpu uses —
+    // so barlines align vertically between the two views. Because the export
+    // serializes this same on-screen SVG, the PNG matches the page layout.
     const renderScore = () => {
       try {
         osmd.render();
+        const svgEl = container.querySelector("svg");
+        if (!svgEl) return;
+        const rendered = svgEl.getBoundingClientRect().width;
+        const available = container.clientWidth;
+        if (available > 0 && rendered > available + 1) {
+          const zoom = Math.max(0.1, Math.min(1, available / rendered));
+          osmd.Zoom = zoom;
+          osmd.render();
+          const refit = container.querySelector("svg");
+          if (refit) {
+            const still = refit.getBoundingClientRect().width;
+            if (still > available + 1) {
+              osmd.Zoom = Math.max(0.1, (osmd.Zoom * available) / still);
+              osmd.render();
+            }
+          }
+        }
       } catch {
         // Swallow rendering errors for edge-case input; the component must
         // never surface console noise from invalid user notation.
