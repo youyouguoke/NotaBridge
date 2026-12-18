@@ -25,7 +25,7 @@ const FAQ = [
 
 const CONVERTER_BUTTON = (
   <Link
-    href="/convert"
+    href="/convert" prefetch={false}
     className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
   >
     Open the converter
@@ -41,7 +41,7 @@ export default function ComparePage() {
       <Header />
       <main className="flex-grow max-w-[1280px] mx-auto w-full px-4 md:px-16 py-12">
         <div className="flex flex-col gap-4 mb-8">
-          <Link href="/" className="text-sm font-medium text-secondary hover:text-primary w-fit inline-flex items-center gap-1">
+          <Link href="/" prefetch={false} className="text-sm font-medium text-secondary hover:text-primary w-fit inline-flex items-center gap-1">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
@@ -83,6 +83,7 @@ export default function ComparePage() {
               </div>
               <Link
                 href={`/compare/${item.slug}`}
+                prefetch={false}
                 className="mt-auto pt-4 text-sm font-medium text-primary hover:underline inline-flex items-center gap-1"
               >
                 View comparison
@@ -97,7 +98,7 @@ export default function ComparePage() {
         <section className="space-y-4 mb-12">
           <h2 className="text-2xl font-semibold text-on-surface">Pick by difficulty: start with songs using only 1–5</h2>
           <p className="text-base text-on-surface-variant leading-relaxed">
-            The easiest melodies here — Twinkle Twinkle Little Star, Ode to Joy, Mary Had a Little Lamb and Two Tigers — stay inside the digits 1–5 in C major, with no octave dots, so they are ideal first readings. Jasmine Flower is the step up: it reaches 6 and a single high <code className="font-mono">1&apos;</code>, and mixes quarter, eighth and sixteenth rhythms in F major. For a fully worked beginner example with pasteable jianpu, a C-major staff comparison and a C→G transposition walkthrough, open the <Link href="/compare/two-tigers" className="text-primary hover:underline">two tigers 两只老虎 简谱与五线谱对照</Link> page.
+            The easiest melodies here — Twinkle Twinkle Little Star, Ode to Joy, Mary Had a Little Lamb and Two Tigers — stay inside the digits 1–5 in C major, with no octave dots, so they are ideal first readings. Jasmine Flower is the step up: it reaches 6 and a single high <code className="font-mono">1&apos;</code>, and mixes quarter, eighth and sixteenth rhythms in F major. For a fully worked beginner example with pasteable jianpu, a C-major staff comparison and a C→G transposition walkthrough, open the <Link href="/compare/two-tigers" prefetch={false} className="text-primary hover:underline">two tigers 两只老虎 简谱与五线谱对照</Link> page.
           </p>
         </section>
 
