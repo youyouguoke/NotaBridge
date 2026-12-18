@@ -134,6 +134,9 @@ const JianpuRenderer = forwardRef<JianpuRendererRef, JianpuRendererProps>(functi
                   lowerDotY={lowerDotY}
                   isHovered={noteId(slot) !== null && noteId(slot) === hoveredNoteId}
                   onHover={onHover}
+                  clampRight={
+                    index === measure.notes.length - 1 ? measure.width - 4 : undefined
+                  }
                 />
               ))}
               <SlurArcs slots={measure.notes} centerY={centerY} beatWidth={layout.beatWidth} />
@@ -154,9 +157,13 @@ interface NoteElementProps {
   lowerDotY: number;
   isHovered?: boolean;
   onHover?: (id: string | null) => void;
+  // Right limit (relative to the measure origin) for row-end lyric narrowing:
+  // the lyric is pulled back inside the measure instead of running past the
+  // barline into the neighbouring lyric or the barline itself.
+  clampRight?: number;
 }
 
-function NoteElement({ slot, beatWidth, centerY, lyricY, lowerDotY, isHovered, onHover }: NoteElementProps) {
+function NoteElement({ slot, beatWidth, centerY, lyricY, lowerDotY, isHovered, onHover, clampRight }: NoteElementProps) {
   const { item, x, duration } = slot;
   const id = noteId(slot);
   const handleEnter = () => id && onHover?.(id);
@@ -293,17 +300,28 @@ function NoteElement({ slot, beatWidth, centerY, lyricY, lowerDotY, isHovered, o
         })}
 
       {/* Lyric */}
-      {note.lyric && (
-        <text
-          x={noteX}
-          y={lyricY}
-          textAnchor="middle"
-          className="fill-secondary"
-          style={{ fontSize: LYRIC_FONT_SIZE }}
-        >
-          {note.lyric}
-        </text>
-      )}
+      {note.lyric && (() => {
+        // Row-end narrowing: estimate the lyric's rendered width (CJK glyphs
+        // are ~1em wide, Latin ~0.6em) and, when centered placement would run
+        // past the measure's right limit, switch to a right-anchored placement
+        // clamped just inside the barline so nothing overlaps.
+        const approxWidth = Array.from(note.lyric).reduce(
+          (w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? LYRIC_FONT_SIZE : LYRIC_FONT_SIZE * 0.6),
+          0
+        );
+        const overflows = clampRight !== undefined && noteX + approxWidth / 2 > clampRight;
+        return (
+          <text
+            x={overflows ? clampRight : noteX}
+            y={lyricY}
+            textAnchor={overflows ? "end" : "middle"}
+            className="fill-secondary"
+            style={{ fontSize: LYRIC_FONT_SIZE }}
+          >
+            {note.lyric}
+          </text>
+        );
+      })()}
     </g>
   );
 }
