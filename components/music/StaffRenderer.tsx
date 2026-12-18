@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useImperativeHandle, forwardRef } from "react";
+import { useEffect, useRef, useImperativeHandle, forwardRef } from "react";
 import { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 import { generateMusicXML } from "@/lib/music-engine/render/musicxml";
@@ -35,27 +35,13 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const osmdRef = useRef<OpenSheetMusicDisplay | null>(null);
-  // The OSMD drawing width must come from the actually rendered container
-  // width (measured), never from the prop: the engraver previously sized the
-  // SVG from a slightly larger value and overflowed the visible box by ~2px,
-  // producing a horizontal scrollbar in Compare view.
-  const [innerWidth, setInnerWidth] = useState(0);
-
-  // Measure the real preview container (ResizeObserver + getBoundingClientRect)
-  // and reserve ~2px of padding so the engraved SVG is strictly narrower than
-  // the visible box.
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const update = () => {
-      const measured = el.getBoundingClientRect().width;
-      setInnerWidth(Math.max(320, Math.floor(measured) - 2));
-    };
-    update();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
-    ro?.observe(el);
-    return () => ro?.disconnect();
-  }, []);
+  // The drawing width is the caller-measured width — in Compare view this is
+  // the same实测 width the jianpu panel renders at (SongComparison passes the
+  // identical scoreWidth to both renderers), so both engravings share one
+  // horizontal grid. Self-measuring this (narrower) container previously let
+  // the staff shrink to ~73% of the jianpu width and masked the real bug:
+  // OSMD auto-wrapping one measure per system.
+  const drawWidth = width;
 
   useImperativeHandle(ref, () => ({
     exportPng: async () => {
@@ -120,6 +106,10 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
         backend: "svg",
         disableCursor: true,
         drawingParameters: "default",
+        // Hard-disable OSMD's own resize-driven relayout: the engraving must
+        // never re-wrap when the container changes size, otherwise the shared
+        // jianpu row assignment silently drifts.
+        autoResize: false,
         pageBackgroundColor: "#FFFFFF",
         // Never draw the MusicXML title in the score view; the page already
         // shows the song name and OSMD would otherwise fall back to a default
@@ -148,7 +138,6 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     // compensated below by the measured fit-to-container zoom. No OSMD option
     // here forces per-measure wrapping, and the container stays as wide as the
     // jianpu renderer in Compare mode.
-    const drawWidth = innerWidth || width;
     const layout = computeScoreLayout(score, drawWidth, false, measuresPerRow);
     // Pass the exact row assignment from computeScoreLayout so the generated
     // <print new-system="yes"/> marks correspond one-to-one with the jianpu
@@ -220,9 +209,36 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     // exactly the container's inner width — the same width the jianpu uses —
     // so barlines align vertically between the two views. Because the export
     // serializes this same on-screen SVG, the PNG matches the page layout.
+    // Explicit check + fixed-width fallback: OSMD honors <print new-system/>
+    // only when the page is wide enough for its minimum measure widths. If the
+    // engraved system count is larger than the jianpu row assignment (each
+    // system holding one measure), grow the engraving page width step by step
+    // and re-render until the system count matches the shared rows; the
+    // fit-to-container zoom below then scales the engraving back to exactly
+    // the jianpu panel width without changing the row distribution.
+    const measureListLength = (): number | null => {
+      const graphic = (osmd as unknown as { graphic?: { MeasureList?: unknown[][] } }).graphic;
+      const list = graphic?.MeasureList;
+      return Array.isArray(list) ? list.length : null;
+    };
+
     const renderScore = () => {
       try {
         osmd.render();
+        const expectedRows = rowAssignments.length;
+        let systems = measureListLength();
+        let guard = 0;
+        const rules = osmd.EngravingRules as unknown as Record<string, unknown>;
+        while (
+          systems !== null &&
+          systems > expectedRows &&
+          guard < 4
+        ) {
+          rules.PageWidth = (rules.PageWidth as number) * 1.5;
+          osmd.render();
+          systems = measureListLength();
+          guard += 1;
+        }
         const svgEl = container.querySelector("svg");
         if (!svgEl) return;
         const rendered = svgEl.getBoundingClientRect().width;
@@ -256,31 +272,20 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
         // Ignore malformed MusicXML load failures.
       });
 
-    // Re-layout on container resize so systems keep filling the width evenly
-    // (this also keeps the exported PNG layout in sync with the live view).
-    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
-    const observer = new ResizeObserver(() => {
-      if (cancelled) return;
-      if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        if (!cancelled) renderScore();
-      }, 150);
-    });
-    observer.observe(container);
-
+    // No resize-driven re-layout: autoResize is off and the drawing width is
+    // fixed to the shared jianpu width, so the row assignment can never drift
+    // after the initial render.
     return () => {
       cancelled = true;
-      observer.disconnect();
-      if (resizeTimer) clearTimeout(resizeTimer);
       osmdRef.current = null;
       container.innerHTML = "";
     };
-  }, [score, width, measuresPerRow, innerWidth]);
+  }, [score, width, measuresPerRow]);
 
   return (
     <div
       ref={containerRef}
-      style={{ width: "100%", maxWidth: innerWidth || width }}
+      style={{ width: "100%", maxWidth: width }}
       className="bg-white rounded-lg border border-outline-variant/20 overflow-x-auto"
       data-testid="staff-osmd"
     />
