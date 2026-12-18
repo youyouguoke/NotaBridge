@@ -118,11 +118,13 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     // Share JianpuRenderer's row assignment and proportional measure widths.
     // Explicit system breaks prevent OSMD from independently wrapping a narrow
     // container into one measure per system. Widths are passed in pixels;
-    // generateMusicXML converts them to MusicXML tenths (px / (STAFF_LINE_SPACE
-    // / 10) ≈ px / 1.1) because OSMD reads <measure width> in tenths of a staff
-    // space — raw pixel values made OSMD wrap every measure onto its own
-    // system. No OSMD option here forces per-measure wrapping, and the
-    // container stays as wide as the jianpu renderer in Compare mode.
+    // generateMusicXML converts them to MusicXML tenths (px /
+    // STAFF_PX_PER_TENTH, i.e. px / 10) because OSMD reads <measure width> in
+    // tenths whose sampling unit at zoom=1 is 10px — raw pixel values made
+    // OSMD wrap every measure onto its own system. Any residual overflow is
+    // compensated below by the measured fit-to-container zoom. No OSMD option
+    // here forces per-measure wrapping, and the container stays as wide as the
+    // jianpu renderer in Compare mode.
     const layout = computeScoreLayout(score, width, false, measuresPerRow);
     const measureWidths = layout.rows.flatMap((row) =>
       row.measures.map((measure) => measure.width)
