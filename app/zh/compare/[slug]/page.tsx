@@ -68,7 +68,7 @@ function MaryGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           把上面两段文字分别粘进
           {" "}
-          <Link href="/zh/convert" className="text-primary hover:underline">
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
             简谱转五线谱转换器
           </Link>{" "}
           的简谱输入框和歌词输入框，五线谱会随输入实时生成，随时可以换调、对照并导出 PNG。
@@ -80,7 +80,7 @@ function MaryGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           本页上方的谱面就是由这套工具实时渲染的：同一个数据源同时生成简谱和五线谱，鼠标悬停任一音符，两种谱面上的对应音符会同时高亮。也就是说，你在转换器里粘贴的简谱，和这里看到的五线谱走的是完全同一条解析管线——数字 → 唱名 → 调号定位 → 五线谱上的线和间。想逐音核对「3 在 C 调五线谱上落在哪一间」，在
           {" "}
-          <Link href="/zh/convert" className="text-primary hover:underline">
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
             /zh/convert
           </Link>{" "}
           的「对照」标签下即可同时看到两份谱面和歌词。
@@ -92,7 +92,7 @@ function MaryGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           简谱是首调记谱，数字不变，调号决定它们的实际音高。保持同一份简谱不变，在转换器里把调号从 C 切到 G，会发生两件事：整段旋律整体上移纯五度（1 从 C 变成 G），五线谱上则多出一个升号（F#）的调号——因为 G 大调需要升 F。每个数字对应的唱名关系完全不变：3 永远是主音上方的大三度，5 永远是属音。这正是首调的好处：换调不需要重新识谱，只需要在
           {" "}
-          <Link href="/zh/convert" className="text-primary hover:underline">
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
             转换器
           </Link>{" "}
           里换一个调号下拉框，五线谱当场重排，合适就直接导出。
@@ -114,7 +114,7 @@ function MaryGuide() {
             <p className="text-base text-on-surface-variant leading-relaxed">
               打开
               {" "}
-              <Link href="/zh/convert" className="text-primary hover:underline">
+              <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
                 /zh/convert
               </Link>
               ，把上面的完整简谱粘进输入框，歌词粘进歌词框。解析是边打边进行的，谱面实时更新。
@@ -152,12 +152,12 @@ function MaryGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           读完这一首，可以去
           {" "}
-          <Link href="/zh/compare" className="text-primary hover:underline">
+          <Link href="/zh/compare" prefetch={false} className="text-primary hover:underline">
             谱例库
           </Link>{" "}
           挑下一首：《小星星》和《欢乐颂》同样只用中音区数字，《两只老虎》加入了八分音符下划线（<code className="bg-surface-container px-1 rounded">5_</code>），《茉莉花》则用到高音点和附点节奏，难度逐级递进。每一首都能粘进
           {" "}
-          <Link href="/zh/convert" className="text-primary hover:underline">
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
             转换器
           </Link>{" "}
           换调、对照、导出。
@@ -214,7 +214,7 @@ function JasmineGuide() {
             <p className="text-base text-on-surface-variant leading-relaxed">
               打开
               {" "}
-              <Link href="/zh/convert" className="text-primary hover:underline">
+              <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
                 /zh/convert
               </Link>
               ，把上面的完整简谱粘进简谱输入框，歌词粘进歌词输入框，谱面随输入实时生成。
@@ -275,7 +275,7 @@ function TigersGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           简谱是首调记谱，换调时数字一个都不用改，变的只是 1 坐在哪个音高上。把这份按 C 调记的谱子粘进转换器，再把调号从 C 切到 G，会发生两件事：整段旋律上移纯五度（1 从 C 变成 G，3 从 E 变成 B，最高的 5 从 G 变成高音 D），五线谱的调号多出一个升号（F#），因为 G 大调要升 F。每个数字的唱名关系完全不变：3 永远是主音上方的大三度，5 永远是属音。如果觉得 C 调唱着偏低，切到 G 调试试；想降下来也可以切 F 调（多一个降号 Bb），在
           {" "}
-          <Link href="/zh/convert" className="text-primary hover:underline">
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
             转换器
           </Link>{" "}
           里换一个下拉框，五线谱当场重排。
@@ -290,7 +290,7 @@ function TigersGuide() {
             <p className="text-base text-on-surface-variant leading-relaxed">
               打开
               {" "}
-              <Link href="/zh/convert" className="text-primary hover:underline">
+              <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
                 /zh/convert
               </Link>
               ，把上面的完整简谱粘进简谱输入框，歌词粘进歌词输入框，谱面随输入实时生成。
@@ -316,7 +316,7 @@ function TigersGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           想在英文页面查看同一份谱例，访问
           {" "}
-          <Link href="/compare/two-tigers" className="text-primary hover:underline">
+          <Link href="/compare/two-tigers" prefetch={false} className="text-primary hover:underline">
             two tigers 简谱
           </Link>{" "}
           对照页，那里的简谱与本页完全一致，可以直接粘进转换器。
@@ -377,7 +377,7 @@ function TwinkleGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           把简谱和歌词分别粘进
           {" "}
-          <Link href="/zh/convert" className="text-primary hover:underline">
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
             简谱转五线谱转换器
           </Link>{" "}
           的输入框，五线谱会随输入实时生成，随时可以换调、对照并导出 PNG。
@@ -418,7 +418,7 @@ function TwinkleGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           简谱是首调记谱，换调时数字一个都不用改，变的只是 1 坐在哪个音高上。起句在 C 调（1 = C）里是 1 1 5 5，实际唱 C–C–G–G；把调号切到 G 调（1 = G），同样的数字变成唱 G–G–D–D——整体上移纯五度。如果觉得 C 调偏低，也可以反过来看：G 调下原来的 6 变成高音 E，儿童唱起来更亮；想降则切 F 调（多一个降号 Bb），整体下移大二度。五线谱只是调号栏变化（G 调一个升号 F#），粘进去的数字串纹丝不动。在
           {" "}
-          <Link href="/zh/convert" className="text-primary hover:underline">
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
             转换器
           </Link>{" "}
           里换个调号下拉框，五线谱当场重排，合适就直接导出。
@@ -433,7 +433,7 @@ function TwinkleGuide() {
             <p className="text-base text-on-surface-variant leading-relaxed">
               打开
               {" "}
-              <Link href="/zh/convert" className="text-primary hover:underline">
+              <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
                 /zh/convert
               </Link>
               ，把上面的完整简谱粘进简谱输入框，中文或英文歌词粘进歌词输入框，谱面随输入实时生成，和本页完全一致。
@@ -471,14 +471,14 @@ function TwinkleGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           读完这一首，可以去
           {" "}
-          <Link href="/zh/compare" className="text-primary hover:underline">
+          <Link href="/zh/compare" prefetch={false} className="text-primary hover:underline">
             谱例库
           </Link>{" "}
           挑下一首：《欢乐颂》和《玛丽有只小羊羔》同样只用中音区数字，《两只老虎》加入了八分音符下划线（
           <code className="bg-surface-container px-1 rounded">5_</code>
           ），《茉莉花》则用到高音点和附点节奏，难度逐级递进。每一首都能粘进
           {" "}
-          <Link href="/zh/convert" className="text-primary hover:underline">
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
             转换器
           </Link>{" "}
           换调、对照、导出。
@@ -566,7 +566,7 @@ function OdeToJoyGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           简谱是首调记谱，换调时数字一个都不用改，变的只是 1 坐在哪个音高上。起句在 C 调（1 = C）里是 3 3 4 5，实际唱 E–E–F–G；把调号切到 G 调（1 = G），同样的数字变成唱 B–B–C–D——整体上移纯五度，适合觉得 C 调偏低的歌者。五线谱的调号多出一个升号（F#），因为 G 大调要升 F；粘进去的数字串本身纹丝不动。想试 D、F 或 Bb 调也一样，在
           {" "}
-          <Link href="/zh/convert" className="text-primary hover:underline">
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
             转换器
           </Link>{" "}
           里换个调号下拉框，五线谱当场重排。
@@ -581,7 +581,7 @@ function OdeToJoyGuide() {
             <p className="text-base text-on-surface-variant leading-relaxed">
               打开
               {" "}
-              <Link href="/zh/convert" className="text-primary hover:underline">
+              <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
                 /zh/convert
               </Link>
               ，把上面的完整欢乐颂简谱粘进简谱输入框，歌词粘进歌词输入框，谱面随输入实时生成，和本页完全一致。
@@ -619,14 +619,14 @@ function OdeToJoyGuide() {
         <p className="text-base text-on-surface-variant leading-relaxed">
           读完这一首，可以去
           {" "}
-          <Link href="/zh/compare" className="text-primary hover:underline">
+          <Link href="/zh/compare" prefetch={false} className="text-primary hover:underline">
             谱例库
           </Link>{" "}
           挑下一首：《玛丽有只小羊羔》和本曲同样只用 1–5，《两只老虎》加入了八分音符下划线（
           <code className="bg-surface-container px-1 rounded">5_</code>
           ），《茉莉花》则用到高音点和附点节奏，难度逐级递进。每一首都能粘进
           {" "}
-          <Link href="/zh/convert" className="text-primary hover:underline">
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
             转换器
           </Link>{" "}
           换调、对照、导出。
@@ -660,7 +660,7 @@ export default async function CompareDetailPageZh({ params }: { params: Promise<
       <Header />
       <main className="flex-grow max-w-[1280px] mx-auto w-full px-4 md:px-16 py-8">
         <div className="flex flex-col gap-4 mb-6">
-          <Link href="/zh/compare" className="text-sm font-medium text-secondary hover:text-primary w-fit inline-flex items-center gap-1">
+          <Link href="/zh/compare" prefetch={false} className="text-sm font-medium text-secondary hover:text-primary w-fit inline-flex items-center gap-1">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
