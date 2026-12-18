@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useImperativeHandle, forwardRef } from "react";
+import { useEffect, useRef, useState, useImperativeHandle, forwardRef } from "react";
 import { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 import { generateMusicXML } from "@/lib/music-engine/render/musicxml";
@@ -33,6 +33,27 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const osmdRef = useRef<OpenSheetMusicDisplay | null>(null);
+  // The OSMD drawing width must come from the actually rendered container
+  // width (measured), never from the prop: the engraver previously sized the
+  // SVG from a slightly larger value and overflowed the visible box by ~2px,
+  // producing a horizontal scrollbar in Compare view.
+  const [innerWidth, setInnerWidth] = useState(0);
+
+  // Measure the real preview container (ResizeObserver + getBoundingClientRect)
+  // and reserve ~2px of padding so the engraved SVG is strictly narrower than
+  // the visible box.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const update = () => {
+      const measured = el.getBoundingClientRect().width;
+      setInnerWidth(Math.max(320, Math.floor(measured) - 2));
+    };
+    update();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
 
   useImperativeHandle(ref, () => ({
     exportPng: async () => {
@@ -125,7 +146,8 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     // compensated below by the measured fit-to-container zoom. No OSMD option
     // here forces per-measure wrapping, and the container stays as wide as the
     // jianpu renderer in Compare mode.
-    const layout = computeScoreLayout(score, width, false, measuresPerRow);
+    const drawWidth = innerWidth || width;
+    const layout = computeScoreLayout(score, drawWidth, false, measuresPerRow);
     const measureWidths = layout.rows.flatMap((row) =>
       row.measures.map((measure) => measure.width)
     );
@@ -143,6 +165,16 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     // Preserve proportional widths on a partial final row instead of stretching
     // its remaining measures to fill the whole system.
     osmd.EngravingRules.StretchLastSystemLine = false;
+
+    // Disable the engine's own automatic line wrapping entirely. Line
+    // splitting is driven only by the explicit system breaks in the generated
+    // MusicXML, which mirror the jianpu renderer's computeRowAssignments rows
+    // (one break after the last measure of each jianpu row), so the staff
+    // shows exactly the same measures per line and barlines align vertically.
+    // Giving the engraver a page far wider than the container means no
+    // automatic break can ever trigger; the fit-to-container zoom below keeps
+    // the engraved width inside the visible box.
+    (osmd.EngravingRules as unknown as Record<string, unknown>).PageWidth = 40000;
 
     // OSMD EngravingRules distances are in 10px units: a PageTopMargin of 20
     // reserved a 200px blank title band above the first system. Zero out the
@@ -222,12 +254,12 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
       osmdRef.current = null;
       container.innerHTML = "";
     };
-  }, [score, width, measuresPerRow]);
+  }, [score, width, measuresPerRow, innerWidth]);
 
   return (
     <div
       ref={containerRef}
-      style={{ width: "100%", maxWidth: width }}
+      style={{ width: "100%", maxWidth: innerWidth || width }}
       className="bg-white rounded-lg border border-outline-variant/20 overflow-x-auto"
       data-testid="staff-osmd"
     />
