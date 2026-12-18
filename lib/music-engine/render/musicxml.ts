@@ -11,17 +11,20 @@ import { degreeToMidi, PITCH_NAMES_SHARP } from "@/lib/music-engine/parser/parse
 import {
   computeRowAssignments,
   DEFAULT_MEASURES_PER_ROW,
-  STAFF_LINE_SPACE,
+  STAFF_PX_PER_TENTH,
 } from "@/lib/music-engine/render/layout";
 
-// MusicXML <measure width> is expressed in tenths of a staff space, not
-// pixels. Our layout widths are in pixels on the shared visual scale where
-// one staff space is STAFF_LINE_SPACE px (11px), so one tenth is
-// STAFF_LINE_SPACE / 10 px (≈1.1px). Emitting raw pixel values made OSMD
-// misinterpret every width, so it could not honor the proportional layout
-// and wrapped each measure onto its own system instead of keeping the
-// shared row layout (DEFAULT_MEASURES_PER_ROW measures per system).
-const PX_PER_TENTH = STAFF_LINE_SPACE / 10;
+// MusicXML <measure width> is expressed in tenths of a staff space, and OSMD
+// reads each tenth with its own sampling unit (10px at zoom=1). The previous
+// conversion divided by STAFF_LINE_SPACE/10 (≈1.1px per tenth), which shrank
+// every emitted width by ~9x relative to OSMD's scale and broke the intended
+// proportions inside each system. OSMD stretches each system (after our
+// new-system breaks, DEFAULT_MEASURES_PER_ROW measures per system) to fill the
+// container, so what matters is that the emitted tenths keep the same ratios
+// as computeScoreLayout's pixel widths: dividing by STAFF_PX_PER_TENTH (=10)
+// does exactly that, and the resulting system width matches the jianpu
+// innerWidth (width - LEFT_MARGIN - RIGHT_MARGIN).
+const PX_PER_TENTH = STAFF_PX_PER_TENTH;
 
 const DURATION_MAP: Record<DurationType, { type: string; duration: number }> = {
   whole: { type: "whole", duration: 16 },
