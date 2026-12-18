@@ -11,7 +11,17 @@ import { degreeToMidi, PITCH_NAMES_SHARP } from "@/lib/music-engine/parser/parse
 import {
   computeRowAssignments,
   DEFAULT_MEASURES_PER_ROW,
+  STAFF_LINE_SPACE,
 } from "@/lib/music-engine/render/layout";
+
+// MusicXML <measure width> is expressed in tenths of a staff space, not
+// pixels. Our layout widths are in pixels on the shared visual scale where
+// one staff space is STAFF_LINE_SPACE px (11px), so one tenth is
+// STAFF_LINE_SPACE / 10 px (≈1.1px). Emitting raw pixel values made OSMD
+// misinterpret every width, so it could not honor the proportional layout
+// and wrapped each measure onto its own system instead of keeping the
+// shared row layout (DEFAULT_MEASURES_PER_ROW measures per system).
+const PX_PER_TENTH = STAFF_LINE_SPACE / 10;
 
 const DURATION_MAP: Record<DurationType, { type: string; duration: number }> = {
   whole: { type: "whole", duration: 16 },
@@ -69,9 +79,11 @@ export function generateMusicXML(
   const parts = score.measures.map((measure, mIdx) => {
     const notesXml = measure.notes.map((n, nIdx) => noteToXml(n, mIdx, nIdx, score, divisions)).join("\n");
     const measureWidth = measureWidths?.[mIdx];
+    // Convert px to MusicXML tenths (divide by the px-per-tenth scale) so
+    // OSMD honors the proportional widths instead of wrapping every measure.
     const widthAttr =
       measureWidth !== undefined && Number.isFinite(measureWidth) && measureWidth > 0
-        ? ` width="${measureWidth.toFixed(1)}"`
+        ? ` width="${(measureWidth / PX_PER_TENTH).toFixed(1)}"`
         : "";
     const systemBreak = rowStarts.has(mIdx) ? `<print new-system="yes"/>\n      ` : "";
     return `    <measure number="${mIdx + 1}"${widthAttr}>
