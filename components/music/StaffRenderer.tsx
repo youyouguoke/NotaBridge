@@ -136,7 +136,8 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     container.innerHTML = "";
 
     const renderRows = async () => {
-      for (const row of rowAssignments) {
+      for (let rowIdx = 0; rowIdx < rowAssignments.length; rowIdx++) {
+        const row = rowAssignments[rowIdx];
         if (cancelled) return;
         const rowDiv = document.createElement("div");
         rowDiv.style.width = "100%";
@@ -183,10 +184,15 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
           ...score,
           measures: rowMeasures,
         };
-        // Widths must come from this row's own measures in order — indexing a
-        // globally flattened list here desynchronised per-measure proportions
-        // from the jianpu grid and misaligned barlines.
-        const widths = rowMeasures.map((m) => m.width);
+        // Widths must come from this row's own measures in order, and from the
+        // shared layout (MeasureLayout.width), not from the Measure AST — the
+        // AST carries no width. The layout rows mirror rowGroups exactly, so
+        // layout.rows[rowIdx].measures[i] aligns 1:1 with rowMeasures[i] and
+        // keeps per-measure proportions on the same beat grid as the jianpu
+        // panel.
+        const widths = rowMeasures.map(
+          (_m, i) => layout.rows[rowIdx]?.measures[i]?.width
+        );
         const xml = generateMusicXML(rowScore, widths);
 
         try {
