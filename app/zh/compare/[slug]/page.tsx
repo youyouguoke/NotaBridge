@@ -4,7 +4,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
 import { getSongBySlug, getAllSlugs } from "@/lib/songs";
-import SongComparison from "@/components/music/SongComparison";
+import AlignedStaffComparison from "@/components/music/AlignedStaffComparison";
 
 const MARY_NOTATION =
   "3 2 1 2 | 3 3 3 - | 2 2 2 - | 3 5 5 - |\n3 2 1 2 | 3 3 3 3 | 2 2 3 2 | 1 - - - ||";
@@ -673,7 +673,7 @@ export default async function CompareDetailPageZh({ params }: { params: Promise<
           </p>
         </div>
 
-        <SongComparison song={song} locale="zh" />
+        <AlignedStaffComparison song={song} locale="zh" measuresPerRow={song.measuresPerRow} />
 
         {slug === "mary-had-a-little-lamb" && <MaryGuide />}
         {slug === "jasmine-flower" && <JasmineGuide />}
