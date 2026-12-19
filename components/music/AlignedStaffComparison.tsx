@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import { Song } from "@/lib/songs";
+import { computeScoreLayout } from "@/lib/music-engine/render/layout";
 import { parseJianpu } from "@/lib/music-engine/parser/parser";
 import JianpuRenderer from "@/components/music/JianpuRenderer";
 import StaffRenderer from "@/components/music/StaffRenderer";
@@ -78,6 +79,19 @@ export default function AlignedStaffComparison({
   // Measures per row: explicit prop first, then the song default.
   const perRow = measuresPerRow ?? song.measuresPerRow;
 
+  // The jianpu row grouping is the single source of truth for line breaks:
+  // derive it from the same shared layout the jianpu panel draws with and
+  // hand it to the staff renderer verbatim, so the staff engine can never
+  // decide its own line breaks and both notations always share rows and
+  // barline x-positions.
+  const jianpuRowGroups = useMemo(
+    () =>
+      computeScoreLayout(score, scoreWidth, false, perRow).rows.map(
+        (row) => row.measureIndices
+      ),
+    [score, scoreWidth, perRow]
+  );
+
   const handleHover = useCallback((id: string | null) => {
     setHoveredNoteId(id);
   }, []);
@@ -98,7 +112,7 @@ export default function AlignedStaffComparison({
           {isZh ? "五线谱" : "Staff Notation"}
         </h2>
         <div style={{ width: scoreWidth, minWidth: scoreWidth }}>
-          <StaffRenderer score={score} width={scoreWidth} measuresPerRow={perRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+          <StaffRenderer score={score} width={scoreWidth} measuresPerRow={perRow} rowGroups={jianpuRowGroups} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
         </div>
       </section>
 
