@@ -216,10 +216,18 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     // and re-render until the system count matches the shared rows; the
     // fit-to-container zoom below then scales the engraving back to exactly
     // the jianpu panel width without changing the row distribution.
+    // OSMD exposes the engraved systems as `graphic.measureList` (lowercase).
+    // The previous code only probed `graphic.MeasureList`, which never exists,
+    // so this always returned null, the page-width grow loop below never ran,
+    // and the comparison view kept engraving at the ~720px default width.
     const measureListLength = (): number | null => {
-      const graphic = (osmd as unknown as { graphic?: { MeasureList?: unknown[][] } }).graphic;
-      const list = graphic?.MeasureList;
-      return Array.isArray(list) ? list.length : null;
+      const graphic = (osmd as unknown as { graphic?: Record<string, unknown> }).graphic;
+      if (!graphic) return null;
+      for (const key of ["measureList", "MeasureList"]) {
+        const list = graphic[key];
+        if (Array.isArray(list)) return list.length;
+      }
+      return null;
     };
 
     const renderScore = () => {
@@ -239,22 +247,42 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
           systems = measureListLength();
           guard += 1;
         }
+        // Measure the engraved size from the SVG's viewBox, not
+        // getBoundingClientRect: inside the overflow-x-auto wrapper the rect
+        // can be reported at the container-clamped width, which silently
+        // skipped the rescale and left the staff at the 720px engraving
+        // width in the /convert comparison view. The viewBox is the exact
+        // engraved pixel size, so the zoom math is deterministic.
         const svgEl = container.querySelector("svg");
         if (!svgEl) return;
-        const rendered = svgEl.getBoundingClientRect().width;
         const available = container.clientWidth;
-        if (available > 0 && rendered > available + 1) {
-          const zoom = Math.max(0.1, Math.min(1, available / rendered));
+        const naturalWidthOf = (el: SVGSVGElement): number => {
+          const vb = el.viewBox?.baseVal;
+          return vb && vb.width > 0 ? vb.width : el.getBoundingClientRect().width;
+        };
+        if (available > 0 && naturalWidthOf(svgEl) > available + 1) {
+          const zoom = Math.max(0.1, Math.min(1, available / naturalWidthOf(svgEl)));
           osmd.Zoom = zoom;
           osmd.render();
+          // Second recheck (二次复检): re-measure after the zoomed render and
+          // refine once more if the engraving still overflows the container.
           const refit = container.querySelector("svg");
           if (refit) {
-            const still = refit.getBoundingClientRect().width;
+            const still = naturalWidthOf(refit);
             if (still > available + 1) {
               osmd.Zoom = Math.max(0.1, (osmd.Zoom * available) / still);
               osmd.render();
             }
           }
+        }
+        // Hard-fit: pin the on-screen SVG to exactly the container width so
+        // the staff measures the same pixel width as the jianpu panel in
+        // Compare view (no horizontal scrollbar, aligned barlines) while the
+        // viewBox aspect ratio keeps the vertical scale proportional.
+        const pinned = container.querySelector("svg");
+        if (pinned) {
+          pinned.style.width = "100%";
+          pinned.style.height = "auto";
         }
       } catch {
         // Swallow rendering errors for edge-case input; the component must
