@@ -7,6 +7,8 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import JianpuRenderer, { JianpuRendererRef } from "./JianpuRenderer";
 import StaffRenderer, { StaffRendererRef } from "./StaffRenderer";
+import AlignedStaffComparison from "./AlignedStaffComparison";
+import { Song } from "@/lib/songs";
 import ExportToolbar from "./ExportToolbar";
 import SyntaxGuide from "./SyntaxGuide";
 import SymbolPanel from "./SymbolPanel";
@@ -114,6 +116,23 @@ export default function Converter({ locale = "en" }: ConverterProps) {
       measures: [],
     };
   }, [source, lyrics, key, time, tempo]);
+
+  // The shared comparison component takes a Song-shaped descriptor; build it
+  // from the live converter state so the preview always mirrors user input.
+  const compareSong = useMemo(
+    () =>
+      ({
+        id: "converter-preview",
+        title: score.metadata?.title ?? "Untitled",
+        key,
+        time,
+        tempo,
+        notation: source,
+        lyrics,
+        measuresPerRow: DEFAULT_MEASURES_PER_ROW,
+      }) as unknown as Song,
+    [score, key, time, tempo, source, lyrics]
+  );
 
   useEffect(() => {
     const el = previewRef.current;
@@ -279,8 +298,8 @@ export default function Converter({ locale = "en" }: ConverterProps) {
               )}
               <div className="flex justify-end">
                 <ExportToolbar
-                  jianpuRef={view === "numbered" || view === "compare" ? jianpuRef : undefined}
-                  staffRef={view === "staff" || view === "compare" ? staffRef : undefined}
+                  jianpuRef={view === "numbered" ? jianpuRef : undefined}
+                  staffRef={view === "staff" ? staffRef : undefined}
                 />
               </div>
               <div className="w-full" style={{ minWidth: renderWidth }}>
@@ -291,20 +310,18 @@ export default function Converter({ locale = "en" }: ConverterProps) {
                   <StaffRenderer ref={staffRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
                 )}
                 {view === "compare" && (
-                  <div className="grid grid-cols-1 gap-6 w-full">
-                    {/* Both panels are pinned to the exact same measured
-                        renderWidth (maxWidth:100% keeps mobile from
-                        overflowing), so the jianpu SVG and the OSMD
-                        fit-to-container zoom share one horizontal grid:
-                        identical measured widths, same measures per row,
-                        vertically aligned barlines, no horizontal scrollbar. */}
-                    <div style={{ width: renderWidth, maxWidth: "100%" }} data-testid="compare-jianpu-panel">
-                      <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
-                    </div>
-                    <div style={{ width: renderWidth, maxWidth: "100%" }} data-testid="compare-staff-panel">
-                      <StaffRenderer ref={staffRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
-                    </div>
-                  </div>
+                  /* The /compare-validated rendering pipeline, reused whole:
+                     one ScoreAST feeds both renderers through
+                     AlignedStaffComparison, which pins both SVGs to the same
+                     scoreWidth and the same measures-per-row (4 for the
+                     default example), so rows and barlines align and heights
+                     stay in the same order of magnitude as the jianpu. */
+                  <AlignedStaffComparison
+                    song={compareSong}
+                    locale={locale}
+                    width={renderWidth}
+                    measuresPerRow={DEFAULT_MEASURES_PER_ROW}
+                  />
                 )}
               </div>
               <p className="text-xs text-on-surface-variant text-center">
