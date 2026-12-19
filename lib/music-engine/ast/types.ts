@@ -73,6 +73,14 @@ export interface ScoreAST {
   measures: Measure[];
 }
 
+/**
+ * Explicit measure-to-row grouping (e.g. [[0, 1, 2, 3]]: one row holding
+ * measures 0-3). When supplied to computeScoreLayout, the layout engine uses
+ * it verbatim and never decides line breaks on its own, so staff notation
+ * can mirror the jianpu row distribution exactly.
+ */
+export type RowGroups = number[][];
+
 export const DEFAULT_KEY: KeySignature = { tonic: "C", mode: "major" };
 export const DEFAULT_TIME: TimeSignature = { numerator: 4, denominator: 4 };
 export const DEFAULT_TEMPO = 120;
