@@ -46,10 +46,61 @@ export default function BpmFinderPageZh() {
           </p>
         </section>
 
-        {/* Tools */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <TapTempo locale="zh" />
-          <AudioBpm locale="zh" />
+        {/* Tool description */}
+        <section className="flex flex-col gap-4">
+          <p className="text-base text-on-surface-variant max-w-3xl">
+            本站测速工具：空格键打拍实时出 BPM，音频文件本地解码分析出一位小数读数、半速/倍速参考与置信度。
+          </p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <TapTempo locale="zh" />
+            <AudioBpm locale="zh" />
+          </div>
+        </section>
+
+        {/* Answers */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            先给答案：慢歌看倍速、快歌看半速，读数落在 90–150 最自然
+          </h2>
+          <p className="text-base text-on-surface-variant max-w-3xl leading-relaxed">
+            同一段音乐可以按原速、半速或倍速来数拍子，几种读法都算对。慢歌拍子稀，用倍速读数；快歌拍子密，用半速读数。挑那个落在 90–150 区间的读数，听起来最自然，也最方便记谱和练习。
+          </p>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            打拍子实测：连续 30 秒打 60 击 → 120 BPM
+          </h2>
+          <p className="text-base text-on-surface-variant max-w-3xl leading-relaxed">
+            用一个可复现的整数算例说明读数怎么来的：跟着歌曲连续打拍 30 秒，共打 60 击。每击间隔 30 ÷ (60 − 1) 秒约为 0.5 秒（每两击之间一个间隔，60 击共 59 个间隔），换算成 BPM 即 60 ÷ 0.5 ≈ 120。页面上的点击测速就是这么把最近几次点击平均成 BPM 的——打得越久、次数越多，读数越稳。线上实测连击 4 次后读数即趋于稳定。
+          </p>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            半速与倍速：同一段 120 BPM 读成 60 或 240 都算对
+          </h2>
+          <p className="text-base text-on-surface-variant max-w-3xl leading-relaxed">
+            速度只有相对快慢，没有唯一答案：同一段 120 BPM 的音乐，按两拍合一次读成 60 BPM，或按一拍拆两次读成 240 BPM，节奏完全吻合。音频文件分析会同时给出原速、半速与倍速三行读数，选落在 90–150 的那行使用即可。
+          </p>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            置信度低时：先手动打拍，再和文件读数互相验证
+          </h2>
+          <p className="text-base text-on-surface-variant max-w-3xl leading-relaxed">
+            音频分析的置信度低，多半是节奏模糊、自由速度或鼓点不清晰。这时先用点击测速手动打拍 8–16 次，再看文件分析给出的原速、半速、倍速三行读数：哪一行和你打出的 BPM 对得上（或恰为两倍、一半关系），就以哪行为准。
+          </p>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            常见速度区间参考：慢歌 60–90、流行 90–120、舞曲 120–140
+          </h2>
+          <p className="text-base text-on-surface-variant max-w-3xl leading-relaxed">
+            常见速度区间：慢歌（抒情、民谣）多在 60–90 BPM；流行歌多在 90–120 BPM；舞曲（电子、迪斯科）多在 120–140 BPM。你的读数落在对应区间里，通常就是这类的正常速度；偏差太多时，优先检查是不是读成了半速或倍速。
+          </p>
         </section>
 
         {/* Guide */}
@@ -92,6 +143,25 @@ export default function BpmFinderPageZh() {
             className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2 shrink-0 self-start md:self-center"
           >
             打开转换器
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </Link>
+        </section>
+
+        {/* Handoff: metronome */}
+        <section className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-xl font-semibold text-on-surface mb-1">测好速度，用节拍器按这个速度练习</h3>
+            <p className="text-base text-on-surface-variant">
+              把测出的 BPM 填进在线节拍器，跟着带重音的节拍声和视觉闪烁，按这个速度稳定练习。
+            </p>
+          </div>
+          <Link
+            href="/zh/metronome"
+            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2 shrink-0 self-start md:self-center"
+          >
+            打开节拍器
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>

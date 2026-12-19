@@ -126,7 +126,7 @@ export default function HomePageZh() {
               免费在线音乐工具集合
             </h1>
             <p className="text-lg text-on-surface-variant">
-              NotaBridge 汇集简谱转五线谱、BPM 查找、调性识别、和弦识别与记谱学习等多种免费工具，全部在浏览器中完成，无需注册。
+              NotaBridge 汇集简谱转五线谱、调性识别、和弦识别与记谱学习等多种免费工具，全部在浏览器中完成，无需注册。想测歌曲速度？用我们的工具直接<Link href="/zh/bpm-finder" prefetch={false} className="text-primary hover:underline">测歌曲速度</Link>，空格键打拍或拖入音频文件即可。
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <Link
