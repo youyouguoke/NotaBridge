@@ -4,7 +4,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
 import { getSongBySlug, getAllSlugs, SONGS, Song } from "@/lib/songs";
-import SongComparison from "@/components/music/SongComparison";
+import AlignedStaffComparison from "@/components/music/AlignedStaffComparison";
 
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
@@ -420,7 +420,7 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
           </p>
         </div>
 
-        <SongComparison song={song} locale="en" />
+        <AlignedStaffComparison song={song} locale="en" measuresPerRow={song.measuresPerRow} />
 
         {slug === "mary-had-a-little-lamb" && <MaryGuide />}
         {slug === "twinkle-twinkle-little-star" && <TwinkleGuide />}
