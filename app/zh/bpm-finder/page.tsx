@@ -102,9 +102,6 @@ export default function BpmFinderPageZh() {
             常见速度区间：慢歌（抒情、民谣）多在 60–90 BPM；流行歌多在 90–120 BPM；舞曲（电子、迪斯科）多在 120–140 BPM。你的读数落在对应区间里，通常就是这类的正常速度；偏差太多时，优先检查是不是读成了半速或倍速。
           </p>
         </section>
-          <TapTempo locale="zh" />
-          <AudioBpm locale="zh" />
-        </section>
 
         {/* Guide */}
         <section className="flex flex-col gap-6">
