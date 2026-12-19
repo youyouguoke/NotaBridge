@@ -1,4 +1,4 @@
-import { NoteOrRest, isNote, durationToQuarterValue, ScoreAST } from "@/lib/music-engine/ast/types";
+import { NoteOrRest, isNote, durationToQuarterValue, ScoreAST, RowGroups } from "@/lib/music-engine/ast/types";
 
 export const ROW_HEIGHT = 120;
 export const TOP_MARGIN = 20;
@@ -69,14 +69,25 @@ export function computeScoreLayout(
   score: ScoreAST,
   width: number,
   _hasClef = false,
-  measuresPerRow = DEFAULT_MEASURES_PER_ROW
+  measuresPerRow: number | RowGroups = DEFAULT_MEASURES_PER_ROW
 ): ScoreLayout {
   const innerWidth = Math.max(1, width - LEFT_MARGIN - RIGHT_MARGIN);
+  // Explicit caller-supplied row groups take precedence: the engine lays out
+  // exactly the given grouping, measure by measure and barline by barline,
+  // and never decides line breaks on its own. Staff notation passes the
+  // jianpu rows here so both notations always share the same line breaks.
+  const rowGroups: RowGroups = Array.isArray(measuresPerRow)
+    ? measuresPerRow
+    : computeRowAssignments(score.measures.length, measuresPerRow);
   // Both jianpu and staff must share the same beat grid to stay aligned.
   // The staff clef is drawn in the left margin and does not reduce the row width.
   const rowWidth = innerWidth;
   const beats = beatsPerMeasure(score.timeSignature);
-  const beatsPerRow = beats * measuresPerRow;
+  const maxMeasuresPerRow = Math.max(
+    1,
+    ...rowGroups.map((group) => Math.max(1, group.length))
+  );
+  const beatsPerRow = beats * maxMeasuresPerRow;
   const beatWidth = beatsPerRow > 0 ? rowWidth / beatsPerRow : 1;
   const measureWidth = beats * beatWidth;
 
@@ -86,10 +97,7 @@ export function computeScoreLayout(
     duration: number;
   }
 
-  const rows: MeasureBlock[][] = computeRowAssignments(
-    score.measures.length,
-    measuresPerRow
-  ).map((measureIndices) =>
+  const rows: MeasureBlock[][] = rowGroups.map((measureIndices) =>
     measureIndices.map((measureIdx) => ({
       measureIndex: measureIdx,
       notes: score.measures[measureIdx].notes,
