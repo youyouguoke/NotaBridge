@@ -84,6 +84,9 @@ const JianpuRenderer = forwardRef<JianpuRendererRef, JianpuRendererProps>(functi
   const centerY = ROW_HEIGHT / 2 - 6;
   const lyricY = centerY + 30 * STAFF_SCALE;
   const lowerDotY = centerY + 20 * STAFF_SCALE;
+  // Narrow panels: shrink the lyric font with the beat grid (floor 9px) so
+  // syllables never collide with neighbouring lyrics or note symbols.
+  const lyricFontSize = Math.max(9, Math.min(LYRIC_FONT_SIZE, layout.beatWidth * 0.9));
 
   return (
     <svg
@@ -134,6 +137,7 @@ const JianpuRenderer = forwardRef<JianpuRendererRef, JianpuRendererProps>(functi
                   lowerDotY={lowerDotY}
                   isHovered={noteId(slot) !== null && noteId(slot) === hoveredNoteId}
                   onHover={onHover}
+                  lyricFontSize={lyricFontSize}
                   clampRight={
                     index === measure.notes.length - 1 ? measure.width - 4 : undefined
                   }
@@ -157,14 +161,17 @@ interface NoteElementProps {
   lowerDotY: number;
   isHovered?: boolean;
   onHover?: (id: string | null) => void;
+  // Beat-width-adaptive lyric font size (falls back to LYRIC_FONT_SIZE).
+  lyricFontSize?: number;
   // Right limit (relative to the measure origin) for row-end lyric narrowing:
   // the lyric is pulled back inside the measure instead of running past the
   // barline into the neighbouring lyric or the barline itself.
   clampRight?: number;
 }
 
-function NoteElement({ slot, beatWidth, centerY, lyricY, lowerDotY, isHovered, onHover, clampRight }: NoteElementProps) {
+function NoteElement({ slot, beatWidth, centerY, lyricY, lowerDotY, isHovered, onHover, lyricFontSize, clampRight }: NoteElementProps) {
   const { item, x, duration } = slot;
+  const lyricSize = lyricFontSize ?? LYRIC_FONT_SIZE;
   const id = noteId(slot);
   const handleEnter = () => id && onHover?.(id);
   const handleLeave = () => onHover?.(null);
@@ -306,7 +313,7 @@ function NoteElement({ slot, beatWidth, centerY, lyricY, lowerDotY, isHovered, o
         // past the measure's right limit, switch to a right-anchored placement
         // clamped just inside the barline so nothing overlaps.
         const approxWidth = Array.from(note.lyric).reduce(
-          (w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? LYRIC_FONT_SIZE : LYRIC_FONT_SIZE * 0.6),
+          (w, ch) => w + (ch.charCodeAt(0) > 0x2e80 ? lyricSize : lyricSize * 0.6),
           0
         );
         const overflows = clampRight !== undefined && noteX + approxWidth / 2 > clampRight;
@@ -316,7 +323,7 @@ function NoteElement({ slot, beatWidth, centerY, lyricY, lowerDotY, isHovered, o
             y={lyricY}
             textAnchor={overflows ? "end" : "middle"}
             className="fill-secondary"
-            style={{ fontSize: LYRIC_FONT_SIZE }}
+            style={{ fontSize: lyricSize }}
           >
             {note.lyric}
           </text>
