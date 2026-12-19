@@ -243,6 +243,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
               </button>
               <Link
                 href={locale === "zh" ? "/zh/compare" : "/compare"}
+                prefetch={false}
                 className="text-sm font-medium text-primary border border-primary rounded-lg px-4 py-2 hover:bg-primary/5 transition-colors"
               >
                 {t.compareLibrary}
