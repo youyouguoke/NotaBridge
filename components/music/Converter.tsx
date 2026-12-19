@@ -291,8 +291,18 @@ export default function Converter({ locale = "en" }: ConverterProps) {
                 )}
                 {view === "compare" && (
                   <div className="grid grid-cols-1 gap-6 w-full">
-                    <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
-                    <StaffRenderer ref={staffRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
+                    {/* Both panels are pinned to the exact same measured
+                        renderWidth (maxWidth:100% keeps mobile from
+                        overflowing), so the jianpu SVG and the OSMD
+                        fit-to-container zoom share one horizontal grid:
+                        identical measured widths, same measures per row,
+                        vertically aligned barlines, no horizontal scrollbar. */}
+                    <div style={{ width: renderWidth, maxWidth: "100%" }} data-testid="compare-jianpu-panel">
+                      <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
+                    </div>
+                    <div style={{ width: renderWidth, maxWidth: "100%" }} data-testid="compare-staff-panel">
+                      <StaffRenderer ref={staffRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
+                    </div>
                   </div>
                 )}
               </div>
