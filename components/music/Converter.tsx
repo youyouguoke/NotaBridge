@@ -13,6 +13,7 @@ import SymbolPanel from "./SymbolPanel";
 import KeyHint from "./KeyHint";
 import Link from "next/link";
 import { trackEvent } from "@/app/Analytics";
+import { DEFAULT_MEASURES_PER_ROW } from "@/lib/music-engine/render/layout";
 
 const KEYS = ["C", "G", "D", "F", "Bb"] as const;
 const TIMES = ["4/4", "3/4", "2/4", "6/8"] as const;
@@ -126,11 +127,11 @@ export default function Converter({ locale = "en" }: ConverterProps) {
     return () => observer?.disconnect();
   }, []);
 
-  // Keep a readable beat grid on narrow screens; the preview scrolls instead
-  // of squeezing notes and lyrics into overlapping columns.
-  // Use the ResizeObserver-measured content width directly; the 480 clamp
-  // only covers the brief pre-measurement first paint, never a 720 floor.
-  const renderWidth = Math.max(480, previewWidth);
+  // Render at the ResizeObserver-measured preview content width exactly —
+  // no 480px floor: the floor squeezed the jianpu into a narrower panel than
+  // the preview, forcing lyrics to overlap. Lyric font sizing in
+  // JianpuRenderer adapts to the (possibly small) beat width instead.
+  const renderWidth = previewWidth;
 
   const tabs: { key: "numbered" | "staff" | "compare"; label: string }[] = [
     { key: "numbered", label: t.tabNumbered },
@@ -282,12 +283,16 @@ export default function Converter({ locale = "en" }: ConverterProps) {
                 />
               </div>
               <div className="w-full" style={{ minWidth: renderWidth }}>
-                {view === "numbered" && <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} />}
-                {view === "staff" && <StaffRenderer ref={staffRef} score={score} width={renderWidth} />}
+                {view === "numbered" && (
+                  <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
+                )}
+                {view === "staff" && (
+                  <StaffRenderer ref={staffRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
+                )}
                 {view === "compare" && (
                   <div className="grid grid-cols-1 gap-6 w-full">
-                    <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} />
-                    <StaffRenderer ref={staffRef} score={score} width={renderWidth} />
+                    <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
+                    <StaffRenderer ref={staffRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
                   </div>
                 )}
               </div>
