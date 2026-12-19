@@ -51,14 +51,10 @@ body {
   font-family: var(--font-sans);
 }
 
-@font-face {
-  font-family: "Bravura";
-  src: url("/fonts/Bravura.woff2") format("woff2");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
+// No @font-face for Bravura: /fonts/Bravura.woff2 is not published, so any
+// browser fetch surfaced a console 404 on pages that use .font-bravura (the
+// staff renderer engraves with the Bravura glyphs bundled inside OSMD's
+// VexFlow instead). The class falls back to serif silently.
 .font-bravura {
   font-family: "Bravura", serif;
 }
