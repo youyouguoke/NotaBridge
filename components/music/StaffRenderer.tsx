@@ -5,7 +5,6 @@ import { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 import { generateMusicXML } from "@/lib/music-engine/render/musicxml";
 import {
-  computeRowAssignments,
   computeScoreLayout,
   DEFAULT_MEASURES_PER_ROW,
   LEFT_MARGIN,
@@ -21,6 +20,10 @@ export interface StaffRendererProps {
   score: ScoreAST;
   width?: number;
   measuresPerRow?: number;
+  /** Explicit measure-to-row groups (e.g. [[0,1,2,3]]) copied from the jianpu
+   *  layout. When supplied it is the only line-breaking input: the engraving
+   *  engine renders exactly these rows and never breaks lines on its own. */
+  rowGroups?: number[][];
   hoveredNoteId?: string | null;
   onHover?: (id: string | null) => void;
 }
@@ -31,7 +34,7 @@ export interface StaffRendererProps {
 // error when the file is not published.
 
 const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function StaffRendererInner(
-  { score, width = 720, measuresPerRow, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
+  { score, width = 720, measuresPerRow, rowGroups, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -111,18 +114,24 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
       1,
       Math.floor(measuresPerRow || DEFAULT_MEASURES_PER_ROW)
     );
-    const rowAssignments = computeRowAssignments(score.measures.length, perRow);
-    const layout = computeScoreLayout(score, drawWidth, false, perRow);
-    const measureWidths = layout.rows.flatMap((row) =>
-      row.measures.map((measure) => measure.width)
-    );
+    // The jianpu row groups are the only line-breaking input. When the caller
+    // passed explicit groups they are used verbatim; otherwise fall back to
+    // the same shared layout the jianpu panel draws with, so the row count and
+    // per-row measure distribution are always identical on both sides.
+    const layout = computeScoreLayout(score, drawWidth, false, rowGroups ?? perRow);
+    const rowAssignments = layout.rows.map((row) => row.measureIndices);
 
     // PageWidth is in engraving units (1 unit = 10px, matching
     // STAFF_PX_PER_TENTH). Size each fragment's page to exactly one row's
     // width plus the page margins (small headroom) so the single system
     // stretches to the shared renderWidth and never auto-wraps.
+    // Generous headroom: each fragment holds exactly one jianpu row and OSMD
+    // must never wrap it into a second system. The on-screen SVG is pinned to
+    // the shared width via CSS, so extra page width only guarantees a single
+    // stretched system per row (no engine-side line breaking), never a wider
+    // visual result.
     const pageWidthUnits =
-      ((drawWidth + LEFT_MARGIN + RIGHT_MARGIN) / STAFF_PX_PER_TENTH) * 1.05;
+      ((drawWidth + LEFT_MARGIN + RIGHT_MARGIN) / STAFF_PX_PER_TENTH) * 3;
 
     container.innerHTML = "";
 
@@ -169,11 +178,15 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
         // Build a sub-score containing only this row's measures. Proportions
         // come from computeScoreLayout, so each system's measure grid mirrors
         // the jianpu row exactly.
+        const rowMeasures = row.map((idx) => score.measures[idx]);
         const rowScore: ScoreAST = {
           ...score,
-          measures: row.map((idx) => score.measures[idx]),
+          measures: rowMeasures,
         };
-        const widths = row.map((_, i) => measureWidths[i] ?? 0);
+        // Widths must come from this row's own measures in order — indexing a
+        // globally flattened list here desynchronised per-measure proportions
+        // from the jianpu grid and misaligned barlines.
+        const widths = rowMeasures.map((m) => m.width);
         const xml = generateMusicXML(rowScore, widths);
 
         try {
