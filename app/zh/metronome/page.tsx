@@ -120,6 +120,17 @@ export default function MetronomePageZh() {
           <p className="text-lg text-on-surface-variant">
             随时可用的网页版节拍器：跟着歌曲点击测速，选择拍号，跟着带重音的节拍声和视觉闪烁练习——无需安装任何软件，数据不上传。
           </p>
+          <p className="text-base text-on-surface-variant max-w-3xl leading-relaxed">
+            在线节拍器怎么用？四步就够：① 打开本页，节拍器默认 4/4 拍、120 BPM；② 用滑块或直接输入数字设定目标速度；
+            点「开始」后跟着节拍声打拍练习，强拍（每小节第一拍）音调更高，看拍点闪烁也能练；
+            ③ 不知道歌曲多快时，播放歌曲并跟着节奏按空格键或点「点击测速」8–16 次，读数即歌曲 BPM；
+            ④ 用测出的 BPM 跟练，稳定后再逐步加速。算例：设 BPM=90，每拍时长 = 60 秒 ÷ 90 ≈ 0.667 秒（约 667 毫秒），
+            也就是每分钟响 90 下；你打拍时每两下之间应间隔约 0.67 秒。想先测歌曲速度，可用
+            <Link href="/zh/bpm-finder" className="text-[#2563EB] hover:underline">BPM 测速工具</Link>
+            ；测好速度后也可以把旋律录进
+            <Link href="/zh/convert" className="text-[#2563EB] hover:underline">简谱转五线谱转换器</Link>
+            生成乐谱。
+          </p>
         </section>
 
         {/* Tool */}
@@ -132,6 +143,12 @@ export default function MetronomePageZh() {
           <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
             这个在线节拍器怎么用
           </h2>
+          <p className="text-base text-on-surface-variant max-w-3xl leading-relaxed">
+            具体操作示例：想把《小星星》练到每分钟 72 拍，就在速度输入框里直接输入 72（或把 120 的滑块拖到 72），
+            拍号保持 4/4，点「开始」；每小节第一拍是重音，跟着「强—弱—弱—弱」的循环打拍。若打两小节就跟丢了，
+            先降回 60 BPM 练稳，再每次加 6 BPM 逐级提速。想反过来求速度：跟着歌曲连点 15 次，页面会取最近几次点击的平均间隔换算成 BPM——
+            例如 15 次点击共 14 个间隔、合计 12 秒，则 BPM = 14 ÷ 12 × 60 = 70。
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
@@ -168,6 +185,10 @@ export default function MetronomePageZh() {
               {
                 q: "节拍器是什么？为什么要跟着节拍器练习？",
                 a: "节拍器会以你设定的速度（BPM，每分钟拍数）发出稳定的节拍声。跟着节拍器练习能训练你的内在拍感，让你在没有节拍器时也能保持稳定的节奏。",
+              },
+              {
+                q: "BPM=90 时每拍多长？速度和拍长怎么换算？",
+                a: "每拍毫秒数 = 60000 ÷ BPM。BPM=90 时每拍约 667 毫秒；反过来，如果用点击测速测得相邻两拍间隔 0.5 秒，BPM = 60 ÷ 0.5 = 120。设定速度时按这个换算就能预判节拍快慢。",
               },
               {
                 q: "怎么用点击测速找出歌曲的速度？",
