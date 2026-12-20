@@ -1,9 +1,8 @@
 import Link from "next/link";
 import Converter from "@/components/music/Converter";
 import Footer from "@/components/layout/Footer";
-import StaffRenderer from "@/components/music/StaffRenderer";
-import { parseJianpuWithErrors } from "@/lib/music-engine/parser/parser";
-import { ScoreAST } from "@/lib/music-engine/ast/types";
+import AlignedStaffComparison from "@/components/music/AlignedStaffComparison";
+import { Song } from "@/lib/songs";
 
 export const metadata = {
   title: "Numbered Notation Converter | NotaBridge - Jianpu to Staff Notation",
@@ -15,23 +14,24 @@ const TWINKLE_NOTATION =
 const TWINKLE_LYRICS =
   "Twin kle twin kle | lit tle star | How I won der | what you are | Up a bove the | world so high | Like a dia mond | in the sky | Twin kle twin kle | lit tle star | How I won der | what you are";
 
-function twinkleScore(): ScoreAST {
-  const result = parseJianpuWithErrors(TWINKLE_NOTATION, {
-    metadata: { title: "Twinkle Twinkle Little Star" },
-    keySignature: { tonic: "C", mode: "major" },
-    timeSignature: { numerator: 4, denominator: 4 },
-    tempo: 72,
-    lyrics: TWINKLE_LYRICS,
-  });
-  if (result.success) return result.score;
-  return {
-    metadata: { title: "Twinkle Twinkle Little Star" },
-    keySignature: { tonic: "C", mode: "major" },
-    timeSignature: { numerator: 4, denominator: 4 },
-    tempo: 72,
-    measures: [],
-  };
-}
+// Song-shaped descriptor for the static example. AlignedStaffComparison —
+// the /compare-validated pipeline — parses the notation itself and pins both
+// the jianpu and staff SVGs to the same measured pixel width and the same
+// jianpu-derived row groups, so the example renders exactly like the
+// converter's Compare tab.
+const TWINKLE_SONG = {
+  id: "convert-twinkle-example",
+  title: "Twinkle Twinkle Little Star",
+  key: "C",
+  time: "4/4",
+  tempo: 72,
+  notation: TWINKLE_NOTATION,
+  lyrics: TWINKLE_LYRICS,
+  measuresPerRow: 4,
+} as unknown as Song;
+// Same measured scoreWidth the converter Compare preview uses (~476px), so
+// both example SVGs share one width and one row layout.
+const EXAMPLE_WIDTH = 476;
 
 const STEPS = [
   {
@@ -72,8 +72,6 @@ const FAQ = [
 ];
 
 export default function ConvertPage() {
-  const score = twinkleScore();
-
   return (
     <>
       <Converter locale="en" />
@@ -114,7 +112,7 @@ export default function ConvertPage() {
             <div>
               <h3 className="text-lg font-semibold text-on-surface mb-2">What the tool renders</h3>
               <div className="flex justify-center">
-                <StaffRenderer score={score} />
+                <AlignedStaffComparison song={TWINKLE_SONG} locale="en" width={EXAMPLE_WIDTH} measuresPerRow={4} />
               </div>
             </div>
           </div>
