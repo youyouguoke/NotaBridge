@@ -74,7 +74,12 @@ export default function AlignedStaffComparison({
 
   // Container width: caller-measured when provided, otherwise self-measured.
   const width = fixedWidth != null ? fixedWidth : measuredWidth;
-  const scoreWidth = Math.max(640, width);
+  // When the caller supplies an exact measured width (the converter preview
+  // panel), trust it verbatim — a 640px floor there overflows the panel and
+  // creates a horizontal scrollbar. The floor only protects the self-measured
+  // /compare library path.
+  const scoreWidth =
+    fixedWidth != null ? Math.max(320, width) : Math.max(640, width);
 
   // Measures per row: explicit prop first, then the song default.
   const perRow = measuresPerRow ?? song.measuresPerRow;
