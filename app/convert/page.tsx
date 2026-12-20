@@ -7,6 +7,9 @@ import { Song } from "@/lib/songs";
 export const metadata = {
   title: "Numbered Notation Converter | NotaBridge - Jianpu to Staff Notation",
   description: "Type numbered notation (jianpu) and get standard staff sheet music instantly. This page explains how the converter reads your input, octave dots, key signatures and a real worked example.",
+  alternates: {
+    canonical: "https://notabridge.app/convert",
+  },
 };
 
 const TWINKLE_NOTATION =
