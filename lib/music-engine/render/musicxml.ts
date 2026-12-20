@@ -103,9 +103,14 @@ export function generateMusicXML(
       measureWidth !== undefined && Number.isFinite(measureWidth) && measureWidth > 0
         ? ` width="${(measureWidth / PX_PER_TENTH).toFixed(1)}"`
         : "";
-    const systemBreak = rowStarts.has(mIdx) ? `<print new-system="yes"/>\n      ` : "";
-    return `    <measure number="${mIdx + 1}"${widthAttr}>
-      ${systemBreak}<attributes>
+    // Emit the system break as a standalone <print new-system="yes"/> element
+    // on its own line before <attributes>: this is the canonical MusicXML
+    // form OSMD reads reliably, forcing a new system exactly at each jianpu
+    // row's first measure while keeping the whole score one continuous
+    // MusicXML stream (never sliced per row, never a <print new-page/>).
+    const systemBreak = rowStarts.has(mIdx) ? "\n      <print new-system=\"yes\"/>" : "";
+    return `    <measure number="${mIdx + 1}"${widthAttr}>${systemBreak}
+      <attributes>
         <divisions>${divisions}</divisions>
         ${mIdx === 0 ? timeSignatureToXml(score.timeSignature) : ""}
         ${mIdx === 0 ? keySignatureToXml(score.keySignature) : ""}
