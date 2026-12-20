@@ -9,7 +9,6 @@ import {
   DEFAULT_MEASURES_PER_ROW,
   LEFT_MARGIN,
   RIGHT_MARGIN,
-  STAFF_PX_PER_TENTH,
 } from "@/lib/music-engine/render/layout";
 
 export interface StaffRendererRef {
@@ -38,10 +37,10 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const osmdsRef = useRef<OpenSheetMusicDisplay[]>([]);
+  const osmdRef = useRef<OpenSheetMusicDisplay | null>(null);
   // The drawing width is the caller-measured width — in Compare view this is
-  // the same实测 width the jianpu panel renders at, so both engravings share
-  // one horizontal grid and one pixel width.
+  // the same measured width the jianpu panel renders at, so both engravings
+  // share one horizontal grid and one pixel width.
   const drawWidth = width;
 
   useImperativeHandle(ref, () => ({
@@ -100,53 +99,29 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     }
 
     let cancelled = false;
-    const created: OpenSheetMusicDisplay[] = [];
 
-    // Manual per-row layout fallback made primary: engrave each jianpu row as
-    // its own OSMD fragment (one child container per row, one system per
-    // fragment). The number of engraved systems is then structurally equal to
-    // computeRowAssignments' row count — the measureList probe can no longer
-    // fail and OSMD can never re-break measures on its own. Each fragment's
-    // single system stretches across the full renderWidth, so per-measure
-    // widths (and therefore barlines) align with the jianpu panel above, and
-    // the SVG measures exactly the same pixel width as the jianpu SVG.
-    const perRow = Math.max(
-      1,
-      Math.floor(measuresPerRow || DEFAULT_MEASURES_PER_ROW)
-    );
-    // The jianpu row groups are the only line-breaking input. When the caller
-    // passed explicit groups they are used verbatim; otherwise fall back to
-    // the same shared layout the jianpu panel draws with, so the row count and
-    // per-row measure distribution are always identical on both sides.
+    // Single-instance layout: the jianpu row groups are the only line-breaking
+    // input. generateMusicXML receives them and emits <print new-system="yes"/>
+    // at each row's first measure, so OSMD engraves exactly one system per
+    // jianpu row inside one continuous MusicXML document.
+    const perRow = Math.max(1, Math.floor(measuresPerRow || DEFAULT_MEASURES_PER_ROW));
     const layout = computeScoreLayout(score, drawWidth, false, rowGroups ?? perRow);
     const rowAssignments = layout.rows.map((row) => row.measureIndices);
 
-    // PageWidth is in engraving units (1 unit = 10px, matching
-    // STAFF_PX_PER_TENTH). Size each fragment's page to exactly one row's
-    // width plus the page margins (small headroom) so the single system
-    // stretches to the shared renderWidth and never auto-wraps.
-    // Generous headroom: each fragment holds exactly one jianpu row and OSMD
-    // must never wrap it into a second system. The on-screen SVG is pinned to
-    // the shared width via CSS, so extra page width only guarantees a single
-    // stretched system per row (no engine-side line breaking), never a wider
-    // visual result.
-    const pageWidthUnits =
-      ((drawWidth + LEFT_MARGIN + RIGHT_MARGIN) / STAFF_PX_PER_TENTH) * 3;
+    // Measure widths on the shared beat grid, in global measure order, keep
+    // each system's internal measure proportions identical to the jianpu row.
+    const widths = layout.rows.flatMap((row, rowIdx) =>
+      row.measures.map((m) => m.width)
+    );
+    void rowAssignments;
 
-    container.innerHTML = "";
+    const xml = generateMusicXML(score, widths, rowAssignments);
 
-    const renderRows = async () => {
-      for (let rowIdx = 0; rowIdx < rowAssignments.length; rowIdx++) {
-        const row = rowAssignments[rowIdx];
-        if (cancelled) return;
-        const rowDiv = document.createElement("div");
-        rowDiv.style.width = "100%";
-        rowDiv.style.marginBottom = "8px";
-        container.appendChild(rowDiv);
-
-        let osmd: OpenSheetMusicDisplay;
-        try {
-          osmd = new OpenSheetMusicDisplay(rowDiv, {
+    const render = async () => {
+      let osmd = osmdRef.current;
+      try {
+        if (!osmd) {
+          osmd = new OpenSheetMusicDisplay(container, {
             backend: "svg",
             disableCursor: true,
             drawingParameters: "default",
@@ -157,76 +132,67 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
             drawPartNames: false,
             pageFormat: "Endless",
           });
-        } catch {
-          continue;
+          osmdRef.current = osmd;
         }
-        created.push(osmd);
+      } catch {
+        return;
+      }
 
-        const rules = osmd.EngravingRules as unknown as Record<string, unknown>;
-        rules.PageWidth = pageWidthUnits;
-        // EngravingRules distances use 10px units: divide pixel constants.
-        osmd.EngravingRules.PageLeftMargin = LEFT_MARGIN / 10;
-        osmd.EngravingRules.PageRightMargin = RIGHT_MARGIN / 10;
-        osmd.EngravingRules.SystemLeftMargin = 0;
-        osmd.EngravingRules.SystemRightMargin = 0;
-        osmd.EngravingRules.PageTopMargin = 0;
-        osmd.EngravingRules.TitleTopDistance = 0;
-        osmd.EngravingRules.TitleBottomDistance = 0;
-        // Lyrics room below the staff (10px units).
-        osmd.EngravingRules.LyricsHeight = 3;
-        osmd.EngravingRules.BetweenStaffDistance = 3.5;
+      const rules = osmd.EngravingRules as unknown as Record<string, unknown>;
+      // PageWidth is interpreted by OSMD in pixels: pass the real container
+      // pixel width verbatim. The previous ((width+margin)/10)*3 conversion
+      // produced a ~230px page, forcing OSMD to wrap every measure into its
+      // own system.
+      rules.PageWidth = drawWidth;
+      // EngravingRules margin/distances use 10px units: divide pixel constants.
+      osmd.EngravingRules.PageLeftMargin = LEFT_MARGIN / 10;
+      osmd.EngravingRules.PageRightMargin = RIGHT_MARGIN / 10;
+      osmd.EngravingRules.SystemLeftMargin = 0;
+      osmd.EngravingRules.SystemRightMargin = 0;
+      osmd.EngravingRules.PageTopMargin = 0;
+      osmd.EngravingRules.PageBottomMargin = 0;
+      osmd.EngravingRules.TitleTopDistance = 0;
+      osmd.EngravingRules.TitleBottomDistance = 0;
+      // Lyrics room below the staff (10px units).
+      osmd.EngravingRules.LyricsHeight = 3;
+      osmd.EngravingRules.BetweenStaffDistance = 3.5;
 
-        // Build a sub-score containing only this row's measures. Proportions
-        // come from computeScoreLayout, so each system's measure grid mirrors
-        // the jianpu row exactly.
-        const rowMeasures = row.map((idx) => score.measures[idx]);
-        const rowScore: ScoreAST = {
-          ...score,
-          measures: rowMeasures,
-        };
-        // Widths must come from this row's own measures in order, and from the
-        // shared layout (MeasureLayout.width), not from the Measure AST — the
-        // AST carries no width. The layout rows mirror rowGroups exactly, so
-        // layout.rows[rowIdx].measures[i] aligns 1:1 with rowMeasures[i] and
-        // keeps per-measure proportions on the same beat grid as the jianpu
-        // panel.
-        const widths = rowMeasures.map(
-          (_m, i) => layout.rows[rowIdx]?.measures[i]?.width
-        );
-        const xml = generateMusicXML(rowScore, widths);
-
-        try {
-          await osmd.load(xml);
-          if (cancelled) return;
-          osmd.render();
-          const svgEl = rowDiv.querySelector("svg");
-          if (svgEl) {
-            // Pin the on-screen SVG to exactly the shared width: same pixel
-            // width as the jianpu panel, no horizontal scrollbar, barlines
-            // aligned. The viewBox keeps the vertical scale proportional.
-            svgEl.style.width = "100%";
-            svgEl.style.height = "auto";
-            svgEl.style.display = "block";
-          }
-        } catch {
-          // Swallow rendering errors for edge-case input; the component must
-          // never surface console noise from invalid user notation.
+      try {
+        await osmd.load(xml);
+        if (cancelled) return;
+        osmd.render();
+        const svgEl = container.querySelector("svg");
+        if (svgEl) {
+          // Pin the on-screen SVG to exactly the shared width: same pixel
+          // width as the jianpu panel, no horizontal scrollbar, and one
+          // stretched system per jianpu row (line breaks come solely from the
+          // new-system markers in the MusicXML).
+          svgEl.style.width = "100%";
+          svgEl.style.height = "auto";
+          svgEl.style.display = "block";
         }
+      } catch {
+        // Swallow rendering errors for edge-case input; the component must
+        // never surface console noise from invalid user notation.
       }
     };
 
-    void renderRows();
-
-    osmdsRef.current = created;
+    void render();
 
     // No resize-driven re-layout: the row assignment is fixed to the shared
     // jianpu rows and can never drift after the initial render.
     return () => {
       cancelled = true;
-      osmdsRef.current = [];
-      container.innerHTML = "";
     };
   }, [score, width, measuresPerRow]);
+
+  // Detach the single OSMD instance on unmount.
+  useEffect(() => {
+    return () => {
+      osmdRef.current = null;
+      if (containerRef.current) containerRef.current.innerHTML = "";
+    };
+  }, []);
 
   return (
     <div
