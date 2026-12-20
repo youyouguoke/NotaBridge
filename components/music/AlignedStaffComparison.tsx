@@ -5,7 +5,7 @@ import { Song } from "@/lib/songs";
 import { computeScoreLayout } from "@/lib/music-engine/render/layout";
 import { parseJianpu } from "@/lib/music-engine/parser/parser";
 import JianpuRenderer from "@/components/music/JianpuRenderer";
-import AlignedStaffRenderer from "@/components/music/AlignedStaffRenderer";
+import StaffRenderer from "@/components/music/StaffRenderer";
 
 /**
  * Shared side-by-side numbered/staff comparison renderer.
@@ -117,10 +117,13 @@ export default function AlignedStaffComparison({
           {isZh ? "五线谱" : "Staff Notation"}
         </h2>
         <div style={{ width: scoreWidth, minWidth: scoreWidth }}>
-          {/* Hand-drawn grid-aligned staff: no engraving engine, no engine
-              line-breaking. The SVG is emitted at exactly scoreWidth and every
-              barline sits on the same x as the jianpu barline above. */}
-          <AlignedStaffRenderer score={score} width={scoreWidth} measuresPerRow={perRow} rowGroups={jianpuRowGroups} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+          {/* Same engraving engine as the Staff tab: identical renderer,
+              identical width and identical row-group input (jianpuRowGroups
+              re-derives the exact groups the converter passes as inputRowGroups
+              through the measuresPerRow slot), so the Compare staff output is
+              visually identical to the Staff tab. Rows and barline positions
+              still mirror the jianpu panel above via the shared row groups. */}
+          <StaffRenderer score={score} width={scoreWidth} rowGroups={jianpuRowGroups} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
         </div>
       </section>
 
