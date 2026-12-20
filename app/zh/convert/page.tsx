@@ -7,6 +7,9 @@ import { Song } from "@/lib/songs";
 export const metadata = {
   title: "简谱转五线谱转换器 - 粘贴数字，实时生成五线谱 | NotaBridge",
   description: "把数字简谱粘进输入框，边打边出五线谱：调号、拍号、速度即时生效；附《小星星》完整示例，歌词逐字对照，页面内可查每个符号的含义。",
+  alternates: {
+    canonical: "https://notabridge.app/zh/convert",
+  },
 };
 
 const TWINKLE_NOTATION =
