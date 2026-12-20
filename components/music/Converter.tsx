@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { parseJianpuWithErrors } from "@/lib/music-engine/parser/parser";
-import { ScoreAST } from "@/lib/music-engine/ast/types";
+import { ScoreAST, RowGroups } from "@/lib/music-engine/ast/types";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import JianpuRenderer, { JianpuRendererRef } from "./JianpuRenderer";
@@ -15,7 +15,7 @@ import SymbolPanel from "./SymbolPanel";
 import KeyHint from "./KeyHint";
 import Link from "next/link";
 import { trackEvent } from "@/app/Analytics";
-import { DEFAULT_MEASURES_PER_ROW } from "@/lib/music-engine/render/layout";
+import { DEFAULT_MEASURES_PER_ROW, computeRowAssignments } from "@/lib/music-engine/render/layout";
 
 const KEYS = ["C", "G", "D", "F", "Bb"] as const;
 const TIMES = ["4/4", "3/4", "2/4", "6/8"] as const;
@@ -133,6 +133,33 @@ export default function Converter({ locale = "en" }: ConverterProps) {
       }) as unknown as Song,
     [score, key, time, tempo, source, lyrics]
   );
+
+  // Line grouping derived from the user's input: each non-empty line of the
+  // notation textarea becomes exactly one output row, holding as many
+  // measures as that line has |-separated sections. This RowGroups array is
+  // the single line-breaking source for both the jianpu and the staff
+  // notation (computeScoreLayout uses explicit groups verbatim when given a
+  // row-groups array as its measuresPerRow argument). When the line-derived
+  // measure counts do not add up to the parsed measure count (unparsable or
+  // trailing text), fall back to the default fixed grouping so the layout
+  // never indexes past the parsed measures. Empty or all-whitespace input
+  // yields zero measures and the renderers emit nothing, so no empty rows.
+  const inputRowGroups: RowGroups = useMemo(() => {
+    const counts = source
+      .split(/\r?\n/)
+      .map((line) => line.split("|").filter((seg) => seg.trim().length > 0).length)
+      .filter((count) => count > 0);
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    if (total === 0 || total !== score.measures.length) {
+      return computeRowAssignments(score.measures.length, DEFAULT_MEASURES_PER_ROW);
+    }
+    let start = 0;
+    return counts.map((count) => {
+      const group: number[] = [];
+      for (let i = 0; i < count; i++) group.push(start++);
+      return group;
+    });
+  }, [source, score]);
 
   useEffect(() => {
     const el = previewRef.current;
@@ -304,10 +331,13 @@ export default function Converter({ locale = "en" }: ConverterProps) {
               </div>
               <div className="w-full" style={{ minWidth: renderWidth }}>
                 {view === "numbered" && (
-                  <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
+                  {/* Row-groups array passed through the measuresPerRow slot:
+                      computeScoreLayout detects arrays and uses them as the
+                      explicit line grouping. */}
+                  <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} measuresPerRow={inputRowGroups as unknown as number} />
                 )}
                 {view === "staff" && (
-                  <StaffRenderer ref={staffRef} score={score} width={renderWidth} measuresPerRow={DEFAULT_MEASURES_PER_ROW} />
+                  <StaffRenderer ref={staffRef} score={score} width={renderWidth} rowGroups={inputRowGroups} />
                 )}
                 {view === "compare" && (
                   /* The /compare-validated rendering pipeline, reused whole:
@@ -320,7 +350,11 @@ export default function Converter({ locale = "en" }: ConverterProps) {
                     song={compareSong}
                     locale={locale}
                     width={renderWidth}
-                    measuresPerRow={DEFAULT_MEASURES_PER_ROW}
+                    /* Row-groups array passed through the measuresPerRow slot
+                       (number | RowGroups inside computeScoreLayout): the
+                       comparison component hands it to both renderers, so the
+                       staff engraving mirrors the jianpu rows exactly. */
+                    measuresPerRow={inputRowGroups as unknown as number}
                   />
                 )}
               </div>
