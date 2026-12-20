@@ -7,6 +7,7 @@ import {
   DEFAULT_MEASURES_PER_ROW,
   LEFT_MARGIN,
   STAFF_LINE_SPACE,
+  NoteSlot,
 } from "@/lib/music-engine/render/layout";
 import { degreeToMidi, PITCH_NAMES_SHARP } from "@/lib/music-engine/parser/parser";
 
@@ -219,7 +220,7 @@ const AlignedStaffRenderer = forwardRef<AlignedStaffRendererRef, AlignedStaffRen
                 {measure.notes.map((slot, index) => (
                   <StaffNote
                     key={`sn-${mIdx}-${index}`}
-                    slot={slot as NoteOrRest & { x: number; duration: number }}
+                    slot={slot}
                     x={slot.x}
                     centerY={STAFF_TOP_IN_ROW + 2 * SPACE}
                     lyricY={LYRIC_Y_IN_ROW}
@@ -258,7 +259,7 @@ const AlignedStaffRenderer = forwardRef<AlignedStaffRendererRef, AlignedStaffRen
 );
 
 interface StaffNoteProps {
-  slot: NoteOrRest & { x: number; duration: number };
+  slot: NoteSlot;
   x: number;
   centerY: number;
   lyricY: number;
@@ -268,10 +269,10 @@ interface StaffNoteProps {
 }
 
 function StaffNote({ slot, x, centerY, lyricY, keyTonic, keyMode, onHover }: StaffNoteProps) {
-  if (!isNote(slot)) {
+  if (!isNote(slot.item)) {
     // Rest: whole/half hangs or sits on the middle line; shorter rests get a
     // small squiggle placeholder.
-    const type = slot.duration.type;
+    const type = slot.item.duration.type;
     if (type === "whole") {
       return <rect x={x - 8} y={centerY - SPACE - 5} width={16} height={5} className="fill-on-surface" />;
     }
@@ -288,7 +289,7 @@ function StaffNote({ slot, x, centerY, lyricY, keyTonic, keyMode, onHover }: Sta
     );
   }
 
-  const note = slot;
+  const note = slot.item;
   const { diatonic } = pitchToDiatonic(note, keyTonic, keyMode);
   const y = centerY + (E4_DIATONIC - diatonic) * HALF_SPACE;
   const isWhole = note.duration.type === "whole";
