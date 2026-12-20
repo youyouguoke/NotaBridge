@@ -5,7 +5,7 @@ import { Song } from "@/lib/songs";
 import { computeScoreLayout } from "@/lib/music-engine/render/layout";
 import { parseJianpu } from "@/lib/music-engine/parser/parser";
 import JianpuRenderer from "@/components/music/JianpuRenderer";
-import StaffRenderer from "@/components/music/StaffRenderer";
+import AlignedStaffRenderer from "@/components/music/AlignedStaffRenderer";
 
 /**
  * Shared side-by-side numbered/staff comparison renderer.
@@ -117,7 +117,10 @@ export default function AlignedStaffComparison({
           {isZh ? "五线谱" : "Staff Notation"}
         </h2>
         <div style={{ width: scoreWidth, minWidth: scoreWidth }}>
-          <StaffRenderer score={score} width={scoreWidth} measuresPerRow={perRow} rowGroups={jianpuRowGroups} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+          {/* Hand-drawn grid-aligned staff: no engraving engine, no engine
+              line-breaking. The SVG is emitted at exactly scoreWidth and every
+              barline sits on the same x as the jianpu barline above. */}
+          <AlignedStaffRenderer score={score} width={scoreWidth} measuresPerRow={perRow} rowGroups={jianpuRowGroups} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
         </div>
       </section>
 
