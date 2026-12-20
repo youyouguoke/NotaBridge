@@ -330,30 +330,29 @@ export default function Converter({ locale = "en" }: ConverterProps) {
                 />
               </div>
               <div className="w-full" style={{ minWidth: renderWidth }}>
+                {/* Row-groups array passed through the measuresPerRow slot:
+                    computeScoreLayout detects arrays and uses them as the
+                    explicit line grouping. */}
                 {view === "numbered" && (
-                  {/* Row-groups array passed through the measuresPerRow slot:
-                      computeScoreLayout detects arrays and uses them as the
-                      explicit line grouping. */}
                   <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} measuresPerRow={inputRowGroups as unknown as number} />
                 )}
                 {view === "staff" && (
                   <StaffRenderer ref={staffRef} score={score} width={renderWidth} rowGroups={inputRowGroups} />
                 )}
+                {/* The /compare-validated rendering pipeline, reused whole:
+                    one ScoreAST feeds both renderers through
+                    AlignedStaffComparison, which pins both SVGs to the same
+                    scoreWidth and the same row groups, so rows and barlines
+                    align. The row-groups array is passed through the
+                    measuresPerRow slot (number | RowGroups inside
+                    computeScoreLayout): the comparison component hands it to
+                    both renderers, so the staff engraving mirrors the jianpu
+                    rows exactly. */}
                 {view === "compare" && (
-                  /* The /compare-validated rendering pipeline, reused whole:
-                     one ScoreAST feeds both renderers through
-                     AlignedStaffComparison, which pins both SVGs to the same
-                     scoreWidth and the same measures-per-row (4 for the
-                     default example), so rows and barlines align and heights
-                     stay in the same order of magnitude as the jianpu. */
                   <AlignedStaffComparison
                     song={compareSong}
                     locale={locale}
                     width={renderWidth}
-                    /* Row-groups array passed through the measuresPerRow slot
-                       (number | RowGroups inside computeScoreLayout): the
-                       comparison component hands it to both renderers, so the
-                       staff engraving mirrors the jianpu rows exactly. */
                     measuresPerRow={inputRowGroups as unknown as number}
                   />
                 )}
