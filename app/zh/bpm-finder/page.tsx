@@ -4,10 +4,29 @@ import Footer from "@/components/layout/Footer";
 import TapTempo from "@/components/bpm/TapTempo";
 import AudioBpm from "@/components/bpm/AudioBpm";
 
+const siteUrl = "https://notabridge.app";
+const title = "BPM 查找器 — 在线测歌曲速度工具 | NotaBridge 谱桥";
+const description =
+  "免费在线 BPM 查找工具：点击打拍子或拖入音频文件，即可在浏览器本地测出歌曲速度（BPM），含一位小数精确读数、置信度与半速/倍速参考。文件不上传服务器。";
+
 export const metadata = {
-  title: "BPM 查找器 | NotaBridge 谱桥 - 在线测速工具",
-  description:
-    "免费在线 BPM 查找工具：点击打拍子或拖入音频文件，即可在浏览器本地测出歌曲速度（BPM），含一位小数精确读数、置信度与半速/倍速参考。文件不上传服务器。",
+  title,
+  description,
+  alternates: {
+    canonical: `${siteUrl}/zh/bpm-finder`,
+  },
+  openGraph: {
+    title,
+    description,
+    url: `${siteUrl}/zh/bpm-finder`,
+    siteName: "NotaBridge",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 const jsonLd = {
@@ -43,6 +62,10 @@ export default function BpmFinderPageZh() {
           </h1>
           <p className="text-lg text-on-surface-variant max-w-3xl">
             想知道一首歌的速度是多少 BPM？你可以跟着节奏点击打拍子，或者直接把音频文件拖进页面，在浏览器内本地分析出精确 BPM——文件不会上传到任何服务器。
+          </p>
+          <p className="text-base text-on-surface-variant max-w-3xl leading-relaxed">
+            <strong className="text-on-surface">怎么测歌曲 BPM？</strong>
+            播放歌曲后，跟着主节奏按空格键（或点击下方「点这里打拍子」按钮）连续点击 8–16 次，工具会把最近几次点击的间隔平均成 BPM 读数。可复现算例：跟着节拍连续点击 10 次，从头到尾共占 6.4 秒，平均每拍 6.4 ÷ 10 = 0.64 秒，换算为 60 ÷ 0.64 ≈ <strong className="text-on-surface">94 BPM</strong>。点击次数越多、间隔越均匀，读数越稳定。
           </p>
         </section>
 
