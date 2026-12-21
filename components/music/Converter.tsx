@@ -188,8 +188,8 @@ export default function Converter({ locale = "en" }: ConverterProps) {
   return (
     <>
       <Header />
-      <main className="flex-grow max-w-[1280px] mx-auto w-full px-4 md:px-16 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-8">
+      <main className="flex-grow min-w-0 max-w-[1280px] mx-auto w-full px-4 md:px-16 py-8">
+        <div className="grid min-w-0 grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-8">
           {/* Input Panel */}
           <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-6 flex flex-col gap-6 h-full">
             <header>
@@ -298,7 +298,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
           </section>
 
           {/* Preview Panel */}
-          <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-6 flex flex-col gap-6 h-full">
+          <section className="min-w-0 max-w-full bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-6 flex flex-col gap-6 h-full">
             <div className="flex border-b border-outline-variant/30">
               {tabs.map((tab) => (
                 <button
@@ -315,7 +315,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
               ))}
             </div>
 
-            <div ref={previewRef} className="flex-grow bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 aspect-[210/297] overflow-auto">
+            <div ref={previewRef} className="flex-grow w-full min-w-0 max-w-full min-h-0 bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 aspect-[210/297] overflow-auto">
               {errors.length > 0 && (
                 <div className="bg-error-container text-error rounded-lg p-3 text-sm space-y-1">
                   {errors.map((err, i) => (
@@ -329,7 +329,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
                   staffRef={view === "staff" ? staffRef : undefined}
                 />
               </div>
-              <div className="w-full" style={{ minWidth: renderWidth }}>
+              <div className="w-full min-w-0 max-w-full">
                 {/* Row-groups array passed through the measuresPerRow slot:
                     computeScoreLayout detects arrays and uses them as the
                     explicit line grouping. */}
