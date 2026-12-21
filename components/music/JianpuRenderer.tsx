@@ -91,10 +91,9 @@ const JianpuRenderer = forwardRef<JianpuRendererRef, JianpuRendererProps>(functi
   return (
     <svg
       ref={svgRef}
-      width={width}
-      height={layout.height}
       viewBox={`0 0 ${width} ${layout.height}`}
-      className="bg-[#FAF7F2] rounded-lg border border-outline-variant/20 w-full h-auto"
+      className="bg-[#FAF7F2] rounded-lg border border-outline-variant/20 block w-full max-w-full min-w-0 h-auto"
+      style={{ width: "100%", maxWidth: "100%", minWidth: 0, height: "auto" }}
       preserveAspectRatio="xMidYMin meet"
     >
       {/* Key / Time / Tempo info */}
