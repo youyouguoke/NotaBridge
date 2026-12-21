@@ -16,6 +16,7 @@ import {
 } from "@/lib/music-engine/render/layout";
 import { isNote } from "@/lib/music-engine/ast/types";
 import { degreeToMidi } from "@/lib/music-engine/parser/parser";
+import { splitScoreBySourceLines } from "@/lib/music-engine/render/musicxml";
 
 export interface JianpuRendererRef {
   exportPng: () => Promise<string | null>;
@@ -26,6 +27,9 @@ export interface JianpuRendererProps {
   score: ScoreAST;
   width?: number;
   measuresPerRow?: number;
+  /** When set, each non-empty line of this notation is exactly one row.
+   *  Same split as StaffRenderer, so Compare and Staff stay in lockstep. */
+  source?: string;
   hoveredNoteId?: string | null;
   onHover?: (id: string | null) => void;
 }
@@ -38,8 +42,38 @@ function noteId(slot: NoteSlot): string | null {
   return `${item.degree}:${item.octave}:${item.accidental || ""}:${item.duration.type}:${item.duration.dotted ? 1 : 0}`;
 }
 
+/** One jianpu row per non-empty source line, using the same split as staff engraving. */
+function scoreRowsForInputLines(
+  score: ScoreAST,
+  source: string
+): { score: ScoreAST; rowGroups: number[][] } | null {
+  if (!score.measures || score.measures.length === 0) return null;
+  const lines = splitScoreBySourceLines(score, source);
+  if (lines.length === 0) return null;
+  const measures: ScoreAST["measures"] = [];
+  const rowGroups: number[][] = [];
+  let cursor = 0;
+  for (const line of lines) {
+    const group: number[] = [];
+    for (const measure of line.score.measures) {
+      group.push(cursor);
+      measures.push({ ...measure, index: cursor });
+      cursor += 1;
+    }
+    rowGroups.push(group);
+  }
+  if (rowGroups.length === 0) return null;
+  return {
+    score: {
+      ...score,
+      measures,
+    },
+    rowGroups,
+  };
+}
+
 const JianpuRenderer = forwardRef<JianpuRendererRef, JianpuRendererProps>(function JianpuRendererInner(
-  { score, width = 720, measuresPerRow, hoveredNoteId, onHover },
+  { score, width = 720, measuresPerRow, source, hoveredNoteId, onHover },
   ref
 ) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -80,7 +114,13 @@ const JianpuRenderer = forwardRef<JianpuRendererRef, JianpuRendererProps>(functi
     },
   }));
 
-  const layout = computeScoreLayout(score, width, false, measuresPerRow);
+  const lineLayout = source ? scoreRowsForInputLines(score, source) : null;
+  const layout = computeScoreLayout(
+    lineLayout?.score ?? score,
+    width,
+    false,
+    lineLayout?.rowGroups ?? measuresPerRow
+  );
   const centerY = ROW_HEIGHT / 2 - 6;
   const lyricY = centerY + 30 * STAFF_SCALE;
   const lowerDotY = centerY + 20 * STAFF_SCALE;
@@ -93,8 +133,9 @@ const JianpuRenderer = forwardRef<JianpuRendererRef, JianpuRendererProps>(functi
       ref={svgRef}
       viewBox={`0 0 ${width} ${layout.height}`}
       className="bg-[#FAF7F2] rounded-lg border border-outline-variant/20 block w-full max-w-full min-w-0 h-auto"
-      style={{ width: "100%", maxWidth: "100%", minWidth: 0, height: "auto" }}
+      style={{ width: "100%", maxWidth: "100%", minWidth: 0, height: "auto", overflow: "hidden" }}
       preserveAspectRatio="xMidYMin meet"
+      data-jianpu-rows={layout.rows.length}
     >
       {/* Key / Time / Tempo info */}
       <text
@@ -109,6 +150,9 @@ const JianpuRenderer = forwardRef<JianpuRendererRef, JianpuRendererProps>(functi
       {layout.rows.map((row, rowIndex) => (
         <g
           key={rowIndex}
+          data-testid="jianpu-row"
+          data-line-index={rowIndex}
+          data-measure-indices={row.measureIndices.join(",")}
           transform={`translate(${LEFT_MARGIN}, ${HEADER_INFO_HEIGHT + rowIndex * ROW_HEIGHT})`}
         >
           {/* Baseline running the full width of the row */}
