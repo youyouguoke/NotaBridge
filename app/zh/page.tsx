@@ -205,6 +205,113 @@ export default function HomePageZh() {
           </div>
         </section>
 
+        {/* Direct answers */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            直答：NotaBridge 是什么、给谁用
+          </h2>
+          <div className="flex flex-col gap-4 max-w-3xl text-base text-on-surface-variant leading-relaxed">
+            <p>
+              NotaBridge（谱桥）是一个免费的 notabridge app——也就是一组直接在浏览器里运行的音乐工具集合，不需要下载安装，也无需注册账号。如果你在搜索「notabridge 是什么」，一句话回答：它帮你把数字简谱变成标准五线谱，还能测歌曲速度、找调性、识别和弦、打节拍和调音。
+            </p>
+            <p>
+              它适合这些人用：想把歌本上的简谱转成五线谱的乐手与音乐老师，想扒歌、需要知道歌曲 BPM 和调性的吉他手或 DJ，以及正在学习识谱的初学者。所有音频分析都在你的浏览器本地完成，文件不上传服务器。
+            </p>
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            各工具产出清单
+          </h2>
+          <ul className="flex flex-col gap-3 max-w-3xl text-base text-on-surface-variant list-disc pl-5 leading-relaxed">
+            <li>
+              <Link href="/zh/convert" className="text-primary hover:underline">简谱转五线谱转换器</Link>：把数字简谱实时转换成五线谱，可对照查看并导出 PNG。
+            </li>
+            <li>
+              <Link href="/zh/bpm-finder" className="text-primary hover:underline">BPM 查找工具</Link>：测出歌曲速度，附置信度与半速/倍速参考。
+            </li>
+            <li>
+              <Link href="/zh/key-finder" className="text-primary hover:underline">调性查找工具</Link>：本地分析出歌曲的调、相对调与 Camelot 码。
+            </li>
+            <li>
+              <Link href="/zh/chord-finder" className="text-primary hover:underline">和弦识别工具</Link>：检测出完整的和弦进行与每段置信度。
+            </li>
+            <li>
+              <Link href="/zh/metronome" className="text-primary hover:underline">在线节拍器</Link>：按设定 BPM 发出带重音的节拍声辅助练习。
+            </li>
+            <li>
+              <Link href="/zh/tuner" className="text-primary hover:underline">在线调音器</Link>：用麦克风检测音高，显示音名与音分偏差。
+            </li>
+            <li>
+              <Link href="/zh/learn" className="text-primary hover:underline">学习中心</Link>：免费课程讲清简谱符号与五线谱的对应关系。
+            </li>
+          </ul>
+          <p className="text-sm text-on-surface-variant max-w-3xl">
+            每条都可以点进对应工具页复核；每页顶部就是工具本身，结果当场可见。
+          </p>
+        </section>
+
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            逐音对照：1 1 5 5｜6 6 5 - 的音名与节奏逐项核对
+          </h2>
+          <div className="overflow-x-auto max-w-3xl">
+            <table className="w-full text-sm bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
+              <thead>
+                <tr className="text-left border-b border-[#E5E7EB]">
+                  <th className="px-4 py-3 font-semibold text-on-surface">简谱</th>
+                  <th className="px-4 py-3 font-semibold text-on-surface">C 调音名</th>
+                  <th className="px-4 py-3 font-semibold text-on-surface">时值（4/4）</th>
+                  <th className="px-4 py-3 font-semibold text-on-surface">节奏说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { j: "1", n: "C", d: "一拍", note: "四分音符，第一拍" },
+                  { j: "1", n: "C", d: "一拍", note: "四分音符，第二拍" },
+                  { j: "5", n: "G", d: "一拍", note: "四分音符，第三拍" },
+                  { j: "5", n: "G", d: "一拍", note: "四分音符，第四拍，随后是小节线 |" },
+                  { j: "6", n: "A", d: "一拍", note: "四分音符，第一拍" },
+                  { j: "6", n: "A", d: "一拍", note: "四分音符，第二拍" },
+                  { j: "5", n: "G", d: "两拍", note: "- 表示延长一拍，5 - 合为二分音符，占满第三、四拍" },
+                ].map((row) => (
+                  <tr key={`${row.j}-${row.n}-${row.note}`} className="border-b border-[#E5E7EB]/60 last:border-b-0">
+                    <td className="px-4 py-3 font-semibold text-primary tabular-nums">{row.j}</td>
+                    <td className="px-4 py-3 text-on-surface font-medium">{row.n}</td>
+                    <td className="px-4 py-3 text-on-surface-variant">{row.d}</td>
+                    <td className="px-4 py-3 text-on-surface-variant">{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-base text-on-surface-variant max-w-3xl leading-relaxed">
+            这就是《小星星》开头一句：七个记号合计恰好两小节、每小节四拍，拍点不多不少。把这一行粘进
+            <Link href="/zh/convert" className="text-primary hover:underline">转换器</Link>
+            ，五线谱会给出完全对应的音高与节奏。
+          </p>
+        </section>
+
+        {/* CTA to converter */}
+        <section className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-xl font-semibold text-on-surface mb-1">读完直答，直接上手试</h3>
+            <p className="text-base text-on-surface-variant">
+              一键进入转换器：把简谱贴进去，选好调号、拍号和速度，在简谱与五线谱之间逐音对比，满意后导出 PNG 保存。
+            </p>
+          </div>
+          <Link
+            href="/zh/convert"
+            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2 shrink-0 self-start md:self-center"
+          >
+            打开转换器
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </Link>
+        </section>
+
         {/* How it works */}
         <section className="flex flex-col gap-6">
           <h2 className="text-3xl font-semibold text-on-surface text-center">功能介绍：简谱转五线谱</h2>
