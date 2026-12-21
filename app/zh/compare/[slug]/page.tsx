@@ -647,6 +647,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${song.titleZh || song.title} - 简谱与五线谱对照 | NotaBridge 谱桥`,
     description: `查看 ${song.titleZh || song.title} 的简谱与五线谱对照。${song.composer}，${song.key} 大调，${song.time}。`,
+    alternates: {
+      canonical: `https://notabridge.app/zh/compare/${slug}`,
+    },
   };
 }
 
