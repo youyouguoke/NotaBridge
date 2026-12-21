@@ -30,6 +30,12 @@ export interface AlignedStaffComparisonProps {
   locale?: "en" | "zh";
   width?: number;
   measuresPerRow?: number;
+  /**
+   * Converter Staff/Compare path: one jianpu row and one OSMD staff row per
+   * non-empty notation line, kept inside the caller width (no pixel minWidth
+   * that can widen the page).
+   */
+  perInputLine?: boolean;
 }
 
 export default function AlignedStaffComparison({
@@ -37,12 +43,15 @@ export default function AlignedStaffComparison({
   locale = "en",
   width: fixedWidth,
   measuresPerRow,
+  perInputLine = false,
 }: AlignedStaffComparisonProps) {
   const isZh = locale === "zh";
   const activeLyrics = isZh ? song.lyrics : (song.lyricsEn ?? song.lyrics);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [measuredWidth, setMeasuredWidth] = useState(720);
   const [hoveredNoteId, setHoveredNoteId] = useState<string | null>(null);
+  const lineBoxRef = useRef<HTMLDivElement>(null);
+  const [lineBoxWidth, setLineBoxWidth] = useState(0);
 
   useEffect(() => {
     if (fixedWidth != null) return;
@@ -60,6 +69,22 @@ export default function AlignedStaffComparison({
       if (ro) ro.disconnect();
     };
   }, [fixedWidth]);
+
+  useEffect(() => {
+    if (!perInputLine) return;
+    const el = lineBoxRef.current;
+    if (!el) return;
+    const update = () => {
+      const next = Math.floor(el.clientWidth);
+      if (next > 0) setLineBoxWidth(next);
+    };
+    update();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    if (ro) ro.observe(el);
+    return () => {
+      if (ro) ro.disconnect();
+    };
+  }, [perInputLine]);
 
   const score = useMemo(() => {
     const [numerator, denominator] = song.time.split("/").map(Number);
@@ -80,6 +105,21 @@ export default function AlignedStaffComparison({
   // /compare library path.
   const scoreWidth =
     fixedWidth != null ? Math.max(320, width) : Math.max(640, width);
+  // Converter preview: size both notations to the measured line box inside the
+  // A4 card. Never apply a pixel minWidth here — that is what let jianpu / OSMD
+  // content widen the page.
+  const notationWidth = perInputLine
+    ? lineBoxWidth > 0
+      ? lineBoxWidth
+      : Math.max(1, width)
+    : scoreWidth;
+  const notationSectionClass = perInputLine
+    ? "min-w-0 max-w-full overflow-hidden bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm"
+    : "bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm overflow-x-auto";
+  const notationFrameClass = perInputLine ? "w-full min-w-0 max-w-full overflow-hidden" : undefined;
+  const notationFrameStyle = perInputLine
+    ? { contain: "inline-size" as const, width: "100%", maxWidth: "100%", minWidth: 0 }
+    : { width: scoreWidth, minWidth: scoreWidth };
 
   // Measures per row: explicit prop first, then the song default.
   const perRow = measuresPerRow ?? song.measuresPerRow;
@@ -102,28 +142,44 @@ export default function AlignedStaffComparison({
   }, []);
 
   return (
-    <div ref={wrapperRef} className="flex flex-col gap-8">
-      <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm overflow-x-auto">
+    <div
+      ref={wrapperRef}
+      className={perInputLine ? "flex w-full min-w-0 max-w-full flex-col gap-8" : "flex flex-col gap-8"}
+      style={perInputLine ? { contain: "inline-size", maxWidth: "100%" } : undefined}
+    >
+      <section className={notationSectionClass}>
         <h2 className="text-xl font-semibold text-on-surface mb-4">
           {isZh ? "简谱" : "Numbered Notation"}
         </h2>
-        <div style={{ width: scoreWidth, minWidth: scoreWidth }}>
-          <JianpuRenderer score={score} width={scoreWidth} measuresPerRow={perRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        <div ref={lineBoxRef} className={notationFrameClass} style={notationFrameStyle}>
+          <JianpuRenderer
+            score={score}
+            width={notationWidth}
+            measuresPerRow={perRow}
+            source={perInputLine ? song.notation : undefined}
+            hoveredNoteId={hoveredNoteId}
+            onHover={handleHover}
+          />
         </div>
       </section>
 
-      <section className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm overflow-x-auto">
+      <section className={notationSectionClass}>
         <h2 className="text-xl font-semibold text-on-surface mb-4">
           {isZh ? "五线谱" : "Staff Notation"}
         </h2>
-        <div style={{ width: scoreWidth, minWidth: scoreWidth }}>
-          {/* Same engraving engine as the Staff tab: identical renderer,
-              identical width and identical row-group input (jianpuRowGroups
-              re-derives the exact groups the converter passes as inputRowGroups
-              through the measuresPerRow slot), so the Compare staff output is
-              visually identical to the Staff tab. Rows and barline positions
-              still mirror the jianpu panel above via the shared row groups. */}
-          <StaffRenderer score={score} width={scoreWidth} rowGroups={jianpuRowGroups} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+        <div className={notationFrameClass} style={notationFrameStyle}>
+          {/* Converter passes perInputLine so this is the same per-line OSMD
+              stack as the Staff tab: one instance per non-empty input line,
+              width-capped to this line box. Library pages omit the prop and
+              keep the shared row-group engraving. */}
+          <StaffRenderer
+            score={score}
+            width={notationWidth}
+            rowGroups={perInputLine ? undefined : jianpuRowGroups}
+            source={perInputLine ? song.notation : undefined}
+            hoveredNoteId={hoveredNoteId}
+            onHover={handleHover}
+          />
         </div>
       </section>
 

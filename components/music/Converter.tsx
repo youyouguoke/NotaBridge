@@ -78,7 +78,7 @@ interface ConverterProps {
 
 export default function Converter({ locale = "en" }: ConverterProps) {
   const t = locale === "zh" ? ZH_LOCALE : EN_LOCALE;
-  const [source, setSource] = useState("1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -");
+  const [source, setSource] = useState("1 1 5 5 | 6 6 5 -\n4 4 3 3 | 2 2 1 -");
   const [lyrics, setLyrics] = useState("Twin kle twin kle | lit tle star | How I won der | what you are");
   const [key, setKey] = useState<string>("C");
   const [time, setTime] = useState<string>("4/4");
@@ -280,7 +280,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
             <div className="flex items-center justify-between pt-2">
               <button
                 onClick={() => {
-                  setSource("1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -");
+                  setSource("1 1 5 5 | 6 6 5 -\n4 4 3 3 | 2 2 1 -");
                   setLyrics("Twin kle twin kle | lit tle star | How I won der | what you are");
                 }}
                 className="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors underline"
@@ -315,7 +315,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
               ))}
             </div>
 
-            <div ref={previewRef} className="flex-grow w-full min-w-0 max-w-full min-h-0 bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 aspect-[210/297] overflow-auto">
+            <div ref={previewRef} className="flex-grow w-full min-w-0 max-w-full min-h-0 bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 aspect-[210/297] overflow-auto" style={{ contain: "inline-size" }}>
               {errors.length > 0 && (
                 <div className="bg-error-container text-error rounded-lg p-3 text-sm space-y-1">
                   {errors.map((err, i) => (
@@ -329,31 +329,24 @@ export default function Converter({ locale = "en" }: ConverterProps) {
                   staffRef={view === "staff" ? staffRef : undefined}
                 />
               </div>
-              <div className="w-full min-w-0 max-w-full">
-                {/* Row-groups array passed through the measuresPerRow slot:
-                    computeScoreLayout detects arrays and uses them as the
-                    explicit line grouping. */}
+              <div className="w-full min-w-0 max-w-full overflow-hidden">
+                {/* source is the line-break authority: each non-empty input
+                    line is one jianpu row and one OSMD staff row. */}
                 {view === "numbered" && (
-                  <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} measuresPerRow={inputRowGroups as unknown as number} />
+                  <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} source={source} measuresPerRow={inputRowGroups as unknown as number} />
                 )}
                 {view === "staff" && (
-                  <StaffRenderer ref={staffRef} score={score} width={renderWidth} rowGroups={inputRowGroups} />
+                  <StaffRenderer ref={staffRef} score={score} width={renderWidth} source={source} rowGroups={inputRowGroups} />
                 )}
-                {/* The /compare-validated rendering pipeline, reused whole:
-                    one ScoreAST feeds both renderers through
-                    AlignedStaffComparison, which pins both SVGs to the same
-                    scoreWidth and the same row groups, so rows and barlines
-                    align. The row-groups array is passed through the
-                    measuresPerRow slot (number | RowGroups inside
-                    computeScoreLayout): the comparison component hands it to
-                    both renderers, so the staff engraving mirrors the jianpu
-                    rows exactly. */}
+                {/* Same per-line OSMD stack as the Staff tab. perInputLine also
+                    drops the pixel minWidth that let the comparison widen the page. */}
                 {view === "compare" && (
                   <AlignedStaffComparison
                     song={compareSong}
                     locale={locale}
                     width={renderWidth}
                     measuresPerRow={inputRowGroups as unknown as number}
+                    perInputLine
                   />
                 )}
               </div>
