@@ -189,7 +189,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
     <>
       <Header />
       <main className="flex-grow max-w-[1280px] mx-auto w-full px-4 md:px-16 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-8">
           {/* Input Panel */}
           <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-6 flex flex-col gap-6 h-full">
             <header>
@@ -315,7 +315,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
               ))}
             </div>
 
-            <div ref={previewRef} className="flex-grow bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 min-h-[300px] overflow-auto">
+            <div ref={previewRef} className="flex-grow bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 aspect-[210/297] overflow-auto">
               {errors.length > 0 && (
                 <div className="bg-error-container text-error rounded-lg p-3 text-sm space-y-1">
                   {errors.map((err, i) => (
