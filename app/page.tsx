@@ -203,6 +203,121 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Direct answer: what is NotaBridge and who it's for */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            Direct answer: what is NotaBridge and who it&apos;s for
+          </h2>
+          <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-4">
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              NotaBridge is a free, no-signup suite of browser-based music tools at notabridge.app.
+              Its flagship tool converts jianpu (numbered notation) into staff sheet music;
+              the rest of the suite detects a song&apos;s key, tempo and chords, keeps time with a
+              metronome, tunes an instrument, and teaches both notation systems. Everything runs
+              locally in your browser — no account, no installation, and your files never leave
+              your device.
+            </p>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              It is for musicians, students and teachers who read or write jianpu and want real
+              sheet music, and for anyone who wants a quick, private answer about a song&apos;s key,
+              BPM or chords. If that is you, the{" "}
+              <Link href="/convert" className="text-primary font-medium hover:underline">
+                NotaBridge app converter
+              </Link>{" "}
+              is the fastest place to start.
+            </p>
+          </div>
+        </section>
+
+        {/* Tool output list */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            Tool output list: what each tool gives you
+          </h2>
+          <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
+            <ul className="list-disc pl-5 flex flex-col gap-2 text-base text-on-surface-variant leading-relaxed">
+              <li>
+                The{" "}
+                <Link href="/convert" className="text-primary font-medium hover:underline">converter</Link>{" "}
+                turns a line of jianpu into staff notation you can compare side by side and export as a PNG.
+              </li>
+              <li>
+                The{" "}
+                <Link href="/key-finder" className="text-primary font-medium hover:underline">Key Finder</Link>{" "}
+                names a song&apos;s most likely key, with its relative key, Camelot code and a runner-up guess.
+              </li>
+              <li>
+                The{" "}
+                <Link href="/bpm-finder" className="text-primary font-medium hover:underline">BPM Finder</Link>{" "}
+                gives you a tempo reading by tap or audio analysis, with half/double-speed readings and a confidence score.
+              </li>
+              <li>
+                The{" "}
+                <Link href="/chord-finder" className="text-primary font-medium hover:underline">Chord Finder</Link>{" "}
+                lists a time-stamped chord progression with a confidence score per chord and a key estimate.
+              </li>
+              <li>
+                The{" "}
+                <Link href="/metronome" className="text-primary font-medium hover:underline">metronome</Link>{" "}
+                gives you a steady click at any tempo and time signature, with tap tempo and a visual beat flash.
+              </li>
+              <li>
+                The{" "}
+                <Link href="/tuner" className="text-primary font-medium hover:underline">tuner</Link>{" "}
+                shows the note it hears from your microphone and how many cents you are from the target pitch.
+              </li>
+              <li>
+                The{" "}
+                <Link href="/numbered-notation-to-staff-notation" className="text-primary font-medium hover:underline">numbered-notation guide</Link>{" "}
+                and the{" "}
+                <Link href="/numbered-notation-symbols" className="text-primary font-medium hover:underline">symbols reference</Link>{" "}
+                explain every jianpu mark with staff-notation equivalents and worked examples.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        {/* Note-by-note check */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            Note-by-note check of 1 1 5 5 | 6 6 5 -
+          </h2>
+          <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)]">
+            <p className="text-base text-on-surface-variant leading-relaxed mb-4">
+              In C major, 4/4, each digit resolves to a fixed pitch and rhythm. Checking line by line:
+            </p>
+            <ul className="list-disc pl-5 flex flex-col gap-2 text-base text-on-surface-variant leading-relaxed">
+              <li><strong>1 → C4, quarter note</strong> — one beat, beat 1 of bar 1.</li>
+              <li><strong>1 → C4, quarter note</strong> — one beat, beat 2 of bar 1.</li>
+              <li><strong>5 → G4, quarter note</strong> — one beat, beat 3 of bar 1.</li>
+              <li><strong>5 → G4, quarter note</strong> — one beat, beat 4 of bar 1.</li>
+              <li><strong>6 → A4, quarter note</strong> — one beat, beat 1 of bar 2.</li>
+              <li><strong>6 → A4, quarter note</strong> — one beat, beat 2 of bar 2.</li>
+              <li><strong>5 → G4, dotted half note</strong> — the dash holds G4 for the remaining three beats, filling bar 2.</li>
+            </ul>
+          </div>
+        </section>
+
+        {/* Converter CTA */}
+        <section className="bg-white rounded-2xl p-8 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col items-center text-center gap-4">
+          <h2 className="text-2xl md:text-3xl font-semibold text-on-surface">
+            Read the answers above — then try it yourself in one click
+          </h2>
+          <p className="text-base text-on-surface-variant max-w-2xl">
+            Open the converter, paste your numbered notation, set the key, time signature and
+            tempo, compare both notation systems side by side, and export the score as a PNG.
+          </p>
+          <Link
+            href="/convert"
+            className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-sm py-2 px-6 rounded-lg transition-colors inline-flex items-center gap-2"
+          >
+            Open the converter
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </Link>
+        </section>
+
         {/* FAQ */}
         <section className="flex flex-col gap-6">
           <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
