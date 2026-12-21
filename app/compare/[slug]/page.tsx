@@ -17,6 +17,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${song.title} - Numbered & Staff Notation | NotaBridge`,
     description: `See ${song.title} in numbered notation and staff notation side-by-side. ${song.composer}, ${song.key} Major, ${song.time}.`,
+    alternates: {
+      canonical: `/compare/${slug}`,
+    },
   };
 }
 
