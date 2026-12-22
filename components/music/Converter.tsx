@@ -76,6 +76,28 @@ interface ConverterProps {
   locale?: "en" | "zh";
 }
 
+// Input-box contract: a newline ends the current measure and the next line
+// starts a new bar. Normalize that into bar tokens before the shared parser
+// so a line break cannot be read as a space inside the same measure.
+function closeMeasuresOnNewlines(source: string): string {
+  const lines = source
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  if (lines.length === 0) return source;
+  if (lines.length === 1) return lines[0];
+  const parts: string[] = [];
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    parts.push(line);
+    if (index === lines.length - 1) continue;
+    const next = lines[index + 1];
+    const alreadyClosed = /\|\|?\s*$/.test(line) || /^\|\|?/.test(next);
+    if (!alreadyClosed) parts.push("|");
+  }
+  return parts.join(" ");
+}
+
 export default function Converter({ locale = "en" }: ConverterProps) {
   const t = locale === "zh" ? ZH_LOCALE : EN_LOCALE;
   const [source, setSource] = useState("1 1 5 5 | 6 6 5 -\n4 4 3 3 | 2 2 1 -");
@@ -96,7 +118,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
 
   const score: ScoreAST = useMemo(() => {
     const [numerator, denominator] = time.split("/").map(Number);
-    const result = parseJianpuWithErrors(source, {
+    const result = parseJianpuWithErrors(closeMeasuresOnNewlines(source), {
       metadata: { title: "Untitled" },
       keySignature: { tonic: key, mode: "major" },
       timeSignature: { numerator, denominator },
@@ -108,6 +130,11 @@ export default function Converter({ locale = "en" }: ConverterProps) {
       return result.score;
     }
     setErrors(result.errors);
+    // A duration overflow is a warning, not a reason to blank the page.
+    // Keep the notes the parser already recognized so jianpu and staff still draw.
+    if (result.score) {
+      return result.score;
+    }
     return {
       metadata: { title: "Untitled" },
       keySignature: { tonic: key, mode: "major" },
