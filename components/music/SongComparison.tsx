@@ -58,7 +58,7 @@ export default function SongComparison({ song, locale = "en" }: SongComparisonPr
           {isZh ? "简谱" : "Numbered Notation"}
         </h2>
         <div style={{ width: scoreWidth, minWidth: scoreWidth }}>
-          <JianpuRenderer score={score} width={scoreWidth} measuresPerRow={song.measuresPerRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+          <JianpuRenderer score={score} width={scoreWidth} measuresPerRow={song.measuresPerRow} source={song.notation} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
         </div>
       </section>
 
@@ -67,7 +67,7 @@ export default function SongComparison({ song, locale = "en" }: SongComparisonPr
           {isZh ? "五线谱" : "Staff Notation"}
         </h2>
         <div style={{ width: scoreWidth, minWidth: scoreWidth }}>
-          <StaffRenderer score={score} width={scoreWidth} measuresPerRow={song.measuresPerRow} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
+          <StaffRenderer score={score} width={scoreWidth} measuresPerRow={song.measuresPerRow} source={song.notation} hoveredNoteId={hoveredNoteId} onHover={handleHover} />
         </div>
       </section>
 
