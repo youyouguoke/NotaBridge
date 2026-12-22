@@ -245,11 +245,19 @@ export function parseJianpuWithErrors(source: string, options: ParseOptions = {}
     return { success: false, errors };
   }
 
-  const lines = source.split(/\n/).map((l) => l.trim()).filter(Boolean);
-  // Notation may span multiple lines; treat each line as a separate staff line
-  // and join them into one continuous notation stream. This lets users write
-  // multi-line songs while still pairing lyrics via options.lyrics.
-  const notationLine = lines.join(" ");
+  const lines = source.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  // A newline ends the current measure so the next line starts a new one.
+  // Do not join lines with a space: a trailing dash ("5 -") would swallow the
+  // following line into the same bar. A line that already ends on a barline
+  // has closed its measure, so we do not insert a second bar.
+  const notationLine = lines
+    .map((line, index) => {
+      if (index === lines.length - 1 || /\|$/.test(line)) {
+        return line;
+      }
+      return `${line} |`;
+    })
+    .join(" ");
   const lyricLine = options.lyrics ?? "";
 
   // Split lyrics by the same bar separators used in notation, so each measure
