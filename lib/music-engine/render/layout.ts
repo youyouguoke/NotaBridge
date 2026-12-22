@@ -51,8 +51,10 @@ export interface ScoreLayout {
 }
 
 export function noteDuration(note: NoteOrRest): number {
-  const base = durationToQuarterValue[note.duration.type];
-  return base * (note.duration.dotted ? 1.5 : 1);
+  // A missing duration must not produce NaN positions or drop the note.
+  const type = note.duration?.type;
+  const base = type ? durationToQuarterValue[type] : 1;
+  return base * (note.duration?.dotted ? 1.5 : 1);
 }
 
 export function measureDuration(notes: NoteOrRest[]): number {
@@ -69,16 +71,25 @@ export function computeScoreLayout(
   score: ScoreAST,
   width: number,
   _hasClef = false,
-  measuresPerRow: number | RowGroups = DEFAULT_MEASURES_PER_ROW
+  measuresPerRow: number | RowGroups = DEFAULT_MEASURES_PER_ROW,
+  source?: string
 ): ScoreLayout {
   const innerWidth = Math.max(1, width - LEFT_MARGIN - RIGHT_MARGIN);
-  // Explicit caller-supplied row groups take precedence: the engine lays out
-  // exactly the given grouping, measure by measure and barline by barline,
-  // and never decides line breaks on its own. Staff notation passes the
-  // jianpu rows here so both notations always share the same line breaks.
-  const rowGroups: RowGroups = Array.isArray(measuresPerRow)
-    ? measuresPerRow
-    : computeRowAssignments(score.measures.length, measuresPerRow);
+  // Single line-break algorithm. Explicit row groups are used as given.
+  // When `source` is passed, each non-empty input line is one row, in order,
+  // even if every line contains a bar line. Bar lines never collapse the
+  // score into one row or drop a line.
+  const measureCount = score.measures?.length ?? 0;
+  const fromSource =
+    typeof source === "string" && source.trim().length > 0
+      ? sourceLineRowGroups(source, measureCount)
+      : null;
+  const rowGroups: RowGroups =
+    fromSource && fromSource.length > 0
+      ? fromSource
+      : Array.isArray(measuresPerRow)
+        ? measuresPerRow
+        : computeRowAssignments(measureCount, measuresPerRow);
   // Both jianpu and staff must share the same beat grid to stay aligned.
   // The staff clef is drawn in the left margin and does not reduce the row width.
   const rowWidth = innerWidth;
@@ -100,8 +111,8 @@ export function computeScoreLayout(
   const rows: MeasureBlock[][] = rowGroups.map((measureIndices) =>
     measureIndices.map((measureIdx) => ({
       measureIndex: measureIdx,
-      notes: score.measures[measureIdx].notes,
-      duration: measureDuration(score.measures[measureIdx].notes),
+      notes: (score.measures ?? [])[measureIdx]?.notes ?? [],
+      duration: measureDuration((score.measures ?? [])[measureIdx]?.notes ?? []),
     }))
   );
 
@@ -166,4 +177,129 @@ export function computeRowAssignments(
     rows.push(row);
   }
   return rows;
+}
+
+function stripTornParens(part: string): string {
+  if (part === "|" || part === "||") return part;
+  let text = part;
+  while (text.startsWith("(") && !text.endsWith(")")) text = text.slice(1);
+  while (text.endsWith(")") && !text.startsWith("(")) text = text.slice(0, -1);
+  return text;
+}
+
+// Same bar split as the parser, so a glued bar ("1|") closes a measure
+// instead of hiding the bar and shifting every following line.
+function splitBarlines(token: string): string[] {
+  if (!token.includes("|")) return [token];
+  const parts: string[] = [];
+  let buf = "";
+  for (let i = 0; i < token.length; i++) {
+    if (token[i] !== "|") {
+      buf += token[i];
+      continue;
+    }
+    if (buf) {
+      parts.push(buf);
+      buf = "";
+    }
+    let bars = "|";
+    while (i + 1 < token.length && token[i + 1] === "|") {
+      bars += "|";
+      i += 1;
+    }
+    let k = 0;
+    while (k < bars.length) {
+      if (k + 1 < bars.length) {
+        parts.push("||");
+        k += 2;
+      } else {
+        parts.push("|");
+        k += 1;
+      }
+    }
+  }
+  if (buf) parts.push(buf);
+  return parts.map(stripTornParens).filter((part) => part.length > 0);
+}
+
+/** Non-empty source lines, matching the parser's trim + filter. */
+export function nonEmptySourceLines(source: string): string[] {
+  return (source ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
+function measuresInSourceLine(line: string): number {
+  let count = 0;
+  let open = false;
+  for (const raw of line.split(/\s+/)) {
+    const token = raw.trim();
+    if (!token) continue;
+    for (const part of splitBarlines(token)) {
+      if (part === "|" || part === "||") {
+        count += 1;
+        open = false;
+      } else if (part.length > 0) {
+        open = true;
+      }
+    }
+  }
+  if (open) count += 1;
+  return count;
+}
+
+function assignMeasureIndices(counts: number[], measureCount: number): number[][] {
+  if (counts.length === 0) return [];
+  const adjusted = counts.map((count) => (count > 0 ? count : 0));
+  const total = adjusted.reduce((sum, count) => sum + count, 0);
+  if (total > measureCount) {
+    let extra = total - measureCount;
+    for (let i = adjusted.length - 1; i >= 0 && extra > 0; i--) {
+      const drop = Math.min(adjusted[i], extra);
+      adjusted[i] -= drop;
+      extra -= drop;
+    }
+  } else if (total < measureCount) {
+    adjusted[adjusted.length - 1] += measureCount - total;
+  }
+  const groups: number[][] = [];
+  let cursor = 0;
+  for (const count of adjusted) {
+    const group: number[] = [];
+    for (let i = 0; i < count && cursor < measureCount; i++) {
+      group.push(cursor);
+      cursor += 1;
+    }
+    groups.push(group);
+  }
+  while (groups.length > 0 && cursor < measureCount) {
+    groups[groups.length - 1].push(cursor);
+    cursor += 1;
+  }
+  return groups;
+}
+
+/**
+ * The only line-break algorithm for jianpu, staff, and compare. One group per
+ * non-empty source line, in order. Empty lines are ignored. Every parser
+ * measure is kept; a bar line only chooses which line owns it.
+ */
+export function sourceLineRowGroups(source: string, measureCount: number): RowGroups {
+  const lines = nonEmptySourceLines(source);
+  if (lines.length === 0) return [];
+  return assignMeasureIndices(
+    lines.map(measuresInSourceLine),
+    Math.max(0, measureCount || 0)
+  );
+}
+
+/** Layout with one row per non-empty input line. Same groups as MusicXML. */
+export function computeSourceLineLayout(
+  score: ScoreAST,
+  source: string,
+  width: number,
+  hasClef = false
+): ScoreLayout {
+  return computeScoreLayout(score, width, hasClef, DEFAULT_MEASURES_PER_ROW, source);
 }

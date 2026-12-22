@@ -23,8 +23,11 @@ export interface AlignedStaffRendererProps {
   width?: number;
   measuresPerRow?: number;
   /** Explicit measure-to-row groups copied verbatim from the jianpu layout.
-   *  When supplied it is the only line-breaking input. */
+   *  Used when `source` is omitted. */
   rowGroups?: number[][];
+  /** Notation text. One staff row per non-empty line, same engine as jianpu.
+   *  Bar lines and duration do not clear the staff. */
+  source?: string;
   hoveredNoteId?: string | null;
   onHover?: (id: string | null) => void;
 }
@@ -86,7 +89,7 @@ function keySignatureAccidentals(tonic: string): { step: string; y: number }[] {
 
 const AlignedStaffRenderer = forwardRef<AlignedStaffRendererRef, AlignedStaffRendererProps>(
   function AlignedStaffRendererInner(
-    { score, width = 720, measuresPerRow, rowGroups, hoveredNoteId: _hoveredNoteId, onHover },
+    { score, width = 720, measuresPerRow, rowGroups, source, hoveredNoteId: _hoveredNoteId, onHover },
     ref
   ) {
     const svgRef = useRef<SVGSVGElement>(null);
@@ -127,23 +130,38 @@ const AlignedStaffRenderer = forwardRef<AlignedStaffRendererRef, AlignedStaffRen
       },
     }));
 
-    const empty = !score.measures || score.measures.length === 0;
+    const sourceLines = useMemo(() => {
+      if (typeof source !== "string") return [] as string[];
+      return source
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+    }, [source]);
+    const hasMeasures = Boolean(score.measures && score.measures.length > 0);
+    const drawable = hasMeasures || sourceLines.length > 0;
 
     // Shared layout engine: the same computeScoreLayout the jianpu panel uses,
     // so measure widths, slot x positions and row grouping are pixel-identical.
+    // When source is set, each non-empty line is one row even if it contains |.
     const layout = useMemo(() => {
-      if (empty) return null;
+      if (!drawable) return null;
       const perRow = Math.max(1, Math.floor(measuresPerRow || DEFAULT_MEASURES_PER_ROW));
-      return computeScoreLayout(score, width, false, rowGroups ?? perRow);
-    }, [score, width, measuresPerRow, rowGroups, empty]);
+      return computeScoreLayout(
+        score,
+        Math.max(1, width),
+        false,
+        rowGroups ?? perRow,
+        sourceLines.length > 0 ? source : undefined
+      );
+    }, [score, width, measuresPerRow, rowGroups, source, sourceLines, drawable]);
 
-    const svgHeight = layout ? layout.rows.length * STAFF_ROW_HEIGHT + TOP_PAD : TOP_PAD;
-    const fifths = KEY_FIFTHS[score.keySignature.tonic] ?? 0;
+    const svgHeight = layout && layout.rows.length > 0 ? layout.rows.length * STAFF_ROW_HEIGHT + TOP_PAD : STAFF_ROW_HEIGHT + TOP_PAD;
+    const fifths = KEY_FIFTHS[score.keySignature?.tonic ?? "C"] ?? 0;
 
-    if (empty || !layout) {
+    if (!drawable || !layout || layout.rows.length === 0) {
       return (
         <div
-          style={{ width: "100%", maxWidth: width }}
+          style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}
           className="bg-white rounded-lg border border-outline-variant/20"
           data-testid="staff-aligned"
         />
@@ -153,10 +171,11 @@ const AlignedStaffRenderer = forwardRef<AlignedStaffRendererRef, AlignedStaffRen
     return (
       <svg
         ref={svgRef}
-        width={width}
+        width={Math.max(1, width)}
         height={svgHeight}
-        viewBox={`0 0 ${width} ${svgHeight}`}
-        className="bg-white rounded-lg border border-outline-variant/20 w-full h-auto block"
+        viewBox={`0 0 ${Math.max(1, width)} ${svgHeight}`}
+        className="bg-white rounded-lg border border-outline-variant/20 block w-full max-w-full min-w-0"
+        style={{ width: "100%", maxWidth: "100%", minWidth: 0, height: svgHeight, minHeight: 96, display: "block", background: "#ffffff" }}
         preserveAspectRatio="xMidYMin meet"
         data-testid="staff-aligned"
       >
@@ -166,18 +185,21 @@ const AlignedStaffRenderer = forwardRef<AlignedStaffRendererRef, AlignedStaffRen
             transform={`translate(${LEFT_MARGIN}, ${TOP_PAD + rowIndex * STAFF_ROW_HEIGHT})`}
           >
             {/* Five staff lines across the full row width (same width as the
-                jianpu row baseline) */}
-            {[0, 1, 2, 3, 4].map((i) => (
-              <line
-                key={`line-${i}`}
-                x1={0}
-                y1={STAFF_TOP_IN_ROW + i * SPACE}
-                x2={row.width}
-                y2={STAFF_TOP_IN_ROW + i * SPACE}
-                stroke="#1F2937"
-                strokeWidth={1}
-              />
-            ))}
+                jianpu row baseline). Always present, even when a measure is
+                empty or the line is only bar lines. */}
+            <g data-testid="staff-lines">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <line
+                  key={`line-${i}`}
+                  x1={0}
+                  y1={STAFF_TOP_IN_ROW + i * SPACE}
+                  x2={Math.max(row.width, 1)}
+                  y2={STAFF_TOP_IN_ROW + i * SPACE}
+                  stroke="#1F2937"
+                  strokeWidth={1.5}
+                />
+              ))}
+            </g>
 
             {/* Stylized G-clef inside the left margin (no x-shift of the grid) */}
             <text
@@ -272,7 +294,7 @@ function StaffNote({ slot, x, centerY, lyricY, keyTonic, keyMode, onHover }: Sta
   if (!isNote(slot.item)) {
     // Rest: whole/half hangs or sits on the middle line; shorter rests get a
     // small squiggle placeholder.
-    const type = slot.item.duration.type;
+    const type = slot.item.duration?.type;
     if (type === "whole") {
       return <rect x={x - 8} y={centerY - SPACE - 5} width={16} height={5} className="fill-on-surface" />;
     }
@@ -290,17 +312,23 @@ function StaffNote({ slot, x, centerY, lyricY, keyTonic, keyMode, onHover }: Sta
   }
 
   const note = slot.item;
-  const { diatonic } = pitchToDiatonic(note, keyTonic, keyMode);
+  let diatonic = E4_DIATONIC;
+  try {
+    const resolved = pitchToDiatonic(note, keyTonic, keyMode).diatonic;
+    if (Number.isFinite(resolved)) diatonic = resolved;
+  } catch {
+    diatonic = E4_DIATONIC;
+  }
   const y = centerY + (E4_DIATONIC - diatonic) * HALF_SPACE;
-  const isWhole = note.duration.type === "whole";
-  const isHalf = note.duration.type === "half";
-  const isEighth = note.duration.type === "eighth";
-  const isSixteenth = note.duration.type === "sixteenth";
+  const isWhole = note.duration?.type === "whole";
+  const isHalf = note.duration?.type === "half";
+  const isEighth = note.duration?.type === "eighth";
+  const isSixteenth = note.duration?.type === "sixteenth";
   const stemUp = y > centerY;
   const stemX = x + 6;
   const stemY2 = stemUp ? y - 3.2 * SPACE : y + 3.2 * SPACE;
   const noteId = isNote(note)
-    ? `${note.degree}:${note.octave}:${note.accidental || ""}:${note.duration.type}:${note.duration.dotted ? 1 : 0}`
+    ? `${note.degree}:${note.octave}:${note.accidental || ""}:${note.duration?.type ?? "quarter"}:${note.duration?.dotted ? 1 : 0}`
     : null;
   const handleEnter = () => noteId && onHover?.(noteId);
   const handleLeave = () => onHover?.(null);
@@ -346,7 +374,7 @@ function StaffNote({ slot, x, centerY, lyricY, keyTonic, keyMode, onHover }: Sta
       )}
 
       {/* Augmentation dot */}
-      {note.duration.dotted && <circle cx={x + 12} cy={y - HALF_SPACE} r={2} className="fill-on-surface" />}
+      {note.duration?.dotted && <circle cx={x + 12} cy={y - HALF_SPACE} r={2} className="fill-on-surface" />}
 
       {/* Ledger lines for notes outside the staff */}
       {(() => {

@@ -84,7 +84,7 @@ function parseNote(token: string, errors: string[]): Note | Rest {
   }
 
   if (workingToken.startsWith("0")) {
-    const tail = workingToken.slice(1);
+    const tail = workingToken.slice(1).replace(/\|+$/g, "");
     const { duration, consumed } = parseDuration(tail);
     if (consumed !== tail.length) {
       errors.push(`无法识别的休止符 "${workingToken}"`);
@@ -120,7 +120,7 @@ function parseNote(token: string, errors: string[]): Note | Rest {
     pos += 1;
   }
 
-  const tail = workingToken.slice(pos);
+  const tail = workingToken.slice(pos).replace(/\|+$/g, "");
   const { duration, consumed } = parseDuration(tail);
   if (consumed !== tail.length) {
     errors.push(`无法识别的节奏标记 "${workingToken}"`);
@@ -135,15 +135,63 @@ function parseNote(token: string, errors: string[]): Note | Rest {
   };
 }
 
+function stripTornParens(part: string): string {
+  if (part === "|" || part === "||") return part;
+  let text = part;
+  while (text.startsWith("(") && !text.endsWith(")")) text = text.slice(1);
+  while (text.endsWith(")") && !text.startsWith("(")) text = text.slice(0, -1);
+  return text;
+}
+
+// `|` is a barline token only. Split it off before dash-collapse so a glued
+// bar ("1 -|" / "1-|") cannot hide duration dashes or swallow the next note.
+// `||` stays one double-bar boundary. Parens torn open by that split are
+// removed so the pitch text remains a note.
+function splitBarlines(token: string): string[] {
+  if (!token.includes("|")) return [token];
+  const parts: string[] = [];
+  let buf = "";
+  for (let i = 0; i < token.length; i++) {
+    if (token[i] !== "|") {
+      buf += token[i];
+      continue;
+    }
+    if (buf) {
+      parts.push(buf);
+      buf = "";
+    }
+    let bars = "|";
+    while (i + 1 < token.length && token[i + 1] === "|") {
+      bars += "|";
+      i += 1;
+    }
+    let k = 0;
+    while (k < bars.length) {
+      if (k + 1 < bars.length) {
+        parts.push("||");
+        k += 2;
+      } else {
+        parts.push("|");
+        k += 1;
+      }
+    }
+  }
+  if (buf) parts.push(buf);
+  return parts.map(stripTornParens).filter((part) => part.length > 0);
+}
+
 function tokenize(source: string): string[] {
-  const raw = source
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter(Boolean);
+  const raw: string[] = [];
+  for (const token of source.split(/\s+/)) {
+    const trimmed = token.trim();
+    if (!trimmed) continue;
+    for (const part of splitBarlines(trimmed)) raw.push(part);
+  }
 
   // Collapse standalone "-" / "--" tokens into the preceding note or rest so
   // that "5 -" becomes "5-" (half note) and "5 - -" / "5 - - -" become whole
-  // notes. parseDuration will consume all leading dashes correctly.
+  // notes. parseDuration will consume all leading dashes correctly. Barlines
+  // are already separate tokens, so they cannot block this attachment.
   const collapsed: string[] = [];
   for (const token of raw) {
     if (/^-+$/.test(token) && collapsed.length > 0) {
@@ -246,18 +294,9 @@ export function parseJianpuWithErrors(source: string, options: ParseOptions = {}
   }
 
   const lines = source.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  // A newline ends the current measure so the next line starts a new one.
-  // Do not join lines with a space: a trailing dash ("5 -") would swallow the
-  // following line into the same bar. A line that already ends on a barline
-  // has closed its measure, so we do not insert a second bar.
-  const notationLine = lines
-    .map((line, index) => {
-      if (index === lines.length - 1 || /\|$/.test(line)) {
-        return line;
-      }
-      return `${line} |`;
-    })
-    .join(" ");
+  // Keep each non-empty line as its own sequence. Do not flatten lines into
+  // one string: a newline already ends the open measure, and joining is what
+  // let a trailing duration dash stick to a bar and get dropped.
   const lyricLine = options.lyrics ?? "";
 
   // Split lyrics by the same bar separators used in notation, so each measure
@@ -272,45 +311,57 @@ export function parseJianpuWithErrors(source: string, options: ParseOptions = {}
         .filter(Boolean)
     );
 
-  const tokens = tokenize(notationLine);
   const measures: Measure[] = [];
-  let current: NoteOrRest[] = [];
   let measureIndex = 0;
-  let lyricIndexInMeasure = 0;
-  let skipNextLyric = false;
 
-  for (const token of tokens) {
-    if (token === "|" || token === "||") {
-      measures.push({ index: measureIndex, notes: current });
+  for (const line of lines) {
+    const tokens = tokenize(line);
+    let current: NoteOrRest[] = [];
+    let lyricIndexInMeasure = 0;
+    let skipNextLyric = false;
+
+    const closeMeasure = () => {
+      // A bar line or newline is only a boundary. Copy the notes with their
+      // durations; never clear, zero, or drop them because a bar was seen.
+      measures.push({
+        index: measureIndex,
+        notes: current.map((item) => ({ ...item, duration: { ...item.duration } })),
+      });
       measureIndex += 1;
       current = [];
       lyricIndexInMeasure = 0;
       skipNextLyric = false;
-      continue;
-    }
+    };
 
-    const parsed = parseNote(token, errors);
-    if ("degree" in parsed && parsed.degree >= 1 && parsed.degree <= 7) {
-      const measureLyrics = lyricsByMeasure[measureIndex] ?? [];
-      if (!skipNextLyric) {
-        while (
-          lyricIndexInMeasure < measureLyrics.length &&
-          measureLyrics[lyricIndexInMeasure] === "-"
-        ) {
-          lyricIndexInMeasure += 1;
-        }
-        if (lyricIndexInMeasure < measureLyrics.length) {
-          parsed.lyric = measureLyrics[lyricIndexInMeasure];
-          lyricIndexInMeasure += 1;
-        }
+    for (const token of tokens) {
+      if (token === "|" || token === "||") {
+        closeMeasure();
+        continue;
       }
-      skipNextLyric = parsed.slur ?? false;
-    }
-    current.push(parsed);
-  }
 
-  if (current.length > 0) {
-    measures.push({ index: measureIndex, notes: current });
+      const parsed = parseNote(token, errors);
+      if ("degree" in parsed && parsed.degree >= 1 && parsed.degree <= 7) {
+        const measureLyrics = lyricsByMeasure[measureIndex] ?? [];
+        if (!skipNextLyric) {
+          while (
+            lyricIndexInMeasure < measureLyrics.length &&
+            measureLyrics[lyricIndexInMeasure] === "-"
+          ) {
+            lyricIndexInMeasure += 1;
+          }
+          if (lyricIndexInMeasure < measureLyrics.length) {
+            parsed.lyric = measureLyrics[lyricIndexInMeasure];
+            lyricIndexInMeasure += 1;
+          }
+        }
+        skipNextLyric = parsed.slur ?? false;
+      }
+      current.push(parsed);
+    }
+
+    if (current.length > 0) {
+      closeMeasure();
+    }
   }
 
   const [numerator, denominator] = options.timeSignature

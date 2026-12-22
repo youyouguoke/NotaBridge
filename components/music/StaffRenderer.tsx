@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useImperativeHandle, forwardRef } from "react";
-import { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
+import { useMemo, useRef, useImperativeHandle, forwardRef, Component, type ReactNode } from "react";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
-import { generateMusicXML, lineMusicXMLDocuments } from "@/lib/music-engine/render/musicxml";
 import {
-  computeScoreLayout,
+  computeRowAssignments,
   DEFAULT_MEASURES_PER_ROW,
-  LEFT_MARGIN,
-  RIGHT_MARGIN,
+  nonEmptySourceLines,
 } from "@/lib/music-engine/render/layout";
+import { splitScoreBySourceLines } from "@/lib/music-engine/render/musicxml";
+import AlignedStaffRenderer, { AlignedStaffRendererRef } from "@/components/music/AlignedStaffRenderer";
 
 export interface StaffRendererRef {
   exportPng: () => Promise<string | null>;
@@ -19,29 +18,26 @@ export interface StaffRendererProps {
   score: ScoreAST;
   width?: number;
   measuresPerRow?: number;
-  /** Explicit measure-to-row groups. Used only when `source` is omitted
-   *  (library / static examples). Converter passes `source` so each non-empty
-   *  input line is its own engraving and OSMD cannot reflow the line. */
+  /** Library fallback only. Converter and compare pass `source`, which is the line-break authority. */
   rowGroups?: number[][];
-  /** Notation textarea text. When set, one OpenSheetMusicDisplay instance is
-   *  engraved per non-empty line and stacked to match the jianpu row count. */
+  /** Notation textarea / song text. One staff row per non-empty line. */
   source?: string;
   hoveredNoteId?: string | null;
   onHover?: (id: string | null) => void;
 }
 
-// OSMD engraves with the Bravura glyphs bundled in VexFlow. Do not fetch
-// /fonts/Bravura.woff2 — it is not published and surfaces a console 404.
+// Visible staff comes from the shared line-aligned layout (the same engine as
+// jianpu), not OpenSheetMusicDisplay. OSMD left this region blank when a line
+// contained bar lines: it reflowed into an extremely wide system and the
+// scaled SVG collapsed. Duration overflow must not clear the row either.
 
-interface StaffRowModel {
+interface StaffSlice {
   key: string;
-  xml: string;
-  measureCount: number;
   lineIndex: number;
-  measureIndices: string;
   sourceLine: string;
+  measureIndices: string;
   noteCount: number;
-  singleSystem: boolean;
+  score: ScoreAST;
 }
 
 interface LoadedSvg {
@@ -51,78 +47,132 @@ interface LoadedSvg {
   height: number;
 }
 
-function lockRowBox(el: HTMLElement) {
-  el.style.width = "100%";
-  el.style.maxWidth = "100%";
-  el.style.minWidth = "0";
-  el.style.overflow = "hidden";
-  el.style.contain = "inline-size";
+function ensureDrawable(score: ScoreAST): ScoreAST {
+  if (score.measures && score.measures.length > 0) return score;
+  return {
+    ...score,
+    measures: [{ index: 0, notes: [] }] as ScoreAST["measures"],
+  };
 }
 
-function fitSvg(container: HTMLElement) {
-  lockRowBox(container);
-  container.querySelectorAll("svg, div").forEach((node) => {
-    if (node instanceof SVGSVGElement) {
-      node.setAttribute("preserveAspectRatio", "xMinYMin meet");
-      node.setAttribute("width", "100%");
-      node.removeAttribute("height");
-      node.style.width = "100%";
-      node.style.maxWidth = "100%";
-      node.style.minWidth = "0";
-      node.style.height = "auto";
-      node.style.display = "block";
-      node.style.overflow = "hidden";
-      return;
+function noteCountOf(score: ScoreAST): number {
+  return (score.measures ?? []).reduce((sum, measure) => sum + (measure.notes?.length ?? 0), 0);
+}
+
+function buildSlices(
+  score: ScoreAST,
+  source: string | undefined,
+  rowGroups: number[][] | undefined,
+  measuresPerRow: number | undefined
+): StaffSlice[] {
+  const measureCount = score.measures?.length ?? 0;
+  const lines = typeof source === "string" ? nonEmptySourceLines(source) : [];
+  // Same split JianpuRenderer uses, so non-empty input lines, jianpu rows,
+  // and staff rows stay equal. A bar line only chooses the row; it does not
+  // drop the staff.
+  if (lines.length > 0 && measureCount > 0) {
+    try {
+      const split = splitScoreBySourceLines(score, source ?? "");
+      if (split.length > 0) {
+        return split.map((line) => ({
+          key: `line-${line.lineIndex}`,
+          lineIndex: line.lineIndex,
+          sourceLine: line.sourceLine,
+          measureIndices: line.measureIndices.join(","),
+          noteCount: noteCountOf(line.score),
+          score: ensureDrawable(line.score),
+        }));
+      }
+    } catch {
+      // Splitter failed; still emit one visible staff per input line.
     }
-    if (node instanceof HTMLElement) {
-      node.style.maxWidth = "100%";
-      node.style.minWidth = "0";
-      node.style.overflow = "hidden";
-    }
+    return lines.map((sourceLine, lineIndex) => ({
+      key: `line-${lineIndex}`,
+      lineIndex,
+      sourceLine,
+      measureIndices: lineIndex === 0 ? (score.measures ?? []).map((_, index) => index).join(",") : "",
+      noteCount: lineIndex === 0 ? noteCountOf(score) : 0,
+      score: ensureDrawable(lineIndex === 0 ? score : { ...score, measures: [] }),
+    }));
+  }
+  if (measureCount === 0) return [];
+  const groups =
+    rowGroups && rowGroups.length > 0
+      ? rowGroups
+      : computeRowAssignments(measureCount, measuresPerRow || DEFAULT_MEASURES_PER_ROW);
+  if (groups.length === 0) {
+    return [
+      {
+        key: "score",
+        lineIndex: 0,
+        sourceLine: "",
+        measureIndices: (score.measures ?? []).map((_, index) => index).join(","),
+        noteCount: noteCountOf(score),
+        score: ensureDrawable(score),
+      },
+    ];
+  }
+  return groups.map((indices, lineIndex) => {
+    const rowMeasures = indices
+      .filter((index) => index >= 0 && index < measureCount)
+      .map((index, i) => ({ ...score.measures[index], index: i }));
+    return {
+      key: `row-${lineIndex}`,
+      lineIndex,
+      sourceLine: "",
+      measureIndices: indices.join(","),
+      noteCount: rowMeasures.reduce((sum, measure) => sum + (measure.notes?.length ?? 0), 0),
+      score: ensureDrawable({ ...score, measures: rowMeasures }),
+    };
   });
 }
 
-function countSystems(osmd: OpenSheetMusicDisplay, container: HTMLElement): number {
-  const sheet = osmd as unknown as {
-    GraphicSheet?: { MusicPages?: Array<{ MusicSystems?: unknown[] }> };
-    graphic?: { MusicPages?: Array<{ MusicSystems?: unknown[] }> };
-  };
-  const pages = sheet.GraphicSheet?.MusicPages ?? sheet.graphic?.MusicPages;
-  const fromModel = pages?.[0]?.MusicSystems?.length;
-  if (typeof fromModel === "number" && fromModel > 0) return fromModel;
-  const marked = container.querySelectorAll("[data-osmd-system], g.vf-system, g.osmd-system").length;
-  return marked > 0 ? marked : 1;
+function VisibleStaffFallback() {
+  const top = 32;
+  const space = 11;
+  const height = 120;
+  return (
+    <svg
+      viewBox={`0 0 720 ${height}`}
+      width="100%"
+      height={height}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label="Staff notation"
+      data-testid="staff-lines"
+    >
+      <text x={28} y={top + 3.4 * space} textAnchor="middle" fontSize={34} fontFamily="serif" fill="#1F2937">
+        𝄞
+      </text>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <line
+          key={i}
+          x1={16}
+          x2={704}
+          y1={top + i * space}
+          y2={top + i * space}
+          stroke="#1F2937"
+          strokeWidth={1.5}
+        />
+      ))}
+    </svg>
+  );
 }
 
-function applyStaffRules(
-  osmd: OpenSheetMusicDisplay,
-  pageWidth: number,
-  singleSystem: boolean,
-  measureCount: number
-) {
-  const rules = osmd.EngravingRules as unknown as Record<string, unknown>;
-  // PageWidth is pixels. A too-small value wraps every measure into its own system.
-  rules.PageWidth = pageWidth;
-  if (singleSystem) {
-    // One input line must stay one system. MusicXML new-system hints were
-    // ignored before; these rules plus the width retry are what stop the extra row.
-    rules.RenderSingleHorizontalStaffline = true;
-    rules.RenderXMeasuresPerLineAkaSystem = Math.max(1, measureCount);
-    rules.NewSystemAtXMLNewSystemAttribute = false;
-    rules.NewPageAtXMLNewPageAttribute = false;
-    rules.StretchLastSystemLine = true;
-    rules.MinMeasureWidth = 1;
+class StaffRowBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
   }
-  osmd.EngravingRules.PageLeftMargin = LEFT_MARGIN / 10;
-  osmd.EngravingRules.PageRightMargin = RIGHT_MARGIN / 10;
-  osmd.EngravingRules.SystemLeftMargin = 0;
-  osmd.EngravingRules.SystemRightMargin = 0;
-  osmd.EngravingRules.PageTopMargin = 0;
-  osmd.EngravingRules.PageBottomMargin = 0;
-  osmd.EngravingRules.TitleTopDistance = 0;
-  osmd.EngravingRules.TitleBottomDistance = 0;
-  osmd.EngravingRules.LyricsHeight = 3;
-  osmd.EngravingRules.BetweenStaffDistance = 3.5;
+
+  render() {
+    if (this.state.failed) return this.props.fallback;
+    return this.props.children;
+  }
 }
 
 function loadSvgImage(svg: SVGSVGElement): Promise<LoadedSvg | null> {
@@ -148,51 +198,17 @@ function loadSvgImage(svg: SVGSVGElement): Promise<LoadedSvg | null> {
   });
 }
 
-async function engraveRow(
-  el: HTMLElement,
-  xml: string,
-  pageWidth: number,
-  singleSystem: boolean,
-  measureCount: number,
-  isCancelled: () => boolean
-) {
-  lockRowBox(el);
-  el.innerHTML = "";
-  const osmd = new OpenSheetMusicDisplay(el, {
-    backend: "svg",
-    disableCursor: true,
-    drawingParameters: "default",
-    autoResize: false,
-    pageBackgroundColor: "#FFFFFF",
-    drawTitle: false,
-    drawPartNames: false,
-    pageFormat: "Endless",
-  });
-  applyStaffRules(osmd, pageWidth, singleSystem, measureCount);
-  await osmd.load(xml);
-  if (isCancelled()) return;
-  osmd.render();
-  if (singleSystem && countSystems(osmd, el) > 1) {
-    applyStaffRules(osmd, Math.max(pageWidth * 4, measureCount * 480, 4000), true, measureCount);
-    if (isCancelled()) return;
-    osmd.render();
-  }
-  if (singleSystem && countSystems(osmd, el) > 1) {
-    applyStaffRules(osmd, Math.max(measureCount * 960, 20000), true, measureCount);
-    if (isCancelled()) return;
-    osmd.render();
-  }
-  lockRowBox(el);
-  fitSvg(el);
-  el.setAttribute("data-systems", String(countSystems(osmd, el)));
-}
-
 const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function StaffRendererInner(
-  { score, width = 720, measuresPerRow, rowGroups, source, hoveredNoteId: _hoveredNoteId, onHover: _onHover },
+  { score, width = 720, measuresPerRow, rowGroups, source, hoveredNoteId, onHover },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const drawWidth = width;
+  const alignedRefs = useRef<Array<AlignedStaffRendererRef | null>>([]);
+
+  const slices = useMemo(
+    () => buildSlices(score, source, rowGroups, measuresPerRow),
+    [score, source, rowGroups, measuresPerRow]
+  );
 
   useImperativeHandle(ref, () => ({
     exportPng: async () => {
@@ -232,101 +248,41 @@ const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(function 
     },
   }));
 
-  const rows = useMemo<StaffRowModel[]>(() => {
-    if (!score.measures || score.measures.length === 0) return [];
-    if (source != null) {
-      const docs = lineMusicXMLDocuments(score, source);
-      if (docs.length > 0) {
-        return docs.map((doc) => ({
-          key: `line-${doc.lineIndex}`,
-          xml: doc.musicXml,
-          measureCount: doc.score.measures.length,
-          lineIndex: doc.lineIndex,
-          measureIndices: doc.measureIndices.join(","),
-          sourceLine: doc.sourceLine,
-          noteCount: doc.score.measures.reduce((sum, measure) => sum + measure.notes.length, 0),
-          singleSystem: true,
-        }));
-      }
-    }
-    const perRow = Math.max(1, Math.floor(measuresPerRow || DEFAULT_MEASURES_PER_ROW));
-    const layout = computeScoreLayout(score, drawWidth, false, rowGroups ?? perRow);
-    const rowAssignments = layout.rows.map((row) => row.measureIndices);
-    const widths = layout.rows.flatMap((row) => row.measures.map((measure) => measure.width));
-    return [
-      {
-        key: "score",
-        xml: generateMusicXML(score, widths, rowAssignments),
-        measureCount: score.measures.length,
-        lineIndex: 0,
-        measureIndices: score.measures.map((_, index) => index).join(","),
-        sourceLine: "",
-        noteCount: score.measures.reduce((sum, measure) => sum + measure.notes.length, 0),
-        singleSystem: false,
-      },
-    ];
-  }, [score, source, drawWidth, measuresPerRow, rowGroups]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    let cancelled = false;
-    const isCancelled = () => cancelled;
-    const nodes = Array.from(container.querySelectorAll<HTMLDivElement>("[data-staff-row]"));
-    nodes.forEach((node) => {
-      node.innerHTML = "";
-    });
-
-    const render = async () => {
-      for (let i = 0; i < rows.length; i++) {
-        if (cancelled) return;
-        const el = nodes[i];
-        if (!el) continue;
-        const row = rows[i];
-        try {
-          await engraveRow(
-            el,
-            row.xml,
-            drawWidth,
-            row.singleSystem,
-            Math.max(1, row.measureCount),
-            isCancelled
-          );
-        } catch {
-          // Invalid notation must not surface console noise from OSMD.
-        }
-      }
-    };
-    void render();
-
-    return () => {
-      cancelled = true;
-      nodes.forEach((node) => {
-        node.innerHTML = "";
-      });
-    };
-  }, [rows, drawWidth]);
-
   return (
     <div
       ref={containerRef}
-      style={{ width: "100%", maxWidth: "100%", minWidth: 0, contain: "inline-size" }}
+      style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: slices.length > 0 ? 96 : 0, contain: "inline-size" }}
       className="bg-white rounded-lg border border-outline-variant/20 w-full min-w-0 max-w-full overflow-hidden"
       data-testid="staff-osmd"
-      data-staff-rows={rows.length}
+      data-staff-rows={slices.length}
     >
       <div className="flex w-full min-w-0 max-w-full flex-col gap-1">
-        {rows.map((row) => (
+        {slices.map((slice, index) => (
           <div
-            key={row.key}
+            key={slice.key}
             data-testid="staff-row"
-            data-staff-row={row.lineIndex}
-            data-measure-indices={row.measureIndices}
-            data-source-line={row.sourceLine}
-            data-note-count={row.noteCount}
-            className="w-full min-w-0 max-w-full overflow-hidden"
-            style={{ width: "100%", maxWidth: "100%", minWidth: 0, contain: "inline-size" }}
-          />
+            data-staff-row={slice.lineIndex}
+            data-line-index={slice.lineIndex}
+            data-measure-indices={slice.measureIndices}
+            data-source-line={slice.sourceLine}
+            data-note-count={slice.noteCount}
+            data-systems="1"
+            className="w-full min-w-0 max-w-full"
+            style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: 96 }}
+          >
+            <StaffRowBoundary fallback={<VisibleStaffFallback />}>
+              <AlignedStaffRenderer
+                ref={(node) => {
+                  alignedRefs.current[index] = node;
+                }}
+                score={slice.score}
+                width={Math.max(1, width)}
+                measuresPerRow={Math.max(1, slice.score.measures.length)}
+                hoveredNoteId={hoveredNoteId}
+                onHover={onHover}
+              />
+            </StaffRowBoundary>
+          </div>
         ))}
       </div>
     </div>

@@ -6,12 +6,15 @@ import {
   DurationType,
   KeySignature,
   TimeSignature,
+  durationToQuarterValue,
 } from "@/lib/music-engine/ast/types";
 import { degreeToMidi, PITCH_NAMES_SHARP } from "@/lib/music-engine/parser/parser";
 import {
   computeRowAssignments,
   DEFAULT_MEASURES_PER_ROW,
   STAFF_PX_PER_TENTH,
+  nonEmptySourceLines,
+  sourceLineRowGroups,
 } from "@/lib/music-engine/render/layout";
 
 // MusicXML <measure width> is expressed in tenths of a staff space, and OSMD
@@ -82,24 +85,37 @@ export type RowAssignments = number[][];
  * the jianpu SVG. When omitted, the original computeRowAssignments-based
  * behavior is preserved.
  *
- * Do not use new-system / rowGroups as the line-break mechanism for input
- * lines. generateMusicXMLPerLine returns one document per non-empty source
- * line and does not emit those hints.
+ * Input-line breaks use sourceLineRowGroups: one group per non-empty line.
+ * Pass `source`, or those groups, so each input line is one system. Bar lines
+ * do not omit measures or notes. generateMusicXMLPerLine uses the same groups
+ * and does not add a second break algorithm.
  */
 export function generateMusicXML(
   score: ScoreAST,
   measureWidths?: number[],
-  measuresPerRow: number | RowAssignments = DEFAULT_MEASURES_PER_ROW
+  measuresPerRow: number | RowAssignments = DEFAULT_MEASURES_PER_ROW,
+  source?: string
 ): string {
   const divisions = 4;
-  const rowAssignments: number[][] = Array.isArray(measuresPerRow)
-    ? measuresPerRow
-    : computeRowAssignments(score.measures.length, measuresPerRow);
+  const measureCount = score.measures?.length ?? 0;
+  const fromSource =
+    typeof source === "string" && source.trim().length > 0
+      ? sourceLineRowGroups(source, measureCount)
+      : null;
+  const rowAssignments: number[][] =
+    fromSource && fromSource.length > 0
+      ? fromSource
+      : Array.isArray(measuresPerRow)
+        ? measuresPerRow
+        : computeRowAssignments(measureCount, measuresPerRow);
   const rowStarts = new Set(
-    rowAssignments.slice(1).map((row) => row[0])
+    rowAssignments
+      .slice(1)
+      .map((row) => row.find((index) => typeof index === "number"))
+      .filter((index): index is number => typeof index === "number" && index > 0)
   );
-  const parts = score.measures.map((measure, mIdx) => {
-    const notesXml = measure.notes.map((n, nIdx) => noteToXml(n, mIdx, nIdx, score, divisions)).join("\n");
+  const parts = (score.measures ?? []).map((measure, mIdx) => {
+    const notesXml = measureNotesXml(measure?.notes ?? [], mIdx, score, divisions);
     const measureWidth = measureWidths?.[mIdx];
     // Convert px to MusicXML tenths (divide by the px-per-tenth scale) so
     // OSMD honors the proportional widths instead of wrapping every measure.
@@ -160,95 +176,6 @@ export interface LineMusicXMLDocument extends LineScore {
   musicXml: string;
 }
 
-interface TaggedToken {
-  lineIndex: number;
-  token: string;
-}
-
-function isBarToken(token: string): boolean {
-  return token === "|" || token === "||";
-}
-
-/**
- * Mirror parser tokenize bar/note boundaries and tag each token with the
- * non-empty source line it came from. Does not parse pitches. Empty lines
- * are omitted, matching the parser's trim + filter(Boolean) split.
- */
-function tokenizeSourceLines(source: string): { lines: string[]; tokens: TaggedToken[] } {
-  const lines: string[] = [];
-  const rawTokens: TaggedToken[] = [];
-  for (const raw of (source ?? "").split(/\n/)) {
-    const line = raw.trim();
-    if (!line) continue;
-    const lineIndex = lines.length;
-    lines.push(line);
-    for (const token of line.split(/\s+/)) {
-      if (!token) continue;
-      rawTokens.push({ lineIndex, token });
-    }
-  }
-
-  const collapsed: TaggedToken[] = [];
-  for (const item of rawTokens) {
-    if (/^-+$/.test(item.token) && collapsed.length > 0) {
-      const prev = collapsed[collapsed.length - 1];
-      if (!/^\|/.test(prev.token) && !/^-+$/.test(prev.token)) {
-        prev.token += item.token;
-        continue;
-      }
-    }
-    collapsed.push({ lineIndex: item.lineIndex, token: item.token });
-  }
-
-  const expanded: TaggedToken[] = [];
-  const groupRe = /([#b]?[1-7][',]*)(_?)(_?)/g;
-  for (const item of collapsed) {
-    if (isBarToken(item.token)) {
-      expanded.push(item);
-      continue;
-    }
-    const isSlur = item.token.startsWith("(") && item.token.endsWith(")");
-    const innerToken = isSlur ? item.token.slice(1, -1) : item.token;
-    if (!/_/.test(innerToken)) {
-      expanded.push({
-        lineIndex: item.lineIndex,
-        token: isSlur ? `~${innerToken}` : innerToken,
-      });
-      continue;
-    }
-    const matches = Array.from(innerToken.matchAll(groupRe))
-      .map((match) => match[0])
-      .filter((match) => match.length > 0);
-    if (matches.length > 1) {
-      for (let i = 0; i < matches.length; i++) {
-        const markSlur = isSlur && i < matches.length - 1;
-        expanded.push({
-          lineIndex: item.lineIndex,
-          token: markSlur ? `~${matches[i]}` : matches[i],
-        });
-      }
-    } else {
-      expanded.push({
-        lineIndex: item.lineIndex,
-        token: isSlur ? `~${matches[0] || innerToken}` : matches[0] || innerToken,
-      });
-    }
-  }
-
-  return { lines, tokens: expanded };
-}
-
-function uniqueInOrder(values: number[]): number[] {
-  const seen = new Set<number>();
-  const unique: number[] = [];
-  for (const value of values) {
-    if (seen.has(value)) continue;
-    seen.add(value);
-    unique.push(value);
-  }
-  return unique;
-}
-
 function lineScore(
   score: ScoreAST,
   lineIndex: number,
@@ -270,45 +197,19 @@ function lineScore(
   };
 }
 
-function splitByParserMeasures(
-  score: ScoreAST,
-  lines: string[],
-  tokens: TaggedToken[]
-): LineScore[] {
-  const counts = lines.map(() => 0);
-  let openLine = -1;
-  for (const token of tokens) {
-    if (isBarToken(token.token)) {
-      counts[token.lineIndex] += 1;
-      openLine = -1;
-    } else {
-      openLine = token.lineIndex;
-    }
-  }
-  if (openLine >= 0) counts[openLine] += 1;
-
-  const measureCount = score.measures.length;
-  const counted = counts.reduce((sum, count) => sum + count, 0);
-  if (lines.length > 0 && counted !== measureCount) {
-    if (counted > measureCount) {
-      let remaining = measureCount;
-      for (let i = 0; i < counts.length; i++) {
-        const take = Math.min(counts[i], remaining);
-        counts[i] = take;
-        remaining -= take;
-      }
-    } else {
-      counts[counts.length - 1] += measureCount - counted;
-    }
-  }
-
-  let cursor = 0;
+/**
+ * Stable per-line score list for an already-parsed song. One entry per
+ * non-empty source line, in order; empty lines are omitted and do not add a
+ * score. Measures are the parser's own measures, sliced by sourceLineRowGroups,
+ * so a bar line cannot drop notes or collapse every line into one empty staff.
+ * Notation is not re-parsed.
+ */
+export function splitScoreBySourceLines(score: ScoreAST, source: string): LineScore[] {
+  const lines = nonEmptySourceLines(source);
+  if (lines.length === 0) return [];
+  const groups = sourceLineRowGroups(source, score.measures?.length ?? 0);
   return lines.map((sourceLine, lineIndex) => {
-    const measureIndices: number[] = [];
-    for (let i = 0; i < counts[lineIndex] && cursor < measureCount; i++) {
-      measureIndices.push(cursor);
-      cursor += 1;
-    }
+    const measureIndices = groups[lineIndex] ?? [];
     return lineScore(
       score,
       lineIndex,
@@ -316,70 +217,28 @@ function splitByParserMeasures(
       measureIndices,
       measureIndices.map((globalIndex, index) => ({
         index,
-        notes: score.measures[globalIndex].notes.slice(),
+        notes: (score.measures[globalIndex]?.notes ?? []).map((item) => ({
+          ...item,
+          duration: { ...item.duration },
+        })),
       }))
     );
   });
 }
 
-/**
- * Stable per-line score list for an already-parsed song. One entry per
- * non-empty source line, in order; empty lines are omitted and do not add a
- * score. Each score contains only that line's measures and the lyrics already
- * attached to those notes. Notation is not re-parsed.
- */
-export function splitScoreBySourceLines(score: ScoreAST, source: string): LineScore[] {
-  const { lines, tokens } = tokenizeSourceLines(source);
-  if (lines.length === 0) return [];
-
-  const flat: { note: NoteOrRest; measureIndex: number }[] = [];
-  score.measures.forEach((measure, measureIndex) => {
-    for (const note of measure.notes) flat.push({ note, measureIndex });
-  });
-  const noteTokenCount = tokens.reduce(
-    (sum, token) => sum + (isBarToken(token.token) ? 0 : 1),
-    0
-  );
-  if (noteTokenCount !== flat.length) {
-    return splitByParserMeasures(score, lines, tokens);
-  }
-
-  const measuresByLine: NoteOrRest[][][] = lines.map(() => []);
-  const openNotes: NoteOrRest[][] = lines.map(() => []);
-  const parentIndices: number[][] = lines.map(() => []);
-  let noteCursor = 0;
-
-  for (const token of tokens) {
-    const lineIndex = token.lineIndex;
-    if (isBarToken(token.token)) {
-      measuresByLine[lineIndex].push(openNotes[lineIndex]);
-      openNotes[lineIndex] = [];
-      continue;
-    }
-    const item = flat[noteCursor];
-    noteCursor += 1;
-    if (!item) continue;
-    openNotes[lineIndex].push(item.note);
-    parentIndices[lineIndex].push(item.measureIndex);
-  }
-
-  return lines.map((sourceLine, lineIndex) => {
-    const measures = measuresByLine[lineIndex].slice();
-    if (openNotes[lineIndex].length > 0) measures.push(openNotes[lineIndex]);
-    return lineScore(
-      score,
-      lineIndex,
-      sourceLine,
-      uniqueInOrder(parentIndices[lineIndex]),
-      measures.map((notes, index) => ({ index, notes }))
-    );
-  });
-}
-
 function singleSystemMusicXML(score: ScoreAST, measureWidths?: number[]): string {
-  // One system covering every measure of this line, so generateMusicXML does
-  // not emit <print new-system="yes"/> or any other rowGroups line break.
-  return generateMusicXML(score, measureWidths, Math.max(1, score.measures.length));
+  // One system covering every measure of this line. The line split already
+  // happened, so this document must not add another break. A line closed by
+  // bar lines with no notes still gets a rest measure so OSMD draws a staff.
+  const measures =
+    score.measures && score.measures.length > 0
+      ? score.measures
+      : [{ index: 0, notes: [] as NoteOrRest[] }];
+  return generateMusicXML(
+    { ...score, measures },
+    measureWidths,
+    Math.max(1, measures.length)
+  );
 }
 
 /**
@@ -432,6 +291,102 @@ function clefToXml(): string {
       </clef>`;
 }
 
+function asDurationType(value: string | undefined): DurationType {
+  if (
+    value === "whole" ||
+    value === "half" ||
+    value === "quarter" ||
+    value === "eighth" ||
+    value === "sixteenth"
+  ) {
+    return value;
+  }
+  return "quarter";
+}
+
+function resolvedDuration(
+  noteOrRest: NoteOrRest,
+  divisions: number
+): { xmlType: string; duration: number; dotted: boolean } {
+  const type = asDurationType(noteOrRest?.duration?.type);
+  const dotted = Boolean(noteOrRest?.duration?.dotted);
+  const quarters = (durationToQuarterValue[type] ?? 1) * (dotted ? 1.5 : 1);
+  return {
+    xmlType: DURATION_MAP[type].type,
+    duration: Math.max(1, Math.round(quarters * divisions)),
+    dotted,
+  };
+}
+
+function restNoteXml(
+  type: DurationType,
+  divisions: number,
+  measureRest = false,
+  quarters?: number
+): string {
+  const resolved = resolvedDuration({ duration: { type } }, divisions);
+  const duration =
+    quarters === undefined ? resolved.duration : Math.max(1, Math.round(quarters * divisions));
+  const restTag = measureRest ? `<rest measure="yes"/>` : `<rest/>`;
+  return `      <note>
+        ${restTag}
+        <duration>${duration}</duration>
+        <voice>1</voice>
+        <type>${resolved.xmlType}</type>
+      </note>`;
+}
+
+function quartersPerMeasure(time: TimeSignature | undefined): number {
+  const numerator = time?.numerator || 4;
+  const denominator = time?.denominator || 4;
+  return (numerator / denominator) * 4;
+}
+
+function paddingRestXml(gapQuarters: number, divisions: number): string {
+  const steps: { type: DurationType; quarters: number }[] = [
+    { type: "whole", quarters: 4 },
+    { type: "half", quarters: 2 },
+    { type: "quarter", quarters: 1 },
+    { type: "eighth", quarters: 0.5 },
+    { type: "sixteenth", quarters: 0.25 },
+  ];
+  let left = gapQuarters;
+  const parts: string[] = [];
+  for (const step of steps) {
+    while (left + 1e-6 >= step.quarters) {
+      parts.push(restNoteXml(step.type, divisions));
+      left -= step.quarters;
+    }
+  }
+  return parts.join("\n");
+}
+
+function measureNotesXml(
+  notes: NoteOrRest[],
+  measureIndex: number,
+  score: ScoreAST,
+  divisions: number
+): string {
+  const list = notes ?? [];
+  const expected = quartersPerMeasure(score.timeSignature);
+  if (list.length === 0) {
+    return restNoteXml("whole", divisions, true, expected);
+  }
+  const body = list
+    .map((note, noteIndex) => noteToXml(note, measureIndex, noteIndex, score, divisions))
+    .join("\n");
+  const used = list.reduce((sum, note) => {
+    const type = asDurationType(note?.duration?.type);
+    const dotted = Boolean(note?.duration?.dotted);
+    return sum + (durationToQuarterValue[type] ?? 1) * (dotted ? 1.5 : 1);
+  }, 0);
+  if (expected - used > 0.001) {
+    const pad = paddingRestXml(expected - used, divisions);
+    return pad ? `${body}\n${pad}` : body;
+  }
+  return body;
+}
+
 function noteToXml(
   noteOrRest: NoteOrRest,
   measureIndex: number,
@@ -440,24 +395,31 @@ function noteToXml(
   divisions: number
 ): string {
   if (!isNote(noteOrRest)) {
-    const dur = DURATION_MAP[noteOrRest.duration.type];
-    const duration = Math.floor(dur.duration * divisions);
-    const dotted = noteOrRest.duration.dotted ? `<dot/>` : "";
+    const resolved = resolvedDuration(noteOrRest, divisions);
+    const dotted = resolved.dotted ? `<dot/>` : "";
     return `      <note>
         <rest/>
-        <duration>${duration}</duration>
+        <duration>${resolved.duration}</duration>
         <voice>1</voice>
-        <type>${dur.type}</type>
+        <type>${resolved.xmlType}</type>
         ${dotted}
       </note>`;
   }
 
   const note = noteOrRest as Note;
-  const midi = degreeToMidi(note.degree, note.octave, score.keySignature);
+  if (typeof note.degree !== "number" || note.degree < 1 || note.degree > 7) {
+    return restNoteXml("quarter", divisions);
+  }
+  const key = score.keySignature ?? { tonic: "C", mode: "major" };
+  const midi = degreeToMidi(note.degree, note.octave || 0, key);
+  if (!Number.isFinite(midi)) {
+    return restNoteXml("quarter", divisions);
+  }
   const { step, alter, octave } = pitchNameAndOctave(midi);
-  const dur = DURATION_MAP[note.duration.type];
-  const duration = Math.floor(dur.duration * divisions);
-  const dotted = note.duration.dotted ? `<dot/>` : "";
+  const resolved = resolvedDuration(note, divisions);
+  const duration = resolved.duration;
+  const dur = { type: resolved.xmlType };
+  const dotted = resolved.dotted ? `<dot/>` : "";
   const alterXml = alter !== 0 ? `<alter>${alter}</alter>` : "";
   const accidentalXml = note.accidental === "#"
     ? `<accidental>sharp</accidental>`

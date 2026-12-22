@@ -31,7 +31,7 @@ export interface AlignedStaffComparisonProps {
   width?: number;
   measuresPerRow?: number;
   /**
-   * Converter Staff/Compare path: one jianpu row and one OSMD staff row per
+   * Converter Staff/Compare path: one jianpu row and one staff row per
    * non-empty notation line, kept inside the caller width (no pixel minWidth
    * that can widen the page).
    */
@@ -131,10 +131,10 @@ export default function AlignedStaffComparison({
   // barline x-positions.
   const jianpuRowGroups = useMemo(
     () =>
-      computeScoreLayout(score, scoreWidth, false, perRow).rows.map(
+      computeScoreLayout(score, scoreWidth, false, perRow, song.notation).rows.map(
         (row) => row.measureIndices
       ),
-    [score, scoreWidth, perRow]
+    [score, scoreWidth, perRow, song.notation]
   );
 
   const handleHover = useCallback((id: string | null) => {
@@ -156,7 +156,7 @@ export default function AlignedStaffComparison({
             score={score}
             width={notationWidth}
             measuresPerRow={perRow}
-            source={perInputLine ? song.notation : undefined}
+            source={song.notation}
             hoveredNoteId={hoveredNoteId}
             onHover={handleHover}
           />
@@ -168,15 +168,13 @@ export default function AlignedStaffComparison({
           {isZh ? "五线谱" : "Staff Notation"}
         </h2>
         <div className={notationFrameClass} style={notationFrameStyle}>
-          {/* Converter passes perInputLine so this is the same per-line OSMD
-              stack as the Staff tab: one instance per non-empty input line,
-              width-capped to this line box. Library pages omit the prop and
-              keep the shared row-group engraving. */}
+          {/* Same StaffRenderer path as the converter Staff tab: shared
+              line-aligned layout, one visible staff row per non-empty line. */}
           <StaffRenderer
             score={score}
             width={notationWidth}
-            rowGroups={perInputLine ? undefined : jianpuRowGroups}
-            source={perInputLine ? song.notation : undefined}
+            rowGroups={jianpuRowGroups}
+            source={song.notation}
             hoveredNoteId={hoveredNoteId}
             onHover={handleHover}
           />
