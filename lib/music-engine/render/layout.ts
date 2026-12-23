@@ -160,6 +160,18 @@ export function computeScoreLayout(
 }
 
 /**
+ * Equal widths for `count` measures inside one system row. Both the jianpu
+ * layout (which already divides the row evenly) and the staff MusicXML
+ * exporter use this, so every measure in a row occupies the same content
+ * width and the barlines sit at evenly spaced positions. The final measure
+ * of a row gets exactly the same width as the others — it is never stretched.
+ */
+export function equalMeasureWidths(count: number): number[] {
+  const n = Math.max(1, Math.floor(count || 0));
+  return new Array(n).fill(1 / n);
+}
+
+/**
  * Shared measure-to-row assignment used by both the jianpu and staff
  * renderers so that a given measure always appears in the same row (and at
  * the same barline boundaries) in both notations.

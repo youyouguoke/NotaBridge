@@ -12,7 +12,9 @@ import type { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
 import { ScoreAST } from "@/lib/music-engine/ast/types";
 import {
   DEFAULT_MEASURES_PER_ROW,
+  equalMeasureWidths,
   nonEmptySourceLines,
+  splitScoreBySourceLines,
 } from "@/lib/music-engine/render/layout";
 import {
   generateMusicXML,
@@ -233,6 +235,10 @@ function OsmdStaffLine({ staffDocument, width }: OsmdStaffLineProps) {
         // engrave and space that line, but may never move measures to another
         // system or change the number of visible input-line rows.
         osmd.EngravingRules.RenderSingleHorizontalStaffline = true;
+        // The last system must not stretch past its engraved measure widths:
+        // every measure keeps the equal width emitted above so barlines stay
+        // evenly spaced instead of the final measure widening to fill the row.
+        osmd.EngravingRules.StretchLastSystemLine = false;
         await osmd.load(staffDocument.musicXml);
         if (cancelled) return;
         osmd.render();
@@ -295,7 +301,16 @@ const AlignedStaffRenderer = forwardRef<
     const sourceLines =
       typeof source === "string" ? nonEmptySourceLines(source) : [];
     if (sourceLines.length > 0) {
-      return lineMusicXMLDocuments(score, source ?? "").map((line) => ({
+      // Equal-width measures per line: every measure of a system row is
+      // emitted with the same proportional MusicXML width, so OSMD draws
+      // evenly spaced barlines and distributes notes uniformly inside each
+      // measure. Same widths feed the single-score fallback below, so the
+      // Staff tab and the Compare tab engrave identical geometry.
+      const lines = splitScoreBySourceLines(score, source ?? "");
+      const widthsByLine = lines.map((line) =>
+        equalMeasureWidths(line.measureIndices.length)
+      );
+      return lineMusicXMLDocuments(score, source ?? "", widthsByLine).map((line) => ({
         key: `line-${line.lineIndex}`,
         lineIndex: line.lineIndex,
         sourceLine: line.sourceLine,
@@ -313,7 +328,7 @@ const AlignedStaffRenderer = forwardRef<
         noteCount: noteCount(score),
         musicXml: generateMusicXML(
           score,
-          undefined,
+          equalMeasureWidths(score.measures.length),
           rowGroups ?? measuresPerRow ?? DEFAULT_MEASURES_PER_ROW
         ),
       },
