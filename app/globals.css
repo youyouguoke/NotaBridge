@@ -58,3 +58,48 @@ body {
 .font-bravura {
   font-family: "Bravura", serif;
 }
+
+/* Converter-only containment. The A4 card may scroll vertically for any
+   number of input rows, but engraved notation must never create horizontal
+   page overflow. SVGs remain vector output and scale with their intrinsic
+   aspect ratio; notes, beams and spacing are not redrawn or replaced. */
+.converter-workspace,
+.converter-workspace > div,
+.converter-workspace section {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.converter-preview {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-x: none;
+}
+
+.converter-preview > *,
+.converter-score,
+.converter-score section,
+.converter-score [data-testid="staff-osmd"],
+.converter-score [data-testid="staff-row"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.converter-score {
+  width: 100%;
+  overflow: hidden;
+  contain: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.converter-score svg {
+  display: block;
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.converter-score img,
+.converter-score canvas {
+  max-width: 100%;
+  height: auto;
+}
