@@ -215,7 +215,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
   return (
     <>
       <Header />
-      <main className="flex-grow min-w-0 max-w-[1280px] mx-auto w-full px-4 md:px-16 py-8">
+      <main className="converter-workspace flex-grow min-w-0 max-w-[1280px] mx-auto w-full px-4 md:px-16 py-8">
         <div className="grid min-w-0 grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-8">
           {/* Input Panel */}
           <section className="bg-surface-container-lowest rounded-xl border border-outline-variant/50 p-6 flex flex-col gap-6 h-full">
@@ -342,7 +342,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
               ))}
             </div>
 
-            <div ref={previewRef} className="flex-grow w-full min-w-0 max-w-full min-h-0 bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 aspect-[210/297] overflow-auto" style={{ contain: "inline-size" }}>
+            <div ref={previewRef} className="converter-preview flex-grow w-full min-w-0 max-w-full min-h-0 bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 aspect-[210/297] overflow-auto" style={{ contain: "inline-size" }}>
               {errors.length > 0 && (
                 <div className="bg-error-container text-error rounded-lg p-3 text-sm space-y-1">
                   {errors.map((err, i) => (
@@ -356,7 +356,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
                   staffRef={view === "staff" ? staffRef : undefined}
                 />
               </div>
-              <div className="w-full min-w-0 max-w-full overflow-hidden">
+              <div className="converter-score w-full min-w-0 max-w-full overflow-hidden">
                 {/* source is the line-break authority: each non-empty input
                     line is one jianpu row and one OSMD staff row. */}
                 {view === "numbered" && (
