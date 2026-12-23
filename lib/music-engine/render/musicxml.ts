@@ -8,7 +8,7 @@ import {
   TimeSignature,
   durationToQuarterValue,
 } from "@/lib/music-engine/ast/types";
-import { degreeToMidi, PITCH_NAMES_SHARP } from "@/lib/music-engine/parser/parser";
+import { degreeToMidi } from "@/lib/music-engine/parser/parser";
 import {
   computeRowAssignments,
   DEFAULT_MEASURES_PER_ROW,
@@ -38,20 +38,61 @@ const DURATION_MAP: Record<DurationType, { type: string; duration: number }> = {
 };
 
 
-function pitchNameAndOctave(midi: number): { step: string; alter: number; octave: number } {
-  const octave = Math.floor(midi / 12) - 1;
-  const pc = ((midi % 12) + 12) % 12;
-  const name = PITCH_NAMES_SHARP[pc];
-  let step = name[0];
-  let alter = 0;
-  if (name.length > 1) {
-    alter = name[1] === "#" ? 1 : -1;
+const SCALE_STEPS = ["C", "D", "E", "F", "G", "A", "B"];
+const NATURAL_PITCH_CLASS: Record<string, number> = {
+  C: 0,
+  D: 2,
+  E: 4,
+  F: 5,
+  G: 7,
+  A: 9,
+  B: 11,
+};
+
+/**
+ * Spell a scale degree on its actual diatonic staff step. Deriving the step
+ * from a chromatic pitch name turns (for example) E-flat in B-flat major into
+ * D-sharp, which sounds similar but places the note on the wrong line/space.
+ */
+function writtenPitch(
+  note: Note,
+  key: KeySignature
+): { step: string; alter: number; octave: number } {
+  const tonicStep = /^([A-G])/.exec(key.tonic)?.[1] ?? "C";
+  const tonicIndex = Math.max(0, SCALE_STEPS.indexOf(tonicStep));
+  const step = SCALE_STEPS[(tonicIndex + note.degree - 1) % 7];
+  const naturalPitchClass = NATURAL_PITCH_CLASS[step];
+  let midi = degreeToMidi(note.degree, note.octave || 0, key, note.accidental);
+  let alter = (((midi - naturalPitchClass) % 12) + 12) % 12;
+  if (alter > 6) alter -= 12;
+
+  // An explicit natural cancels the alteration supplied by the key/scale.
+  if (note.accidental === "natural") {
+    midi -= alter;
+    alter = 0;
   }
+
+  // MusicXML's octave belongs to the written step, so B#4/Cb4 retain their
+  // correct staff position even though their sounding MIDI octave differs.
+  const octave = Math.round((midi - naturalPitchClass - alter) / 12 - 1);
   return { step, alter, octave };
 }
 
+function accidentalXml(note: Note, alter: number): string {
+  if (!note.accidental) return "";
+  const names: Record<number, string> = {
+    "-2": "flat-flat",
+    "-1": "flat",
+    "0": "natural",
+    "1": "sharp",
+    "2": "double-sharp",
+  };
+  const name = names[alter];
+  return name ? `<accidental>${name}</accidental>` : "";
+}
+
 function keyToFifths(key: KeySignature): number {
-  const map: Record<string, number> = {
+  const major: Record<string, number> = {
     C: 0,
     G: 1,
     D: 2,
@@ -68,7 +109,24 @@ function keyToFifths(key: KeySignature): number {
     Gb: -6,
     Cb: -7,
   };
-  return map[key.tonic] ?? 0;
+  const minor: Record<string, number> = {
+    A: 0,
+    E: 1,
+    B: 2,
+    "F#": 3,
+    "C#": 4,
+    "G#": 5,
+    "D#": 6,
+    "A#": 7,
+    D: -1,
+    G: -2,
+    C: -3,
+    F: -4,
+    Bb: -5,
+    Eb: -6,
+    Ab: -7,
+  };
+  return (key.mode === "minor" ? minor : major)[key.tonic] ?? 0;
 }
 
 /**
@@ -114,8 +172,15 @@ export function generateMusicXML(
       .map((row) => row.find((index) => typeof index === "number"))
       .filter((index): index is number => typeof index === "number" && index > 0)
   );
+  const notationState: NotationState = { slurOpen: false, tieOpen: false };
   const parts = (score.measures ?? []).map((measure, mIdx) => {
-    const notesXml = measureNotesXml(measure?.notes ?? [], mIdx, score, divisions);
+    const notesXml = measureNotesXml(
+      measure?.notes ?? [],
+      mIdx,
+      score,
+      divisions,
+      notationState
+    );
     const measureWidth = measureWidths?.[mIdx];
     // Convert px to MusicXML tenths (divide by the px-per-tenth scale) so
     // OSMD honors the proportional widths instead of wrapping every measure.
@@ -129,14 +194,16 @@ export function generateMusicXML(
     // row's first measure while keeping the whole score one continuous
     // MusicXML stream (never sliced per row, never a <print new-page/>).
     const systemBreak = rowStarts.has(mIdx) ? "\n      <print new-system=\"yes\"/>" : "";
+    const barlineXml = rightBarlineXml(measure, mIdx === measureCount - 1);
     return `    <measure number="${mIdx + 1}"${widthAttr}>${systemBreak}
       <attributes>
         <divisions>${divisions}</divisions>
-        ${mIdx === 0 ? timeSignatureToXml(score.timeSignature) : ""}
         ${mIdx === 0 ? keySignatureToXml(score.keySignature) : ""}
+        ${mIdx === 0 ? timeSignatureToXml(score.timeSignature) : ""}
         ${mIdx === 0 ? clefToXml() : ""}
       </attributes>
       ${notesXml}
+      ${barlineXml}
     </measure>`;
   });
 
@@ -215,13 +282,17 @@ export function splitScoreBySourceLines(score: ScoreAST, source: string): LineSc
       lineIndex,
       sourceLine,
       measureIndices,
-      measureIndices.map((globalIndex, index) => ({
-        index,
-        notes: (score.measures[globalIndex]?.notes ?? []).map((item) => ({
-          ...item,
-          duration: { ...item.duration },
-        })),
-      }))
+      measureIndices.map((globalIndex, index) => {
+        const sourceMeasure = score.measures[globalIndex];
+        return {
+          ...(sourceMeasure ?? {}),
+          index,
+          notes: (sourceMeasure?.notes ?? []).map((item) => ({
+            ...item,
+            duration: { ...item.duration },
+          })),
+        };
+      })
     );
   });
 }
@@ -361,25 +432,168 @@ function paddingRestXml(gapQuarters: number, divisions: number): string {
   return parts.join("\n");
 }
 
+interface NotationState {
+  slurOpen: boolean;
+  tieOpen: boolean;
+}
+
+function noteQuarters(note: NoteOrRest): number {
+  const type = asDurationType(note?.duration?.type);
+  return (durationToQuarterValue[type] ?? 1) * (note?.duration?.dotted ? 1.5 : 1);
+}
+
+function beamQuartersPerBeat(time: TimeSignature | undefined): number {
+  const numerator = time?.numerator || 4;
+  const denominator = time?.denominator || 4;
+  // Compound 6/8, 9/8, and 12/8 beam in dotted-quarter groups.
+  if (denominator === 8 && numerator > 3 && numerator % 3 === 0) return 1.5;
+  return Math.max(0.25, 4 / denominator);
+}
+
+/** Standard primary/secondary beams, never crossing a beat or a rest. */
+function beamAnnotations(notes: NoteOrRest[], time: TimeSignature | undefined): Map<number, string> {
+  const result = new Map<number, string>();
+  if (notes.length < 2) return result;
+
+  const beatLength = beamQuartersPerBeat(time);
+  let elapsed = 0;
+  const beatIndices = notes.map((note) => {
+    const beat = Math.floor((elapsed + 1e-7) / beatLength);
+    elapsed += noteQuarters(note);
+    return beat;
+  });
+  const marks = new Map<number, { primary?: string; secondary?: string }>();
+  const mark = (index: number, level: "primary" | "secondary", value: string) => {
+    const entry = marks.get(index) ?? {};
+    entry[level] = value;
+    marks.set(index, entry);
+  };
+  const beamable = (note: NoteOrRest | undefined): boolean => {
+    if (!note || !isNote(note)) return false;
+    const type = asDurationType(note.duration?.type);
+    return type === "eighth" || type === "sixteenth";
+  };
+
+  let start = 0;
+  while (start < notes.length) {
+    if (!beamable(notes[start])) {
+      start += 1;
+      continue;
+    }
+    let end = start;
+    while (
+      end + 1 < notes.length &&
+      beatIndices[end + 1] === beatIndices[start] &&
+      beamable(notes[end + 1])
+    ) {
+      end += 1;
+    }
+
+    if (end > start) {
+      for (let index = start; index <= end; index++) {
+        mark(index, "primary", index === start ? "begin" : index === end ? "end" : "continue");
+      }
+
+      let secondaryStart = start;
+      while (secondaryStart <= end) {
+        if (asDurationType(notes[secondaryStart]?.duration?.type) !== "sixteenth") {
+          secondaryStart += 1;
+          continue;
+        }
+        let secondaryEnd = secondaryStart;
+        while (
+          secondaryEnd + 1 <= end &&
+          asDurationType(notes[secondaryEnd + 1]?.duration?.type) === "sixteenth"
+        ) {
+          secondaryEnd += 1;
+        }
+        if (secondaryEnd > secondaryStart) {
+          for (let index = secondaryStart; index <= secondaryEnd; index++) {
+            mark(
+              index,
+              "secondary",
+              index === secondaryStart ? "begin" : index === secondaryEnd ? "end" : "continue"
+            );
+          }
+        } else {
+          // A lone sixteenth within a primary beam carries a secondary hook.
+          mark(
+            secondaryStart,
+            "secondary",
+            secondaryStart === start ? "forward hook" : "backward hook"
+          );
+        }
+        secondaryStart = secondaryEnd + 1;
+      }
+    }
+    start = end + 1;
+  }
+
+  marks.forEach((entry, index) => {
+    const lines: string[] = [];
+    if (entry.primary) lines.push(`<beam number="1">${entry.primary}</beam>`);
+    if (entry.secondary) lines.push(`<beam number="2">${entry.secondary}</beam>`);
+    result.set(index, lines.join("\n        "));
+  });
+  return result;
+}
+
+function hasFollowingPitchedNote(
+  score: ScoreAST,
+  measureIndex: number,
+  noteIndex: number
+): boolean {
+  const measures = score.measures ?? [];
+  for (let index = measureIndex; index < measures.length; index++) {
+    const list = measures[index]?.notes ?? [];
+    const start = index === measureIndex ? noteIndex + 1 : 0;
+    for (let item = start; item < list.length; item++) {
+      const candidate = list[item];
+      if (isNote(candidate) && candidate.degree >= 1 && candidate.degree <= 7) return true;
+    }
+  }
+  return false;
+}
+
+function rightBarlineXml(
+  measure: ScoreAST["measures"][number],
+  isLastMeasure: boolean
+): string {
+  const explicitDouble = (measure as { rightBarline?: "double" } | undefined)?.rightBarline;
+  if (!isLastMeasure && explicitDouble !== "double") return "";
+  const style = isLastMeasure ? "light-heavy" : "light-light";
+  return `<barline location="right">
+        <bar-style>${style}</bar-style>
+      </barline>`;
+}
+
 function measureNotesXml(
   notes: NoteOrRest[],
   measureIndex: number,
   score: ScoreAST,
-  divisions: number
+  divisions: number,
+  notationState: NotationState
 ): string {
   const list = notes ?? [];
   const expected = quartersPerMeasure(score.timeSignature);
   if (list.length === 0) {
     return restNoteXml("whole", divisions, true, expected);
   }
+  const beams = beamAnnotations(list, score.timeSignature);
   const body = list
-    .map((note, noteIndex) => noteToXml(note, measureIndex, noteIndex, score, divisions))
+    .map((note, noteIndex) =>
+      noteToXml(
+        note,
+        measureIndex,
+        noteIndex,
+        score,
+        divisions,
+        notationState,
+        beams.get(noteIndex) ?? ""
+      )
+    )
     .join("\n");
-  const used = list.reduce((sum, note) => {
-    const type = asDurationType(note?.duration?.type);
-    const dotted = Boolean(note?.duration?.dotted);
-    return sum + (durationToQuarterValue[type] ?? 1) * (dotted ? 1.5 : 1);
-  }, 0);
+  const used = list.reduce((sum, note) => sum + noteQuarters(note), 0);
   if (expected - used > 0.001) {
     const pad = paddingRestXml(expected - used, divisions);
     return pad ? `${body}\n${pad}` : body;
@@ -392,7 +606,9 @@ function noteToXml(
   measureIndex: number,
   noteIndex: number,
   score: ScoreAST,
-  divisions: number
+  divisions: number,
+  notationState: NotationState,
+  beamXml: string
 ): string {
   if (!isNote(noteOrRest)) {
     const resolved = resolvedDuration(noteOrRest, divisions);
@@ -411,21 +627,39 @@ function noteToXml(
     return restNoteXml("quarter", divisions);
   }
   const key = score.keySignature ?? { tonic: "C", mode: "major" };
-  const midi = degreeToMidi(note.degree, note.octave || 0, key);
+  const midi = degreeToMidi(note.degree, note.octave || 0, key, note.accidental);
   if (!Number.isFinite(midi)) {
     return restNoteXml("quarter", divisions);
   }
-  const { step, alter, octave } = pitchNameAndOctave(midi);
+  const { step, alter, octave } = writtenPitch(note, key);
   const resolved = resolvedDuration(note, divisions);
-  const duration = resolved.duration;
-  const dur = { type: resolved.xmlType };
   const dotted = resolved.dotted ? `<dot/>` : "";
   const alterXml = alter !== 0 ? `<alter>${alter}</alter>` : "";
-  const accidentalXml = note.accidental === "#"
-    ? `<accidental>sharp</accidental>`
-    : note.accidental === "b"
-      ? `<accidental>flat</accidental>`
-      : "";
+  const explicitAccidentalXml = accidentalXml(note, alter);
+
+  // `slur`/`tie` on a note starts the corresponding marking at that note.
+  // Close an open marking on the next pitched note, including across a
+  // measure boundary, and avoid unmatched starts at the end of the score.
+  const slurStop = notationState.slurOpen;
+  const slurStart = Boolean(note.slur) && hasFollowingPitchedNote(score, measureIndex, noteIndex);
+  notationState.slurOpen = slurStart;
+  const tieStop = notationState.tieOpen;
+  const tieStart = Boolean(note.tie) && hasFollowingPitchedNote(score, measureIndex, noteIndex);
+  notationState.tieOpen = tieStart;
+
+  const tieXml = [
+    tieStop ? `<tie type="stop"/>` : "",
+    tieStart ? `<tie type="start"/>` : "",
+  ].filter(Boolean).join("\n        ");
+  const notationEntries = [
+    slurStop ? `<slur type="stop"/>` : "",
+    slurStart ? `<slur type="start"/>` : "",
+    tieStop ? `<tied type="stop"/>` : "",
+    tieStart ? `<tied type="start"/>` : "",
+  ].filter(Boolean);
+  const notationsXml = notationEntries.length > 0
+    ? `<notations>\n          ${notationEntries.join("\n          ")}\n        </notations>`
+    : "";
   const lyricXml = note.lyric
     ? `<lyric number="1">
           <text>${escapeXml(note.lyric)}</text>
@@ -438,11 +672,14 @@ function noteToXml(
           ${alterXml}
           <octave>${octave}</octave>
         </pitch>
-        <duration>${duration}</duration>
+        <duration>${resolved.duration}</duration>
+        ${tieXml}
         <voice>1</voice>
-        <type>${dur.type}</type>
+        <type>${resolved.xmlType}</type>
         ${dotted}
-        ${accidentalXml}
+        ${explicitAccidentalXml}
+        ${beamXml}
+        ${notationsXml}
         ${lyricXml}
       </note>`;
 }

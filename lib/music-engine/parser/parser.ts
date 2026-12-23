@@ -16,6 +16,7 @@ import {
 } from "../ast/types";
 
 const SEMITONES_MAJOR: number[] = [0, 2, 4, 5, 7, 9, 11];
+const SEMITONES_MINOR: number[] = [0, 2, 3, 5, 7, 8, 10];
 const KEY_SEMITONES: Record<string, number> = {
   C: 0,
   "C#": 1,
@@ -70,6 +71,14 @@ export function parseDuration(raw: string): {
       type = "eighth";
       consumed += 1;
     }
+  }
+
+  // A dot may be typed after the underline as well as before it (`1_.` and
+  // `1._` both mean a dotted eighth). Do not silently drop that dot while
+  // expanding a compact underline group.
+  if (!dotted && raw[consumed] === ".") {
+    dotted = true;
+    consumed += 1;
   }
 
   return { duration: { type, dotted }, consumed };
@@ -213,7 +222,7 @@ function tokenize(source: string): string[] {
   // Tokens wrapped in parentheses like "(6_1'_)" indicate a slur: every note
   // in the group except the last starts a slur to the following note.
   const expanded: string[] = [];
-  const groupRe = /([#b]?[1-7][',]*)(_?)(_?)/g;
+  const groupRe = /[#b]?[1-7][',]*(?:-+|__|_)?\.?(?:__|_)?/g;
   for (const token of collapsed) {
     if (token === "|" || token === "||") {
       expanded.push(token);
@@ -231,6 +240,14 @@ function tokenize(source: string): string[] {
     const matches = Array.from(innerToken.matchAll(groupRe))
       .map((m) => m[0])
       .filter((m) => m.length > 0);
+
+    // Expand only when the matches account for the complete token. Otherwise
+    // preserve the original text so dots, rests, and malformed suffixes remain
+    // visible to parseNote instead of being silently discarded.
+    if (matches.join("") !== innerToken) {
+      expanded.push(isSlur ? `~${innerToken}` : innerToken);
+      continue;
+    }
 
     if (matches.length > 1) {
       for (let i = 0; i < matches.length; i++) {
@@ -320,13 +337,17 @@ export function parseJianpuWithErrors(source: string, options: ParseOptions = {}
     let lyricIndexInMeasure = 0;
     let skipNextLyric = false;
 
-    const closeMeasure = () => {
+    const closeMeasure = (rightBarline?: "double") => {
       // A bar line or newline is only a boundary. Copy the notes with their
       // durations; never clear, zero, or drop them because a bar was seen.
-      measures.push({
+      // Retain an explicit double bar as metadata for the MusicXML renderer;
+      // ordinary barlines remain implicit measure boundaries.
+      const measure: Measure & { rightBarline?: "double" } = {
         index: measureIndex,
         notes: current.map((item) => ({ ...item, duration: { ...item.duration } })),
-      });
+      };
+      if (rightBarline) measure.rightBarline = rightBarline;
+      measures.push(measure);
       measureIndex += 1;
       current = [];
       lyricIndexInMeasure = 0;
@@ -335,7 +356,7 @@ export function parseJianpuWithErrors(source: string, options: ParseOptions = {}
 
     for (const token of tokens) {
       if (token === "|" || token === "||") {
-        closeMeasure();
+        closeMeasure(token === "||" ? "double" : undefined);
         continue;
       }
 
@@ -425,11 +446,18 @@ export function isNote(n: NoteOrRest): n is Note {
   return "degree" in n;
 }
 
-export function degreeToMidi(degree: number, octave: number, key: KeySignature): number {
+export function degreeToMidi(
+  degree: number,
+  octave: number,
+  key: KeySignature,
+  accidental?: Accidental
+): number {
   const keyBase = KEY_SEMITONES[key.tonic] ?? 0;
-  const semitone = SEMITONES_MAJOR[(degree - 1 + 7) % 7];
+  const semitones = key.mode === "minor" ? SEMITONES_MINOR : SEMITONES_MAJOR;
+  const semitone = semitones[(degree - 1 + 7) % 7];
   const octaveOffset = octave * 12;
-  return 60 + keyBase + semitone + octaveOffset;
+  const accidentalOffset = accidental === "#" ? 1 : accidental === "b" ? -1 : 0;
+  return 60 + keyBase + semitone + octaveOffset + accidentalOffset;
 }
 
 export function midiToPitchName(midi: number, useSharps = true): string {
@@ -438,15 +466,12 @@ export function midiToPitchName(midi: number, useSharps = true): string {
 }
 
 export function noteToPitchName(note: Note, key: KeySignature, useSharps = true): string {
-  const midi = degreeToMidi(note.degree, note.octave, key);
-  let name = midiToPitchName(midi, useSharps);
-  if (note.accidental === "#") name += "#";
-  if (note.accidental === "b") name += "b";
-  return name;
+  const midi = degreeToMidi(note.degree, note.octave, key, note.accidental);
+  return midiToPitchName(midi, useSharps);
 }
 
 export function noteToScientificPitch(note: Note, key: KeySignature): string {
-  const midi = degreeToMidi(note.degree, note.octave, key);
+  const midi = degreeToMidi(note.degree, note.octave, key, note.accidental);
   const octave = Math.floor(midi / 12) - 1;
   return `${midiToPitchName(midi)}${octave}`;
 }
