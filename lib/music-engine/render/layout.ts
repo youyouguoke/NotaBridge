@@ -1,4 +1,4 @@
-import { NoteOrRest, isNote, durationToQuarterValue, ScoreAST, RowGroups } from "@/lib/music-engine/ast/types";
+import { NoteOrRest, Measure, isNote, durationToQuarterValue, ScoreAST, RowGroups } from "@/lib/music-engine/ast/types";
 
 export const ROW_HEIGHT = 120;
 export const TOP_MARGIN = 20;
@@ -160,6 +160,18 @@ export function computeScoreLayout(
 }
 
 /**
+ * Equal widths for `count` measures inside one system row. Both the jianpu
+ * layout (which already divides the row evenly) and the staff MusicXML
+ * exporter use this, so every measure in a row occupies the same content
+ * width and the barlines sit at evenly spaced positions. The final measure
+ * of a row gets exactly the same width as the others — it is never stretched.
+ */
+export function equalMeasureWidths(count: number): number[] {
+  const n = Math.max(1, Math.floor(count || 0));
+  return new Array(n).fill(1 / n);
+}
+
+/**
  * Shared measure-to-row assignment used by both the jianpu and staff
  * renderers so that a given measure always appears in the same row (and at
  * the same barline boundaries) in both notations.
@@ -292,6 +304,40 @@ export function sourceLineRowGroups(source: string, measureCount: number): RowGr
     lines.map(measuresInSourceLine),
     Math.max(0, measureCount || 0)
   );
+}
+
+export interface SourceLineScore {
+  lineIndex: number;
+  sourceLine: string;
+  measureIndices: number[];
+  score: ScoreAST;
+}
+
+/**
+ * One parsed sub-score per non-empty source line, in order. Measure ownership
+ * comes from sourceLineRowGroups, so this is the same line-break decision the
+ * jianpu layout and the MusicXML exporter use. Each sub-score carries only
+ * the measures its line owns; both staff renderers use it to engrave one
+ * independently spaced system per input line with equal-width measures.
+ */
+export function splitScoreBySourceLines(
+  score: ScoreAST,
+  source: string
+): SourceLineScore[] {
+  const lines = nonEmptySourceLines(source);
+  const groups = sourceLineRowGroups(source, score.measures?.length ?? 0);
+  return lines.map((sourceLine, lineIndex) => {
+    const measureIndices = groups[lineIndex] ?? [];
+    const measures = measureIndices
+      .map((idx) => (score.measures ?? [])[idx])
+      .filter((measure): measure is Measure => measure != null);
+    return {
+      lineIndex,
+      sourceLine,
+      measureIndices,
+      score: { ...score, measures },
+    };
+  });
 }
 
 /** Layout with one row per non-empty input line. Same groups as MusicXML. */
