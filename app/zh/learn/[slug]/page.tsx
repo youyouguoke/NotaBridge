@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -6,6 +7,29 @@ import { getAllLessonSlugs, getLessonBySlug } from "@/lib/learn";
 
 export function generateStaticParams() {
   return getAllLessonSlugs().map((slug) => ({ slug }));
+}
+
+// 重点课程页的收录标题：与各自目标关键词一致且全站唯一；
+// 其余课程沿用 lesson.titleZh，不改其正文与结构。
+const META_TITLE_ZH: Record<string, string> = {
+  jianpu: "什么是简谱",
+  "numbered-vs-staff": "简谱与五线谱的区别",
+  "reading-jianpu-symbols": "简谱符号",
+};
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const lesson = getLessonBySlug(slug);
+  if (!lesson) return {};
+
+  return {
+    title: META_TITLE_ZH[slug] ?? lesson.titleZh,
+    description: lesson.descriptionZh,
+    alternates: {
+      // 收录地址自指本页；根布局的 metadataBase 会解析为绝对地址。
+      canonical: `/zh/learn/${slug}`,
+    },
+  };
 }
 
 export default async function LessonPageZh({ params }: { params: Promise<{ slug: string }> }) {
@@ -31,7 +55,10 @@ export default async function LessonPageZh({ params }: { params: Promise<{ slug:
         <article className="bg-white rounded-2xl border border-[#E5E7EB] p-6 md:p-8 shadow-sm space-y-8">
           {lesson.contentZh.map((section, idx) => (
             <section key={idx}>
-              <h2 className="text-xl font-semibold text-on-surface mb-3">{section.heading}</h2>
+              {/* jianpu 页首节标题与页首 h1 是同一主标题，只去掉这一处重复的主标题；其他课程页不动 */}
+              {!(slug === "jianpu" && idx === 0) && (
+                <h2 className="text-xl font-semibold text-on-surface mb-3">{section.heading}</h2>
+              )}
               <div className="space-y-3 text-base text-on-surface-variant leading-relaxed">
                 {section.paragraphs.map((p, pidx) => (
                   <p key={pidx}>{p}</p>

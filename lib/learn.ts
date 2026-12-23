@@ -27,7 +27,7 @@ export const LESSONS: Lesson[] = [
   {
     slug: "jianpu",
     title: "What is Numbered Notation?",
-    titleZh: "什么是简谱？",
+    titleZh: "什么是简谱",
     description: "Learn the basics of number-based music notation, widely used across Asia, and understand its foundational principles for sight-reading.",
     descriptionZh: "了解在亚洲广泛使用的数字记谱法基础，以及视奏的核心原则。",
     content: [
