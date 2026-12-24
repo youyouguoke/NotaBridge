@@ -514,9 +514,72 @@ const ODE_FAQ = [
   },
 ];
 
+const ODE_QUICK_ANSWER = "3 3 4 5｜5 4 3 2｜1 1 2 3｜3 2 2 -";
+const ODE_NOTE_TABLE = [
+  { digit: "1", letter: "C", staff: "下加一线（中央 C）" },
+  { digit: "2", letter: "D", staff: "下加一间（中央 C 上方）" },
+  { digit: "3", letter: "E", staff: "第一线" },
+  { digit: "4", letter: "F", staff: "第一间" },
+  { digit: "5", letter: "G", staff: "第二线" },
+];
+
 function OdeToJoyGuide() {
   return (
     <section className="max-w-[1280px] mx-auto w-full px-4 md:px-16 pb-16 space-y-12">
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">一句话答案：欢乐颂简谱</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          直接给出结果：欢乐颂简谱开头是 <code className="bg-surface-container px-1 rounded">{ODE_QUICK_ANSWER}</code>（C 调、4/4）。这串 ode to joy jianpu 数字按 C 大调唱作 E–E–F–G｜G–F–E–D｜C–C–D–E｜E–D–D（末音延长一拍），第二段以 <code className="bg-surface-container px-1 rounded">2 1 1 -</code> 收尾回到主音。想看逐小节完整谱面和五线谱渲染，继续往下读即可。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">数字↔音名速查（自中央 C）</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          这首 ode to joy numbered notation 只用到 1–5 五个数字。在 C 调里它们对应：1=C、2=D、3=E、4=F、5=G，全部从中央 C 开始算，不需要任何高音点或低音点。记住这张速查表，任何一段欢乐颂简谱都能立刻读出音名。
+        </p>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm">
+          <table className="w-full text-sm text-on-surface">
+            <thead>
+              <tr className="border-b border-[#E5E7EB] text-left">
+                <th className="py-2 pr-4">数字</th>
+                <th className="py-2 pr-4">音名（C 调）</th>
+                <th className="py-2">五线谱位置</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ODE_NOTE_TABLE.map((row) => (
+                <tr key={row.digit} className="border-b border-[#E5E7EB]/60 last:border-0">
+                  <td className="py-2 pr-4 font-mono">{row.digit}</td>
+                  <td className="py-2 pr-4 font-mono">{row.letter}</td>
+                  <td className="py-2">{row.staff}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">逐音核对表：数字、音名与欢乐颂 五线谱落点</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          拿开头一句逐音核对：3 3 4 5 依次是 E–E–F–G；5 4 3 2 依次是 G–F–E–D；1 1 2 3 依次是 C–C–D–E；3 2 2 - 是 E–D（D 延长一拍）。把每个数字对照上面的表格，就能在欢乐颂 五线谱上找到对应位置——悬停本页谱面的任一音符，两边还会同时高亮，逐音核对更直观。
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">粘回转换器：改调、改速度</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          想在这份答案基础上换调或放慢练习速度，把下面的简谱复制后粘进
+          {" "}
+          <Link href="/zh/convert" prefetch={false} className="text-primary hover:underline">
+            简谱转五线谱转换器
+          </Link>
+          ，调号选 C、拍号 4/4 即可复现本页谱面；换调号或改速度，数字一个都不用动。
+        </p>
+        <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 3 2 2 - | 3 3 4 5 | 5 4 3 2 | 1 1 2 3 | 2 1 1 -</pre>
+      </div>
+
       <div className="space-y-4">
         <h2 className="text-2xl font-semibold text-on-surface">欢乐颂简谱（可直接粘贴）</h2>
         <p className="text-base text-on-surface-variant leading-relaxed">
