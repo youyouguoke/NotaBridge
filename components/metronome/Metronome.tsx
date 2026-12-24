@@ -57,6 +57,16 @@ const ZH: MetronomeLocale = {
   privacy: "全部使用 Web Audio API 在浏览器本地运行，不会上传任何数据。",
 };
 
+const TEMPO_PRESETS = [
+  { name: "Largo", zhName: "广板", bpm: 50, note: "very slow and broad" },
+  { name: "Adagio", zhName: "慢板", bpm: 70, note: "slow, at ease" },
+  { name: "Andante", zhName: "行板", bpm: 90, note: "at a walking pace" },
+  { name: "Moderato", zhName: "中板", bpm: 110, note: "moderate" },
+  { name: "Allegro", zhName: "快板", bpm: 140, note: "fast and cheerful" },
+  { name: "Vivace", zhName: "活泼地", bpm: 170, note: "lively" },
+  { name: "Presto", zhName: "急板", bpm: 190, note: "very fast" },
+];
+
 export default function Metronome({ locale = "en" }: { locale?: "en" | "zh" }) {
   const t = locale === "zh" ? ZH : EN;
   const [bpm, setBpm] = useState(120);
@@ -177,12 +187,48 @@ export default function Metronome({ locale = "en" }: { locale?: "en" | "zh" }) {
     setBeatIndex(0);
   };
 
+  const applyPreset = (bpm: number) => {
+    const next = clampBpm(bpm);
+    setBpm(next);
+    changeTs(TIME_SIGNATURES.findIndex((x) => x.beats === 4 && x.unit === 4));
+    bpmRef.current = next;
+    // Immediate audible preview: one accented measure of four clicks.
+    const ctx = ensureCtx();
+    const t0 = ctx.currentTime + 0.05;
+    const dur = beatDurationMs(next) / 1000;
+    for (let i = 0; i < 4; i++) playClick(ctx, t0 + i * dur, i === 0);
+  };
+
   return (
     <section className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-5">
       <header>
         <h2 className="text-2xl font-semibold text-on-surface">{t.title}</h2>
         <p className="text-base text-on-surface-variant mt-1">{t.subtitle}</p>
       </header>
+
+      {/* Italian tempo-marking presets: one click sets BPM + time signature
+          and plays a short preview of the click at that speed. */}
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-on-surface-variant">
+          {locale === "zh"
+            ? "速度术语预设：点一下即设定速度与拍号，并即时试听。"
+            : "Tempo markings made easy: tap a term to set the speed (and time signature) and hear it instantly."}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {TEMPO_PRESETS.map((p) => (
+            <button
+              key={p.name}
+              type="button"
+              onClick={() => applyPreset(p.bpm)}
+              title={`${p.bpm} BPM — ${p.note}`}
+              className="px-3 py-1.5 rounded-full bg-[#FAF7F2] border border-outline-variant/40 text-sm text-on-surface hover:bg-[#eff4ff] hover:border-[#2563EB]/60 transition-colors"
+            >
+              <span className="font-medium">{locale === "zh" ? p.zhName : p.name}</span>
+              <span className="text-on-surface-variant tabular-nums"> {p.bpm}</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Beat indicators */}
       <div className="flex items-center justify-center gap-3 py-2" aria-hidden="true">
