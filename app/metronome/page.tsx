@@ -84,6 +84,22 @@ const jsonLd = {
         },
         {
           "@type": "Question",
+          name: "Is 120 BPM fast?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "120 BPM sits at the bottom of the allegro range (roughly 120–156 BPM), so it feels lively but manageable. Many pop songs and Ode to Joy work well at 120 BPM; whether it feels fast also depends on the time signature and the note values you play per beat.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "What is BPM?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "BPM stands for beats per minute — the number of steady clicks a metronome plays in one minute. It is the standard unit for practice tempo and for tempo markings such as andante (about 76–108 BPM) and allegro (about 120–156 BPM).",
+          },
+        },
+        {
+          "@type": "Question",
           name: "Does this metronome upload any data?",
           acceptedAnswer: {
             "@type": "Answer",
@@ -123,11 +139,64 @@ export default function MetronomePage() {
             choose your time signature, and practice with an accented click and a visual beat
             flash — with nothing to install and nothing uploaded.
           </p>
+          <p className="text-base text-on-surface-variant">
+            New to tempo markings? Use the Largo→Presto preset buttons in the tool below — one
+            click sets the speed and time signature and previews the click.
+          </p>
         </section>
 
         {/* Tool */}
         <section className="max-w-2xl w-full self-center">
           <Metronome locale="en" />
+        </section>
+
+        {/* Practice tempo examples */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            Practice tempo examples you can try right now
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                title: "Ode to Joy — 120 BPM",
+                body: "Set 4/4 and 120 BPM and play Beethoven's Ode to Joy. That is a classic allegro bpm: bright, singable, and comfortable for the melody's quarter-note beat.",
+              },
+              {
+                title: "Scale warm-up — 60 BPM",
+                body: "Start your practice tempo at 60 BPM with 4/4 and play one scale note per click. It feels slow, but evenness at 60 is what makes faster tempos possible later.",
+              },
+              {
+                title: "6/8 swing — 90 BPM",
+                body: "Switch the time signature to 6/8 and set about 90 BPM. Practice your 6/8 counting in two groups of three — ONE-two-three-FOUR-five-six — until the lilt is automatic.",
+              },
+            ].map((card) => (
+              <div
+                key={card.title}
+                className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3"
+              >
+                <h3 className="text-xl font-semibold text-on-surface">{card.title}</h3>
+                <p className="text-base text-on-surface-variant">{card.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Getting started */}
+        <section className="flex flex-col gap-4 max-w-3xl">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            How to start practicing with a metronome
+          </h2>
+          <p className="text-base text-on-surface-variant">
+            Start slow and steady: pick a tempo where you can play the passage perfectly three
+            times in a row — for most pieces that is 60–80 BPM, inside the largo-to-andante
+            tempo markings. Don't know the song's speed? Use tap tempo: play the track and tap
+            along, and the metronome will read the BPM for you.
+          </p>
+          <p className="text-base text-on-surface-variant">
+            Then step up gradually: once the passage is clean, add 5 BPM and repeat. Small +5 BPM
+            rounds keep your practice tempo honest — you reach a fast allegro tempo by climbing,
+            never by jumping. If you start rushing or dragging, drop back 10 BPM and rebuild.
+          </p>
         </section>
 
         {/* How it works / features */}
@@ -183,6 +252,14 @@ export default function MetronomePage() {
               {
                 q: "Why is the first beat of each measure accented?",
                 a: "The accented (higher-pitched) click marks the downbeat so you always know where the measure begins, which makes it easier to follow longer phrases and to hear when you rush or drag.",
+              },
+              {
+                q: "Is 120 BPM fast?",
+                a: "120 BPM sits at the bottom of the allegro bpm range (roughly 120–156 BPM), so it feels lively but manageable. Many pop songs and Ode to Joy work well at 120 BPM in 4/4; whether it feels fast also depends on the time signature and how many notes you play per click.",
+              },
+              {
+                q: "What is BPM?",
+                a: "BPM stands for beats per minute — the number of steady clicks a metronome plays in one minute. It is the standard unit for practice tempo and for tempo markings such as andante bpm (about 76–108 BPM) and allegro bpm (about 120–156 BPM).",
               },
               {
                 q: "Does this metronome upload any data?",
