@@ -225,7 +225,11 @@ function OsmdStaffLine({ staffDocument, width }: OsmdStaffLineProps) {
         osmd = new Osmd(host, {
           autoResize: false,
           backend: "svg",
-          drawingParameters: "compacttight",
+          // Standard print spacing (default) instead of compacttight: notes
+          // distribute evenly and beams/slurs/dynamics get professional
+          // clearance. Line ownership below still forbids OSMD from adding
+          // systems or moving measures between rows.
+          drawingParameters: "default",
           drawTitle: false,
           drawSubtitle: false,
           drawComposer: false,
@@ -239,6 +243,17 @@ function OsmdStaffLine({ staffDocument, width }: OsmdStaffLineProps) {
         // every measure keeps the equal width emitted above so barlines stay
         // evenly spaced instead of the final measure widening to fill the row.
         osmd.EngravingRules.StretchLastSystemLine = false;
+        // Print-layout breathing room. Margins are small because each input
+        // line is its own single-staff system; with drawingParameters "default"
+        // OSMD's stock spacing rules already give notes, beams and articulations
+        // their professional clearance, and they never change the number of
+        // measures or systems, so equal measure widths and per-line row counts
+        // hold. (Spacing tweaks must stay within the typed EngravingRules API —
+        // untyped additions like BetweenMinDistanceConstraints broke the build.)
+        osmd.EngravingRules.PageTopMargin = 1;
+        osmd.EngravingRules.PageBottomMargin = 1;
+        osmd.EngravingRules.PageLeftMargin = 1.5;
+        osmd.EngravingRules.PageRightMargin = 1.5;
         await osmd.load(staffDocument.musicXml);
         if (cancelled) return;
         osmd.render();
