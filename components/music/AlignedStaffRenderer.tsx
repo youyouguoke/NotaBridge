@@ -244,16 +244,16 @@ function OsmdStaffLine({ staffDocument, width }: OsmdStaffLineProps) {
         // evenly spaced instead of the final measure widening to fill the row.
         osmd.EngravingRules.StretchLastSystemLine = false;
         // Print-layout breathing room. Margins are small because each input
-        // line is its own single-staff system; spacing rules only widen the
-        // gaps around beams/articulations, never the number of measures or
-        // systems, so equal measure widths and per-line row counts hold.
+        // line is its own single-staff system; with drawingParameters "default"
+        // OSMD's stock spacing rules already give notes, beams and articulations
+        // their professional clearance, and they never change the number of
+        // measures or systems, so equal measure widths and per-line row counts
+        // hold. (Spacing tweaks must stay within the typed EngravingRules API —
+        // untyped additions like BetweenMinDistanceConstraints broke the build.)
         osmd.EngravingRules.PageTopMargin = 1;
         osmd.EngravingRules.PageBottomMargin = 1;
         osmd.EngravingRules.PageLeftMargin = 1.5;
         osmd.EngravingRules.PageRightMargin = 1.5;
-        osmd.EngravingRules.BetweenMinDistanceConstraints = 1;
-        osmd.EngravingRules.BeamFromNoteLinesMinDistance = 1;
-        osmd.EngravingRules.ArticulationFromNoteLinesDistance = 1;
         await osmd.load(staffDocument.musicXml);
         if (cancelled) return;
         osmd.render();
