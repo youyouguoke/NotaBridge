@@ -234,6 +234,7 @@ function OsmdStaffLine({ staffDocument, width }: OsmdStaffLineProps) {
           drawSubtitle: false,
           drawComposer: false,
           drawLyricist: false,
+          drawPartNames: false,
         });
         // Line ownership was already decided by sourceLineRowGroups. OSMD may
         // engrave and space that line, but may never move measures to another
