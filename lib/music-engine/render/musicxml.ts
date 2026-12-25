@@ -215,7 +215,7 @@ export function generateMusicXML(
 <score-partwise version="4.0">
   <part-list>
     <score-part id="P1">
-      <part-name></part-name>
+      <part-name print-object="no"></part-name>
     </score-part>
   </part-list>
   <part id="P1">

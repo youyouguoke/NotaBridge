@@ -234,6 +234,11 @@ function OsmdStaffLine({ staffDocument, width }: OsmdStaffLineProps) {
           drawSubtitle: false,
           drawComposer: false,
           drawLyricist: false,
+          // No instrument/part-name label (e.g. "Instr. P1") left of the
+          // staff: notation starts directly at the clef. Drawing part names
+          // off here also covers OSMD's default part-name printing when a
+          // MusicXML part-name is present.
+          drawPartNames: false,
         });
         // Line ownership was already decided by sourceLineRowGroups. OSMD may
         // engrave and space that line, but may never move measures to another
