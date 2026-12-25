@@ -230,6 +230,7 @@ function OsmdStaffLine({ staffDocument, width }: OsmdStaffLineProps) {
           // clearance. Line ownership below still forbids OSMD from adding
           // systems or moving measures between rows.
           drawingParameters: "default",
+          drawPartNames: false,
           drawTitle: false,
           drawSubtitle: false,
           drawComposer: false,
