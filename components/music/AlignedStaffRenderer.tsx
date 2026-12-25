@@ -232,6 +232,7 @@ function OsmdStaffLine({ staffDocument, width }: OsmdStaffLineProps) {
           drawingParameters: "default",
           drawTitle: false,
           drawSubtitle: false,
+          drawPartNames: false,
           drawComposer: false,
           drawLyricist: false,
         });
