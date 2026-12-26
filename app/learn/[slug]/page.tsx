@@ -16,6 +16,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${lesson.title} | NotaBridge Learn`,
     description: lesson.description,
+    alternates: {
+      // Self-referencing canonical; resolved to an absolute URL by the root
+      // layout's metadataBase. Without this, pages inherit the homepage
+      // canonical from app/layout.tsx.
+      canonical: `/learn/${slug}`,
+    },
   };
 }
 
