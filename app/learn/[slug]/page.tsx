@@ -14,8 +14,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const lesson = getLessonBySlug(slug);
   if (!lesson) return {};
   return {
-    title: `${lesson.title} | NotaBridge Learn`,
-    description: lesson.description,
+    title: lesson.metaTitle ?? `${lesson.title} | NotaBridge Learn`,
+    description: lesson.metaDescription ?? lesson.description,
     alternates: {
       // Self-referencing canonical; resolved to an absolute URL by the root
       // layout's metadataBase. Without this, pages inherit the homepage
