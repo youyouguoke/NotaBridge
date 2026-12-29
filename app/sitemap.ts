@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tuner",
     "/compare",
     "/learn",
+    "/guide",
     "/privacy",
     "/terms",
     "/numbered-notation-symbols",
