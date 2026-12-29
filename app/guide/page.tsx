@@ -165,6 +165,14 @@ export default function GuidePage() {
 
   return (
     <>
+      {/* Page-specific head tags (React 19 hoists title/meta/link to <head>),
+          so /guide no longer reuses the homepage canonical and copy. */}
+      <title>How to Find the Key of a Song Online — NotaBridge</title>
+      <meta
+        name="description"
+        content="Learn how to find the key of any song online without music theory: four clear steps, an editable worked example, and free browser tools to detect key, chords and BPM from audio."
+      />
+      <link rel="canonical" href="https://notabridge.app/guide" />
       <Header />
       <main className="flex-grow flex flex-col max-w-[1280px] mx-auto w-full px-4 md:px-16 py-12 gap-12">
         {/* Hero */}
