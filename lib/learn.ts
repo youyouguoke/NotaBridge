@@ -18,6 +18,11 @@ export interface Lesson {
   titleZh: string;
   description: string;
   descriptionZh: string;
+  // Optional SEO-only overrides: when set, they replace the default
+  // `${title} | NotaBridge Learn` title and description in the page
+  // metadata without changing the on-page headings or body copy.
+  metaTitle?: string;
+  metaDescription?: string;
   content: LessonSection[];
   contentZh: LessonSection[];
   cta?: { heading: string; body: string; href: string; buttonLabel: string; headingZh?: string; bodyZh?: string; buttonLabelZh?: string };
@@ -28,6 +33,9 @@ export const LESSONS: Lesson[] = [
     slug: "jianpu",
     title: "What is Numbered Notation?",
     titleZh: "什么是简谱",
+    metaTitle: "What Is Numbered Notation? Jianpu (简谱) Numbers 1–7 Explained",
+    metaDescription:
+      "Jianpu (简谱) writes melodies as digits 1–7: 1 is the tonic, dots move octave. See the number-to-note map, then paste real jianpu into the converter.",
     description: "Learn the basics of number-based music notation, widely used across Asia, and understand its foundational principles for sight-reading.",
     descriptionZh: "了解在亚洲广泛使用的数字记谱法基础，以及视奏的核心原则。",
     content: [
