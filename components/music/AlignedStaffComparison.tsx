@@ -2,7 +2,11 @@
 
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import { Song } from "@/lib/songs";
-import { computeScoreLayout } from "@/lib/music-engine/render/layout";
+import {
+  computeScoreLayout,
+  nonEmptySourceLines,
+  sourceLineRowGroups,
+} from "@/lib/music-engine/render/layout";
 import { parseJianpu } from "@/lib/music-engine/parser/parser";
 import JianpuRenderer from "@/components/music/JianpuRenderer";
 import StaffRenderer from "@/components/music/StaffRenderer";
@@ -136,6 +140,53 @@ export default function AlignedStaffComparison({
       ),
     [score, scoreWidth, perRow, song.notation]
   );
+
+  // DEV-only alignment invariant guard. The audit (see
+  // docs/shipsite/changes/convert-align-audit/report.md) confirmed the row
+  // pairing is correct; this guards against future regressions during
+  // development only — it never throws, never changes the UI, and is
+  // tree-shaken out of production builds. Production render output,
+  // data-testids and layout stay byte-identical.
+  useMemo(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const rows = computeScoreLayout(score, scoreWidth, false, perRow, song.notation).rows;
+    const lines = nonEmptySourceLines(song.notation);
+    const expectedGroups = sourceLineRowGroups(song.notation, score.measures?.length ?? 0);
+    if (rows.length !== lines.length) {
+      console.error(
+        `[AlignedStaffComparison] row-count mismatch: layout rows=${rows.length}, non-empty source lines=${lines.length}, measureIndices=${JSON.stringify(rows.map((r) => r.measureIndices))}`
+      );
+    }
+    const seen = new Set<number>();
+    for (let i = 0; i < rows.length; i++) {
+      const actual = rows[i].measureIndices;
+      const expected = expectedGroups[i] ?? [];
+      if (
+        actual.length !== expected.length ||
+        actual.some((idx, j) => idx !== expected[j])
+      ) {
+        console.error(
+          `[AlignedStaffComparison] row ${i} measureIndices mismatch: got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`
+        );
+      }
+      for (const idx of actual) {
+        if (seen.has(idx)) {
+          console.error(
+            `[AlignedStaffComparison] row ${i} duplicates measure index ${idx}; all rows=${JSON.stringify(rows.map((r) => r.measureIndices))}`
+          );
+        }
+        seen.add(idx);
+      }
+    }
+    const measureCount = score.measures?.length ?? 0;
+    for (let m = 0; m < measureCount; m++) {
+      if (!seen.has(m)) {
+        console.error(
+          `[AlignedStaffComparison] measure index ${m} missing from all rows (measureCount=${measureCount}); all rows=${JSON.stringify(rows.map((r) => r.measureIndices))}`
+        );
+      }
+    }
+  }, [score, scoreWidth, perRow, song.notation]);
 
   const handleHover = useCallback((id: string | null) => {
     setHoveredNoteId(id);

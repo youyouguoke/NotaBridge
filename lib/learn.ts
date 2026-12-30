@@ -18,6 +18,11 @@ export interface Lesson {
   titleZh: string;
   description: string;
   descriptionZh: string;
+  // Optional SEO-only overrides: when set, they replace the default
+  // `${title} | NotaBridge Learn` title and description in the page
+  // metadata without changing the on-page headings or body copy.
+  metaTitle?: string;
+  metaDescription?: string;
   content: LessonSection[];
   contentZh: LessonSection[];
   cta?: { heading: string; body: string; href: string; buttonLabel: string; headingZh?: string; bodyZh?: string; buttonLabelZh?: string };
@@ -28,6 +33,9 @@ export const LESSONS: Lesson[] = [
     slug: "jianpu",
     title: "What is Numbered Notation?",
     titleZh: "什么是简谱",
+    metaTitle: "What Is Numbered Notation? Jianpu (简谱) Numbers 1–7 Explained",
+    metaDescription:
+      "Jianpu (简谱) writes melodies as digits 1–7: 1 is the tonic, dots move octave. See the number-to-note map, then paste real jianpu into the converter.",
     description: "Learn the basics of number-based music notation, widely used across Asia, and understand its foundational principles for sight-reading.",
     descriptionZh: "了解在亚洲广泛使用的数字记谱法基础，以及视奏的核心原则。",
     content: [
@@ -225,14 +233,77 @@ export const LESSONS: Lesson[] = [
       {
         heading: "Rhythm in Numbered Notation",
         paragraphs: [
-          "A plain number like 1 is a quarter note by default. Add _ underneath to make it an eighth note (1_) or __ for a sixteenth note (1__).",
-          "Add - after a number to extend its duration: 1- is a half note and 1-- is a whole note. A dot after the number (1.) adds half of the original value.",
+          "Rhythm in numbered notation is written with just three kinds of marks attached to the digits 1–7: underlines that shorten a note, dashes that lengthen it, and a dot that stretches it by half again. A plain number like 1 is a quarter note by default and lasts one beat. Add _ underneath to make it an eighth note (1_) or __ for a sixteenth note (1__). Every underline halves the value again, so two sixteenth notes fit into the same time as one quarter note.",
+          "Add - after a number to extend its duration: 1 - is a half note (two beats) and 1 - - - is a whole note (four beats in 4/4). A dot after the number (1.) makes it a dotted note, adding half of the original value — a dotted quarter 1. lasts one and a half beats. Rests and octave dots use the same grammar, so once these three marks are familiar you can read almost any rhythmic line in jianpu.",
+        ],
+      },
+      {
+        heading: "Duration symbols at a glance",
+        paragraphs: [
+          "Keep this reference handy; it is the complete rhythm vocabulary you need for simple songs:",
+          "1 — quarter note: one beat, the default when a digit carries no mark.",
+          "1_ — eighth note: half a beat; two of them fill one beat.",
+          "1__ — sixteenth note: a quarter of a beat; four of them fill one beat.",
+          "1 - — half note: two beats, written with one dash after the digit.",
+          "1 - - - — whole note: four beats, filling an entire 4/4 measure.",
+          "1. — dotted note: one and a half times the base value (a dotted quarter is 1.5 beats).",
+          "0 — quarter rest: one beat of silence, following the same rules as notes.",
+          "| — bar line: divides the line into measures and takes no time itself.",
         ],
       },
       {
         heading: "Rests and Barlines",
         paragraphs: [
-          "The number 0 represents a rest. It follows the same duration rules as notes. Use the vertical bar | to separate measures.",
+          "The number 0 represents a rest. It follows the same duration rules as notes: 0_ is a half-beat (eighth) rest, 0__ a sixteenth rest, 0 - a two-beat rest, and 0. a dotted one-and-a-half-beat rest. Rests never carry octave dots or accidentals, and they count toward the beat total of their measure exactly like sounding notes do.",
+          "Use the vertical bar | to separate measures. A bar line itself takes no time — it is a boundary, not a note — but it is your best proofreading tool: in 4/4, the durations inside every pair of bar lines must add up to exactly four beats. Count each measure as you write it and mistakes surface immediately instead of after conversion.",
+        ],
+      },
+      {
+        heading: "Paste-ready rhythm examples",
+        paragraphs: [
+          "Every example below parses cleanly in 4/4 — each measure sums to exactly four beats — so you can copy any line straight into the converter and watch the staff render without errors.",
+          "Quarter notes and dashes only:  1 2 3 4 | 3 4 5 - |  First bar: four one-beat notes. Second bar: 3, 4 on beats one and two, then 5 held through beats three and four as a half note.",
+          "Eighth and sixteenth notes:  5_ 6_ 5_ 3_ 1 2 | 5__ 6__ 5_ 3_ 1 - |  First bar: four eighth notes (two beats) plus two quarter notes (two beats). Second bar: two sixteenths plus two eighths (one and a half beats) and 1 - landing on the last two and a half... in fact 1 - here is the two-beat half note that closes the bar at exactly four.",
+          "Rests and dotted rhythm:  1. 2_ 3_ 4 | 0 2 3 4 | 0 - 5 6 |  Bar one: a dotted quarter (1.5 beats), two eighths (one beat) and a quarter. Bar two opens with a one-beat rest. Bar three opens with a two-beat rest — the same silence, twice as long.",
+          "A whole phrase:  1 1 5 5 | 6 6 5 - | 4_ 3_ 4_ 3_ 2 2 | 1 - - - |  The last bar is a single whole note: 1 - - - fills all four beats with one held sound.",
+        ],
+      },
+      {
+        heading: "Common mistakes with - (extension dashes)",
+        paragraphs: [
+          "The most frequent dash error is miscounting how many dashes a duration needs. One dash means two beats (half note); three dashes mean four beats (whole note). Writers often add a dash per beat after the first, so 1 - - looks like three beats — but the converter treats any run of two or more dashes as a whole note. If you need three beats in 4/4, write a dotted half (2 - . or use a dotted note instead) or split the value across notes rather than stacking two dashes.",
+          "A second mistake is letting a dash attach to the wrong note across a bar line. Always keep dashes on the same line as the note they extend and put a space before each |. Writing 5 -|1 2 3 1 still parses, but spacing it as 5 - | 1 2 3 1 makes the beat count readable at a glance and prevents the bar line from being swallowed into the duration.",
+          "Finally, do not confuse the extension dash with the dotted dot. 5 - holds G for two beats; 5. holds G for one and a half. They look similar in small fonts, but one is written with a dash after a space and the other with a dot immediately after the digit.",
+        ],
+      },
+      {
+        heading: "Common mistakes with _ (underbars)",
+        paragraphs: [
+          "Underbars must sit immediately after the digit: 1_ is an eighth note, but 1 _ with a space is read as two separate tokens and can fail or change meaning. When typing quickly it is easy to drop an underline entirely — then 5_ 6_ 5_ 3_ becomes four quarter notes and your measure suddenly overflows to six beats. If the converter reports a duration error in one measure, recount the underlines first; a missing one is almost always the cause.",
+          "The opposite error is doubling an underline by accident. 1__ is a sixteenth note (a quarter of a beat), so a line written as 1__ 2__ 3__ 4__ holds only one beat of music — two beats short of a 4/4 bar. Sixteenths are worth adding only in pairs or groups of four, so their fractions land cleanly on the beat.",
+          "Also remember that an underline halves the note it is attached to, not the whole group. In 3_5_ both digits are eighth notes — the converter expands the compact pair into two beamed eighths — whereas 3 5_ is a quarter followed by an eighth, a very different rhythm even though the digits look similar.",
+        ],
+      },
+      {
+        heading: "Paste these into the converter",
+        paragraphs: [
+          "Reading about rhythm only becomes knowing it when you hear it. Open the converter, leave the key at 1 = C and the meter at 4/4, and paste any example string from the section above — including its bar lines. The staff renders instantly: underlines appear as beams linking note stems, dashes appear as hollow noteheads, rests appear as rest signs, and every measure lines up four beats per bar.",
+          "If the converter reports a duration error, the message names the measure number and how many beats it is short or over — use that to find the underline or dash you miscounted, fix it, and re-paste. This two-minute feedback loop is the fastest way to internalize how each symbol changes the beat.",
+        ],
+        link: {
+          href: "/convert",
+          label: "Open the numbered-to-staff converter",
+          labelZh: "打开简谱转五线谱转换器",
+        },
+      },
+      {
+        heading: "FAQ: rests and bar lines",
+        paragraphs: [
+          "How do I write a rest that lasts two beats? Write 0 - — the digit 0 followed by one dash, exactly like a half note. For a one-beat rest use plain 0; for a half-beat rest use 0_; for a full-measure rest in 4/4 use 0 - - -.",
+          "Can a measure start or end with a rest? Yes. Rests obey the same duration rules as notes and simply occupy beats, so 0 2 3 4 and 1 2 3 0 are both well-formed 4/4 measures that sum to four beats.",
+          "Do I have to type the bar lines? No — the parser can infer measures, but you should keep them. Bar lines let both you and the converter verify that each measure totals exactly four beats, and they preserve your intended phrasing when the line is long.",
+          "Does a bar line add any duration? Never. | is purely a boundary marker; it contributes zero beats. Doubling it as || marks a final or section-ending double bar.",
+          "What happens if my beats do not add up? The converter still renders the notes but flags the measure by number, showing the current and required beat counts. Fix the flagged measure — usually a missing underline or dash — and the error disappears.",
         ],
       },
     ],
@@ -240,17 +311,89 @@ export const LESSONS: Lesson[] = [
       {
         heading: "简谱中的节奏",
         paragraphs: [
-          "单独的数字如 1 默认是四分音符。在数字后加 _ 表示八分音符（1_），加 __ 表示十六分音符（1__）。",
-          "在数字后加 - 可延长时值：1- 是二分音符，1-- 是全音符。数字后加 .（附点）表示增加原时值的一半。",
+          "简谱的节奏只用三种记号写在数字 1–7 上：缩短时值的下划线、延长时值的延音线，以及增加一半时值的附点。单独的数字如 1 默认是四分音符，占一拍。加 _ 变成八分音符（1_），加 __ 变成十六分音符（1__）；每条下划线把时值再减半，所以两个十六分音符正好等于一个四分音符的长度。",
+          "在数字后加 - 可延长时值：1 - 是二分音符（两拍），1 - - - 是全音符（4/4 中的四拍）。数字后加 .（附点）表示增加原时值的一半——附点四分音符 1. 占一拍半。休止符与高低音点沿用同一套语法，认识这三种记号后，简谱里几乎所有的节奏行都能读出来。",
+        ],
+      },
+      {
+        heading: "时值符号一览",
+        paragraphs: [
+          "把这张速查表放在手边，它就是简单歌曲所需的全部节奏词汇：",
+          "1 — 四分音符：一拍，数字不带任何记号时的默认时值。",
+          "1_ — 八分音符：半拍，两个正好凑一拍。",
+          "1__ — 十六分音符：四分之一拍，四个凑一拍。",
+          "1 - — 二分音符：两拍，数字后一条延音线。",
+          "1 - - - — 全音符：四拍，占满整个 4/4 小节。",
+          "1. — 附点音符：原时值的一倍半（附点四分音符是 1.5 拍）。",
+          "0 — 四分休止符：一拍休止，规则与音符相同。",
+          "| — 小节线：把乐句切成小节，本身不占时值。",
         ],
       },
       {
         heading: "休止符与小节线",
         paragraphs: [
-          "数字 0 表示休止符，其时值规则与音符相同。使用竖线 | 分隔小节。",
+          "数字 0 表示休止符，时值规则与音符完全相同：0_ 是半拍（八分）休止，0__ 是十六分休止，0 - 是两拍休止，0. 是一拍半的附点休止。休止符不带高低音点和变化音，并和小节里的音符一样计入拍数。",
+          "用竖线 | 分隔小节。小节线本身不占时值——它是边界，不是音符——但它是最有用的校对工具：4/4 里每对小节线之间的时值必须正好四拍。写谱时逐小节数拍，错误立刻暴露，而不是等转换之后才发现。",
+        ],
+      },
+      {
+        heading: "可直接粘贴的节奏实例",
+        paragraphs: [
+          "下面每个例子都在 4/4 下可正常解析——每小节拍数正好四拍——整行复制进转换器即可渲染，不会报错。",
+          "只用四分音符和延音线：1 2 3 4 | 3 4 5 - | 第一小节四个一拍的音；第二小节 3、4 各占一拍，5 - 持续第三、四拍成二分音符。",
+          "八分与十六分音符：5_ 6_ 5_ 3_ 1 2 | 5__ 6__ 5_ 3_ 1 - | 第一小节四个八分音符（两拍）加两个四分音符（两拍）；第二小节两个十六分加两个八分（一拍半），结尾的 1 - 是两拍二分音符，正好凑满四拍。",
+          "休止与附点节奏：1. 2_ 3_ 4 | 0 2 3 4 | 0 - 5 6 | 第一小节是附点四分（1.5 拍）、两个八分（一拍）和一个四分；第二小节以一拍休止开头；第三小节以两拍休止开头——同样的静默，长度加倍。",
+          "完整乐句：1 1 5 5 | 6 6 5 - | 4_ 3_ 4_ 3_ 2 2 | 1 - - - | 最后一小节是单个全音符：1 - - - 用一个持续音占满四拍。",
+        ],
+      },
+      {
+        heading: "延音线 - 的常见错误",
+        paragraphs: [
+          "最常见的延音线错误是数错条数。一条线是两拍（二分音符），三条线是四拍（全音符）。有人按「第一条之后每拍补一条」写成 1 - - 以为占三拍——但转换器把两连或以上的延音线一律当作全音符。4/4 里如果需要三拍，请写成附点二分（2 - . 或用附点记号），或把时值拆到多个音符上，而不是叠两条线。",
+          "第二个错误是延音线跨过小节线粘到别的音上。延音线要和被延长的音写在同一行、每个 | 前留空格。5 -|1 2 3 1 也能解析，但写成 5 - | 1 2 3 1 让每小节拍数一目了然，也避免小节线被吞进时值里。",
+          "最后，别把延音线和附点弄混：5 - 是 G 持续两拍，5. 是 G 持续一拍半。小字号下两者容易看混，但一个写在空格后的横线，一个紧跟在数字后的点。",
+        ],
+      },
+      {
+        heading: "下划线 _ 的常见错误",
+        paragraphs: [
+          "下划线必须紧跟数字：1_ 是八分音符，而 1 _ 中间有空格会被当成两个独立记号，可能解析失败或改变含义。快速输入时还容易漏掉一条下划线——5_ 6_ 5_ 3_ 少写一条就变成四个四分音符，小节瞬间超拍到六拍。转换器报某小节时值错误时，先重数下划线，漏一条几乎总是原因。",
+          "相反的错误是误写成双下划线。1__ 是十六分音符（四分之一拍），一行 1__ 2__ 3__ 4__ 只有一拍的音乐——比 4/4 小节少两拍。十六分音符最好成对或四个一组出现，分数才干净地落在拍点上。",
+          "还要记住：下划线只缩短它紧贴的那个音，不是整组。3_5_ 里两个数字都是八分音符——转换器把紧凑的一对展开成两个符杠相连的八分音符；而 3 5_ 是一个四分加一个八分，即使数字看起来相近，节奏完全不同。",
+        ],
+      },
+      {
+        heading: "把例子贴进转换器",
+        paragraphs: [
+          "读到节奏不等于掌握节奏，听到才算数。打开转换器，保持 1 = C 和 4/4，把上一节的任意一行例子——连同小节线——整行粘进输入框。五线谱即时渲染：下划线变成连接符尾的符杠，延音线变成空心符头，休止变成休止符号，每小节四拍整齐对齐。",
+          "如果转换器报时值错误，提示会写明小节号和差了多少拍——据此找出数错的下划线或延音线，改完再粘。这个两分钟的反馈循环，是内化每个记号如何改变拍数的最快方式。",
+        ],
+        link: {
+          href: "/zh/convert",
+          label: "Open the numbered-to-staff converter",
+          labelZh: "打开简谱转五线谱转换器",
+        },
+      },
+      {
+        heading: "FAQ：休止符与小节线",
+        paragraphs: [
+          "两拍的休止怎么写？写 0 -——数字 0 后加一条延音线，和二分音符完全一样。一拍休止用 0，半拍休止用 0_，4/4 的整小节休止用 0 - - -。",
+          "小节能以休止开头或结尾吗？可以。休止符与音符规则相同、只占拍数，所以 0 2 3 4 和 1 2 3 0 都是每小节正好四拍的合法 4/4 小节。",
+          "小节线必须输入吗？不必——解析器可以推断小节，但建议保留。小节线让你和转换器都能核对每小节是否正好四拍，长乐句里也能保留你想要的分句。",
+          "小节线占时值吗？从不。| 只是边界记号，占零拍；写成 || 表示终止或段落结束的双小节线。",
+          "拍数不齐会怎样？转换器仍会渲染音符，但会按小节号标出问题，显示当前与应有的拍数。改正被标出的那一小节——通常是一条漏掉的下划线或延音线——错误即消失。",
         ],
       },
     ],
+    cta: {
+      heading: "Got it? Convert it yourself",
+      body: "Open the converter, set 1 = C and 4/4, and paste one of the rhythm examples above — for instance 1. 2_ 3_ 4 | 0 2 3 4 | 0 - 5 6 | — and watch the dotted note, the beamed eighths and the rests appear on the staff, measure by measure.",
+      href: "/convert",
+      buttonLabel: "Convert a rhythm example now",
+      headingZh: "学会了吗？到转换器里亲手转一次",
+      bodyZh: "打开转换器，设 1 = C 和 4/4，把上面的任意一行节奏例子粘进去——例如 1. 2_ 3_ 4 | 0 2 3 4 | 0 - 5 6 |——逐小节看附点音符、符杠相连的八分音符和休止符在五线谱上出现。",
+      buttonLabelZh: "现在转换节奏实例",
+    },
   },
   {
     slug: "reading-jianpu-symbols",

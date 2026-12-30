@@ -31,6 +31,9 @@ export interface StaffRendererProps {
  * Staff and Compare intentionally share this exact engraving path. The
  * aligned renderer creates one OpenSheetMusicDisplay instance per non-empty
  * source line; there is no hand-drawn staff or alternate notation fallback.
+ * This component owns no OSMD instance of its own — part names ("Instr. P1")
+ * are hidden once, in the shared OSMD options in AlignedStaffRenderer via
+ * drawPartNames: false, and that single setting covers the Staff tab too.
  */
 const StaffRenderer = forwardRef<StaffRendererRef, StaffRendererProps>(
   function StaffRendererInner(
