@@ -116,9 +116,77 @@ function MaryGuide() {
   );
 }
 
+const TWINKLE_NOTATION =
+  "1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 - | 5 5 4 4 | 3 3 2 - | 5 5 4 4 | 3 3 2 - | 1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -";
+
 function TwinkleGuide() {
   return (
     <section className="space-y-12 mt-12">
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">The twinkle twinkle little star notes, answer first</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          The complete twinkle twinkle little star notes in <strong className="text-on-surface">numbered notation</strong> are the twelve measures shown in the panel above: <code className="font-mono">1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -</code> and its repeats, in C major (1 = C), 4/4, at q=72. In <strong className="text-on-surface">staff notation</strong> the same melody spans middle C up to A, with the phrase-ending notes drawn as half notes. You do not need to read further to act: open the <Link href="/convert" prefetch={false} className="text-primary hover:underline">/convert converter</Link>, paste the block below, and the staff score renders as you type; then open the <Link href="/key-finder" prefetch={false} className="text-primary hover:underline">/key-finder</Link> if you want to check a recording against C major. The detailed answers — worked example, symbol table, range, misreads and counting — follow below the tool links.
+        </p>
+        <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">{TWINKLE_NOTATION}</pre>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">第一句 1 1 5 5 6 6 5- 逐音读谱（工作实例）: note by note, from input to checked output</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          Take the input exactly as typed — <code className="font-mono">1 1 5 5 | 6 6 5 -</code> — and read it in two passes. First pass, pitch: with the key mark 1 = C, the digits map to the <strong className="text-on-surface">letter names</strong> C, C, G, G, then A, A and G. Sing them as do, do, sol, sol, la, la, sol — that is <em>Twin-kle twin-kle lit-tle star</em>, one syllable per note. Second pass, rhythm: each bare digit is a quarter note worth one beat, spaces separate beats, the vertical bar draws the bar line after four beats, and the dash in <code className="font-mono">5 -</code> holds that G for one extra beat, so the second measure ends with a two-beat half note and the phrase lands exactly on eight beats of 4/4.
+        </p>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          Now check the output. Paste the line into the /convert input box and the staff notation draws C C G G A A G in the same order — digit 1 sits on the ledger line below the staff (middle C), 5 on the second line (G), and the held G appears as an open half notehead. Hover any note and its twin highlights in the other notation, so you can verify the numbered and staff views agree note for note. If your spoken rhythm filled four beats per measure and the staff shows the same noteheads, you have read this phrase correctly; that two-pass-plus-check routine is all you need for the remaining five phrases, which repeat the same patterns.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">每个记号在本曲里的实例: every symbol, with a real instance from this melody</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          Twinkle Twinkle uses a deliberately small set of numbered-notation marks, and every one of them appears in the pasted block above. The digits <code className="font-mono">1 2 3 4 5 6</code> are scale degrees: in C major they sound C D E F G A — for example the <code className="font-mono">4 4 3 3</code> of the third measure sounds F F E E on <em>up a-bove the</em>. The space between tokens separates beats: <code className="font-mono">1 1</code> is two quarter notes, not one long token. The bar line <code className="font-mono">|</code> appears after every four beats, twelve times in the block, splitting the verse into 4/4 measures. The dash <code className="font-mono">-</code> appears exactly once per two-measure phrase — in <code className="font-mono">6 6 5 -</code>, <code className="font-mono">2 2 1 -</code>, <code className="font-mono">3 3 2 -</code> — each time holding the final syllable of a lyric line for two beats.
+        </p>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          Just as instructive are the symbols this tune does <em>not</em> use. There are no underscores (so no eighth or sixteenth notes — nothing faster than one note per beat), no apostrophe or comma octave dots (the melody never leaves the home octave), no dots for dotted rhythms, and no 0 rests. If a transcription of Twinkle Twinkle shows you an underline or an octave dot, it is a different arrangement. The converter&apos;s collapsible Syntax Guide lists all accepted symbols while you type, and anything it cannot parse is reported in the red error box above the score.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">高音点与音域：旋律为什么停在中间</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          The whole melody spans 1 to 6 — middle C to A, a major sixth — and never goes further, which is why it needs no octave dots at all. The highest note, 6 (A), occurs only at the top of the first, fourth and final phrases, and it is always reached by step from 5, never by leap. In the staff notation view this range sits comfortably on and just above the five lines: 1 on the ledger line below the staff, 6 in the fourth space. Because the range is narrow and centred, the tune suits children&apos;s voices and most adult ranges without transposition; if it ever feels low or high, switch the key in the converter — the digits stay identical under movable-do and only the staff redraws.
+        </p>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          The absence of octave dots is worth pausing on, because it tells you what to watch for in other songs: whenever a melody like Jasmine Flower climbs above the home octave, a dot appears (typed as <code className="font-mono">1&apos;</code>), and the note moves up one full octave on the staff. Twinkle Twinkle never triggers that rule, so every notehead in its staff rendering sits inside one contiguous register — a good visual confirmation that you transcribed or pasted it correctly.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">常见读错与排错</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          Misreading one: assuming 1 is always C. The digits are movable-do; under 1 = G the identical block sounds a whole step higher. Always read the key mark first, and if you are checking against a recording, the key finder will name the likely key before you choose it in the converter. Misreading two: treating the dash as a separate note. <code className="font-mono">5 -</code> is one pitch, G, held for two beats — not two notes; on the staff it is a single open half notehead. Misreading three: dropping a bar line when copying, which leaves a measure with five beats and pushes every lyric syllable after it out of place. Count the tokens between bars — four per measure here (the held note counts as its digit plus its dash) — and the alignment stays intact.
+        </p>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          Fixing errors in the tool is direct. The converter parses continuously as you type and lists anything unreadable in the red error box above the score, naming the offending token so you can correct it in place. If the staff shows a note in the wrong octave, check for a stray apostrophe or comma; if the rhythm looks wrong, check that the underscores or dashes in your paste match the block above, which contains dashes only. When the two views disagree, trust the error box: both renderers draw from the same parsed data, so a mismatch is almost always an input typo, not a rendering bug.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">q=72 和 4/4 在这里怎么数</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          4/4 means four quarter-note beats per measure, and at q=72 one of those beats lasts 72 divided by 60, or 1.2 seconds — a relaxed, singable pace for the twinkle twinkle little star notes. To feel it, count <em>one-two-three-four</em> at that speed and place one digit per count: <em>Twin</em>(1) <em>kle</em>(1) <em>twin</em>(5) <em>kle</em>(5) fills measure one; <em>lit</em>(6) <em>tle</em>(6) <em>star</em>(5–held for counts three and four) fills measure two. Every dash doubles a count, so the phrase-ending notes always take two counts and every measure totals exactly four.
+        </p>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          In the converter the tempo field sets this number; keep it at 72 to match this page, or slow it to 50–60 while learning the rhythm and bring it back up. The staff notation itself does not change with tempo — tempo affects playback feel and the printed marking, not the pitches or durations — so adjusting it is a practice aid, not a rewrite. Counting aloud per measure, checking that each bar holds four beats, is the single fastest way to catch a dropped token before pasting.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-on-surface">从读到弹：把简谱块粘进 /convert 渲染成五线谱</h2>
+        <p className="text-base text-on-surface-variant leading-relaxed">
+          The block at the top of this guide is fully editable — it is the real input the page&apos;s score is rendered from, so you can reproduce or modify it. Three steps: copy the block, open <Link href="/convert" prefetch={false} className="text-primary hover:underline">/convert</Link> and paste it into the input box (the score renders as you type, with the Numbered, Staff and Compare tabs showing the same music in both systems); set the key to C, the time to 4/4 and the tempo to 72 to match this page exactly; then hover notes to confirm the digit-to-notehead mapping and download either view as a PNG. To finish, drop a recording of your own singing or playing into the <Link href="/key-finder" prefetch={false} className="text-primary hover:underline">/key-finder</Link> — it analyzes the audio locally in your browser and reports the most likely key — and check that it confirms C major for your rendition of Twinkle Twinkle.
+        </p>
+      </section>
+
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold text-on-surface">Where to go next</h2>
         <p className="text-base text-on-surface-variant leading-relaxed">
@@ -421,6 +489,11 @@ export default async function CompareDetailPage({ params }: { params: Promise<{ 
           <p className="text-base text-on-surface-variant">
             {song.composer} · {song.key} Major · {song.time} · q={song.tempo}
           </p>
+          {slug === "twinkle-twinkle-little-star" && (
+            <p className="text-base text-on-surface-variant">
+              Short version: the melody is 1 1 5 5 6 6 5- in numbered notation — C C G G A A G in letter names — and the guide below takes you from reading each digit to a checked staff score. Paste the notation block into the converter to follow along.
+            </p>
+          )}
         </div>
 
         <AlignedStaffComparison song={song} locale="en" measuresPerRow={song.measuresPerRow} />
