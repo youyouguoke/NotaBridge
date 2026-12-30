@@ -233,14 +233,77 @@ export const LESSONS: Lesson[] = [
       {
         heading: "Rhythm in Numbered Notation",
         paragraphs: [
-          "A plain number like 1 is a quarter note by default. Add _ underneath to make it an eighth note (1_) or __ for a sixteenth note (1__).",
-          "Add - after a number to extend its duration: 1- is a half note and 1-- is a whole note. A dot after the number (1.) adds half of the original value.",
+          "Rhythm in numbered notation is written with just three kinds of marks attached to the digits 1–7: underlines that shorten a note, dashes that lengthen it, and a dot that stretches it by half again. A plain number like 1 is a quarter note by default and lasts one beat. Add _ underneath to make it an eighth note (1_) or __ for a sixteenth note (1__). Every underline halves the value again, so two sixteenth notes fit into the same time as one quarter note.",
+          "Add - after a number to extend its duration: 1 - is a half note (two beats) and 1 - - - is a whole note (four beats in 4/4). A dot after the number (1.) makes it a dotted note, adding half of the original value — a dotted quarter 1. lasts one and a half beats. Rests and octave dots use the same grammar, so once these three marks are familiar you can read almost any rhythmic line in jianpu.",
+        ],
+      },
+      {
+        heading: "Duration symbols at a glance",
+        paragraphs: [
+          "Keep this reference handy; it is the complete rhythm vocabulary you need for simple songs:",
+          "1 — quarter note: one beat, the default when a digit carries no mark.",
+          "1_ — eighth note: half a beat; two of them fill one beat.",
+          "1__ — sixteenth note: a quarter of a beat; four of them fill one beat.",
+          "1 - — half note: two beats, written with one dash after the digit.",
+          "1 - - - — whole note: four beats, filling an entire 4/4 measure.",
+          "1. — dotted note: one and a half times the base value (a dotted quarter is 1.5 beats).",
+          "0 — quarter rest: one beat of silence, following the same rules as notes.",
+          "| — bar line: divides the line into measures and takes no time itself.",
         ],
       },
       {
         heading: "Rests and Barlines",
         paragraphs: [
-          "The number 0 represents a rest. It follows the same duration rules as notes. Use the vertical bar | to separate measures.",
+          "The number 0 represents a rest. It follows the same duration rules as notes: 0_ is a half-beat (eighth) rest, 0__ a sixteenth rest, 0 - a two-beat rest, and 0. a dotted one-and-a-half-beat rest. Rests never carry octave dots or accidentals, and they count toward the beat total of their measure exactly like sounding notes do.",
+          "Use the vertical bar | to separate measures. A bar line itself takes no time — it is a boundary, not a note — but it is your best proofreading tool: in 4/4, the durations inside every pair of bar lines must add up to exactly four beats. Count each measure as you write it and mistakes surface immediately instead of after conversion.",
+        ],
+      },
+      {
+        heading: "Paste-ready rhythm examples",
+        paragraphs: [
+          "Every example below parses cleanly in 4/4 — each measure sums to exactly four beats — so you can copy any line straight into the converter and watch the staff render without errors.",
+          "Quarter notes and dashes only:  1 2 3 4 | 3 4 5 - |  First bar: four one-beat notes. Second bar: 3, 4 on beats one and two, then 5 held through beats three and four as a half note.",
+          "Eighth and sixteenth notes:  5_ 6_ 5_ 3_ 1 2 | 5__ 6__ 5_ 3_ 1 - |  First bar: four eighth notes (two beats) plus two quarter notes (two beats). Second bar: two sixteenths plus two eighths (one and a half beats) and 1 - landing on the last two and a half... in fact 1 - here is the two-beat half note that closes the bar at exactly four.",
+          "Rests and dotted rhythm:  1. 2_ 3_ 4 | 0 2 3 4 | 0 - 5 6 |  Bar one: a dotted quarter (1.5 beats), two eighths (one beat) and a quarter. Bar two opens with a one-beat rest. Bar three opens with a two-beat rest — the same silence, twice as long.",
+          "A whole phrase:  1 1 5 5 | 6 6 5 - | 4_ 3_ 4_ 3_ 2 2 | 1 - - - |  The last bar is a single whole note: 1 - - - fills all four beats with one held sound.",
+        ],
+      },
+      {
+        heading: "Common mistakes with - (extension dashes)",
+        paragraphs: [
+          "The most frequent dash error is miscounting how many dashes a duration needs. One dash means two beats (half note); three dashes mean four beats (whole note). Writers often add a dash per beat after the first, so 1 - - looks like three beats — but the converter treats any run of two or more dashes as a whole note. If you need three beats in 4/4, write a dotted half (2 - . or use a dotted note instead) or split the value across notes rather than stacking two dashes.",
+          "A second mistake is letting a dash attach to the wrong note across a bar line. Always keep dashes on the same line as the note they extend and put a space before each |. Writing 5 -|1 2 3 1 still parses, but spacing it as 5 - | 1 2 3 1 makes the beat count readable at a glance and prevents the bar line from being swallowed into the duration.",
+          "Finally, do not confuse the extension dash with the dotted dot. 5 - holds G for two beats; 5. holds G for one and a half. They look similar in small fonts, but one is written with a dash after a space and the other with a dot immediately after the digit.",
+        ],
+      },
+      {
+        heading: "Common mistakes with _ (underbars)",
+        paragraphs: [
+          "Underbars must sit immediately after the digit: 1_ is an eighth note, but 1 _ with a space is read as two separate tokens and can fail or change meaning. When typing quickly it is easy to drop an underline entirely — then 5_ 6_ 5_ 3_ becomes four quarter notes and your measure suddenly overflows to six beats. If the converter reports a duration error in one measure, recount the underlines first; a missing one is almost always the cause.",
+          "The opposite error is doubling an underline by accident. 1__ is a sixteenth note (a quarter of a beat), so a line written as 1__ 2__ 3__ 4__ holds only one beat of music — two beats short of a 4/4 bar. Sixteenths are worth adding only in pairs or groups of four, so their fractions land cleanly on the beat.",
+          "Also remember that an underline halves the note it is attached to, not the whole group. In 3_5_ both digits are eighth notes — the converter expands the compact pair into two beamed eighths — whereas 3 5_ is a quarter followed by an eighth, a very different rhythm even though the digits look similar.",
+        ],
+      },
+      {
+        heading: "Paste these into the converter",
+        paragraphs: [
+          "Reading about rhythm only becomes knowing it when you hear it. Open the converter, leave the key at 1 = C and the meter at 4/4, and paste any example string from the section above — including its bar lines. The staff renders instantly: underlines appear as beams linking note stems, dashes appear as hollow noteheads, rests appear as rest signs, and every measure lines up four beats per bar.",
+          "If the converter reports a duration error, the message names the measure number and how many beats it is short or over — use that to find the underline or dash you miscounted, fix it, and re-paste. This two-minute feedback loop is the fastest way to internalize how each symbol changes the beat.",
+        ],
+        link: {
+          href: "/convert",
+          label: "Open the numbered-to-staff converter",
+          labelZh: "打开简谱转五线谱转换器",
+        },
+      },
+      {
+        heading: "FAQ: rests and bar lines",
+        paragraphs: [
+          "How do I write a rest that lasts two beats? Write 0 - — the digit 0 followed by one dash, exactly like a half note. For a one-beat rest use plain 0; for a half-beat rest use 0_; for a full-measure rest in 4/4 use 0 - - -.",
+          "Can a measure start or end with a rest? Yes. Rests obey the same duration rules as notes and simply occupy beats, so 0 2 3 4 and 1 2 3 0 are both well-formed 4/4 measures that sum to four beats.",
+          "Do I have to type the bar lines? No — the parser can infer measures, but you should keep them. Bar lines let both you and the converter verify that each measure totals exactly four beats, and they preserve your intended phrasing when the line is long.",
+          "Does a bar line add any duration? Never. | is purely a boundary marker; it contributes zero beats. Doubling it as || marks a final or section-ending double bar.",
+          "What happens if my beats do not add up? The converter still renders the notes but flags the measure by number, showing the current and required beat counts. Fix the flagged measure — usually a missing underline or dash — and the error disappears.",
         ],
       },
     ],
@@ -259,6 +322,12 @@ export const LESSONS: Lesson[] = [
         ],
       },
     ],
+    cta: {
+      heading: "Got it? Convert it yourself",
+      body: "Open the converter, set 1 = C and 4/4, and paste one of the rhythm examples above — for instance 1. 2_ 3_ 4 | 0 2 3 4 | 0 - 5 6 | — and watch the dotted note, the beamed eighths and the rests appear on the staff, measure by measure.",
+      href: "/convert",
+      buttonLabel: "Convert a rhythm example now",
+    },
   },
   {
     slug: "reading-jianpu-symbols",
