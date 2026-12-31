@@ -22,8 +22,11 @@ export const CLEF_WIDTH = 92 * STAFF_SCALE; // reserve horizontal space for treb
 
 export interface NoteSlot {
   item: NoteOrRest;
+  /** Rhythmic center, relative to the measure origin. */
   x: number;
   duration: number;
+  /** Absolute SVG x of the jianpu digit. Staff noteheads must use this. */
+  glyphX: number;
 }
 
 export interface MeasureLayout {
@@ -32,6 +35,10 @@ export interface MeasureLayout {
   duration: number;
   width: number;
   offsetX: number;
+  /** Absolute SVG x of this measure's left barline (jianpu column). */
+  leftBarlineX: number;
+  /** Absolute SVG x of this measure's right barline (jianpu column). */
+  barlineX: number;
 }
 
 export interface RowLayout {
@@ -39,6 +46,11 @@ export interface RowLayout {
   measures: MeasureLayout[];
   width: number;
   height: number;
+  /**
+   * Jianpu barline columns in order: row start, then each measure's right
+   * barline. A two-measure row is [left, mid, right].
+   */
+  barlineXs: number[];
 }
 
 export interface ScoreLayout {
@@ -48,6 +60,196 @@ export interface ScoreLayout {
   innerWidth: number;
   beatWidth: number;
   clefOffset: number;
+  /**
+   * Shared Staff/Compare grid from this same pass. Do not lay out again.
+   */
+  columnGrid: JianpuColumnGrid;
+}
+
+export interface JianpuColumnNote {
+  rowIndex: number;
+  measureIndex: number;
+  noteIndex: number;
+  /** Index of this glyph within the row, left to right. */
+  column: number;
+  item: NoteOrRest;
+  /** Absolute x of the matching jianpu digit or rest mark. */
+  x: number;
+  duration: number;
+  kind: "note" | "rest";
+}
+
+export interface JianpuColumnRow {
+  rowIndex: number;
+  measureIndices: number[];
+  /** Left-to-right jianpu barline x, including the row's left and right edges. */
+  barlineXs: number[];
+  left: number;
+  mid: number;
+  right: number;
+  notes: JianpuColumnNote[];
+  /** Same row origin JianpuRenderer translates by. */
+  y: number;
+}
+
+export interface StaffColumnEvent {
+  type: "barline" | "note" | "rest";
+  role?: "left" | "mid" | "right" | "interior";
+  rowIndex: number;
+  column: number;
+  measureIndex: number;
+  noteIndex: number | null;
+  /** Jianpu column x. Not an OSMD or MusicXML x. */
+  x: number;
+  duration?: number;
+  item?: NoteOrRest;
+}
+
+/**
+ * Shared row/column grid for Staff and Compare. Every x is taken from the
+ * jianpu glyph or barline in the same SVG user space as JianpuRenderer.
+ */
+export interface JianpuColumnGrid {
+  rows: JianpuColumnRow[];
+  /** Per-row left/mid/right barline x taken from the jianpu columns. */
+  barlines: { left: number; mid: number; right: number }[];
+  /** Staff notes, rests, and barlines mapped onto those jianpu x values. */
+  events: StaffColumnEvent[];
+  width: number;
+  height: number;
+  innerWidth: number;
+  beatWidth: number;
+  leftMargin: number;
+  rightMargin: number;
+}
+
+function barlineRole(
+  index: number,
+  count: number
+): "left" | "mid" | "right" | "interior" {
+  if (index <= 0) return "left";
+  if (index >= count - 1) return "right";
+  if (count === 3 || index === Math.floor((count - 1) / 2)) return "mid";
+  return "interior";
+}
+
+/** Digit shift used by JianpuRenderer, relative to the measure origin. */
+export function jianpuGlyphOffset(
+  centerX: number,
+  duration: number,
+  beatWidth: number
+): number {
+  return duration > 1 ? centerX - ((duration - 1) * beatWidth) / 2 : centerX;
+}
+
+function buildJianpuColumnGrid(
+  rowLayouts: RowLayout[],
+  width: number,
+  innerWidth: number,
+  beatWidth: number
+): JianpuColumnGrid {
+  const rows: JianpuColumnRow[] = rowLayouts.map((row, rowIndex) => {
+    const barlineXs = row.barlineXs.slice();
+    const left = barlineXs[0] ?? LEFT_MARGIN;
+    const right = barlineXs[barlineXs.length - 1] ?? left;
+    const mid =
+      barlineXs.length >= 3
+        ? barlineXs[Math.floor((barlineXs.length - 1) / 2)]
+        : (barlineXs[1] ?? left);
+    const notes: JianpuColumnNote[] = [];
+    let column = 0;
+    for (const measure of row.measures) {
+      for (let noteIndex = 0; noteIndex < measure.notes.length; noteIndex += 1) {
+        const slot = measure.notes[noteIndex];
+        notes.push({
+          rowIndex,
+          measureIndex: measure.measureIndex,
+          noteIndex,
+          column,
+          item: slot.item,
+          x: slot.glyphX,
+          duration: slot.duration,
+          kind: isNote(slot.item) ? "note" : "rest",
+        });
+        column += 1;
+      }
+    }
+    return {
+      rowIndex,
+      measureIndices: row.measureIndices.slice(),
+      barlineXs,
+      left,
+      mid,
+      right,
+      notes,
+      y: HEADER_INFO_HEIGHT + rowIndex * ROW_HEIGHT,
+    };
+  });
+
+  const events: StaffColumnEvent[] = [];
+  for (const row of rows) {
+    row.barlineXs.forEach((x, column) => {
+      const measureIndex =
+        column === 0
+          ? (row.measureIndices[0] ?? -1)
+          : (row.measureIndices[column - 1] ??
+            row.measureIndices[row.measureIndices.length - 1] ??
+            -1);
+      events.push({
+        type: "barline",
+        role: barlineRole(column, row.barlineXs.length),
+        rowIndex: row.rowIndex,
+        column,
+        measureIndex,
+        noteIndex: null,
+        x,
+      });
+    });
+    for (const note of row.notes) {
+      events.push({
+        type: note.kind,
+        rowIndex: note.rowIndex,
+        column: note.column,
+        measureIndex: note.measureIndex,
+        noteIndex: note.noteIndex,
+        x: note.x,
+        duration: note.duration,
+        item: note.item,
+      });
+    }
+  }
+
+  return {
+    rows,
+    barlines: rows.map((row) => ({
+      left: row.left,
+      mid: row.mid,
+      right: row.right,
+    })),
+    events,
+    width,
+    height: rowLayouts.length * ROW_HEIGHT + TOP_MARGIN + HEADER_INFO_HEIGHT + 8,
+    innerWidth,
+    beatWidth,
+    leftMargin: LEFT_MARGIN,
+    rightMargin: RIGHT_MARGIN,
+  };
+}
+
+/**
+ * One shared row/column grid for Staff and Compare, from a single
+ * computeScoreLayout pass. Each note x is the matching jianpu digit and
+ * each barline x is the matching jianpu barline, not an OSMD or MusicXML
+ * measure position. Callers that already have a ScoreLayout must read
+ * columnGrid instead of laying the score out again.
+ */
+export function computeJianpuColumnGrid(
+  score: ScoreAST,
+  width: number,
+  source?: string,
+  measuresPerRow: number | RowGroups = DEFAULT_MEASURES_PER_ROW
+): JianpuColumnGrid {
+  return computeScoreLayout(score, width, false, measuresPerRow, source).columnGrid;
 }
 
 export function noteDuration(note: NoteOrRest): number {
@@ -90,8 +292,10 @@ export function computeScoreLayout(
       : Array.isArray(measuresPerRow)
         ? measuresPerRow
         : computeRowAssignments(measureCount, measuresPerRow);
-  // Both jianpu and staff must share the same beat grid to stay aligned.
-  // The staff clef is drawn in the left margin and does not reduce the row width.
+  // Both jianpu and staff must share this beat grid. Staff note and barline x
+  // values are the jianpu digit and barline columns on columnGrid, not OSMD
+  // or MusicXML measure layout. The clef stays in the left margin and does
+  // not move those columns.
   const rowWidth = innerWidth;
   const beats = beatsPerMeasure(score.timeSignature);
   const maxMeasuresPerRow = Math.max(
@@ -124,12 +328,18 @@ export function computeScoreLayout(
       let elapsed = 0;
       const slots: NoteSlot[] = measure.notes.map((item) => {
         const d = noteDuration(item);
-        // Position the note/rest at the rhythmic center of its duration so the
-        // first and last items are inset from the barlines and every beat is
-        // aligned across measures and rows.
+        // Rhythmic center keeps the shared beat grid. glyphX is the jianpu
+        // digit; Staff and Compare place the notehead there, not at an
+        // engraved x.
         const x = elapsed * beatWidth + (d / 2) * beatWidth;
         elapsed += d;
-        return { item, x, duration: d };
+        const digitX = jianpuGlyphOffset(x, d, beatWidth);
+        return {
+          item,
+          x,
+          duration: d,
+          glyphX: LEFT_MARGIN + offsetX + digitX,
+        };
       });
 
       return {
@@ -138,6 +348,8 @@ export function computeScoreLayout(
         duration: totalDuration,
         width: measureWidth,
         offsetX,
+        leftBarlineX: LEFT_MARGIN + offsetX,
+        barlineX: LEFT_MARGIN + offsetX + measureWidth,
       };
     });
 
@@ -146,6 +358,7 @@ export function computeScoreLayout(
       measures: layouts,
       width: innerWidth,
       height: ROW_HEIGHT,
+      barlineXs: [LEFT_MARGIN, ...layouts.map((measure) => measure.barlineX)],
     };
   });
 
@@ -156,6 +369,7 @@ export function computeScoreLayout(
     innerWidth,
     beatWidth,
     clefOffset: _hasClef ? CLEF_WIDTH : 0,
+    columnGrid: buildJianpuColumnGrid(rowLayouts, width, innerWidth, beatWidth),
   };
 }
 
