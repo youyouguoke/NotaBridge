@@ -4,9 +4,9 @@ import Footer from "@/components/layout/Footer";
 import KeyFinder from "@/components/key-finder/KeyFinder";
 
 const siteUrl = "https://notabridge.app";
-const title = "Key Finder — Find the Key of Any Song Online | NotaBridge";
+const title = "Keyfinder — Find the Key of a Song Online, Free | NotaBridge";
 const description =
-  "Find the key of any song free: drop in an audio file and detect its musical key, relative key, Camelot code and runner-up key right in your browser. Nothing is uploaded.";
+  "Upload an audio file, or find the key without audio from a pitch sequence. Free in your browser: musical key, relative key, Camelot code and a runner-up guess.";
 
 export const metadata: Metadata = {
   title,
@@ -71,6 +71,98 @@ export default function KeyFinderPage() {
         {/* Tool */}
         <section>
           <KeyFinder locale="en" />
+        </section>
+
+        {/* No audio */}
+        <section className="flex flex-col gap-6">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            Keyfinder without an audio file
+          </h2>
+          <p className="text-base text-on-surface-variant leading-relaxed max-w-3xl">
+            You can find the key without audio. Start from a pitch sequence you already have — a
+            scale or a melody — count how much of the music sits on each pitch class, and read the
+            tonic off the strongest share.
+          </p>
+          <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-4">
+            <h3 className="text-xl font-semibold text-on-surface">
+              Checkable example: C major scale tones C D E F G A B
+            </h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              This tally is a passage that uses only the C major scale, C D E F G A B. Each figure
+              is that pitch class as a share of 100. The five non-scale classes (C#, D#, F#, G#, A#)
+              do not occur, so they are left out. Sort the seven shares: the tonic is strongest, the
+              leading tone is next, and the subdominant is weakest.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 text-center">
+              {[
+                { pc: "C", role: "Tonic", share: "25" },
+                { pc: "D", role: "Supertonic", share: "11" },
+                { pc: "E", role: "Mediant", share: "14" },
+                { pc: "F", role: "Subdominant", share: "6" },
+                { pc: "G", role: "Dominant", share: "17" },
+                { pc: "A", role: "Submediant", share: "8" },
+                { pc: "B", role: "Leading tone", share: "19" },
+              ].map((row) => (
+                <div
+                  key={row.pc}
+                  className="bg-[#FAF7F2] rounded-lg border border-outline-variant/30 py-3 px-2 flex flex-col gap-1"
+                >
+                  <span className="text-lg font-semibold text-primary">{row.pc}</span>
+                  <span className="text-xs text-on-surface-variant">{row.role}</span>
+                  <span className="text-sm font-semibold text-on-surface tabular-nums">{row.share}%</span>
+                </div>
+              ))}
+            </div>
+            <ol className="list-decimal pl-5 flex flex-col gap-2 text-base text-on-surface-variant leading-relaxed">
+              <li>List the pitch classes and their shares: C 25, D 11, E 14, F 6, G 17, A 8, B 19.</li>
+              <li>Add them: 25 + 11 + 14 + 6 + 17 + 8 + 19 = 100, so the tally is complete.</li>
+              <li>The strongest class is the tonic. C at 25% beats A at 8%, so the center is C major, not the relative key A minor (those two keys share C D E F G A B and differ only in which note is home).</li>
+              <li>The leading tone sits a semitone under that tonic. B at 19% is the next strongest share.</li>
+              <li>The subdominant is the weakest of the seven. F at 6% is smaller than A 8, D 11, E 14, G 17, B 19 and C 25.</li>
+            </ol>
+            <h3 className="text-xl font-semibold text-on-surface">
+              The same scale as numbered notation
+            </h3>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              Written in the songbook form the converter on this site uses, that C major scale is:
+            </p>
+            <pre className="bg-surface-container-lowest border border-outline-variant/40 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words">
+              {`(1 = C) 4/4：1 2 3 4 | 5 6 7 1`}
+            </pre>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              It can be pasted into /convert to see staff notation. Paste the number line{" "}
+              <span className="font-mono">1 2 3 4 | 5 6 7 1</span>, keep 1 = C, and set the meter
+              to 4/4. After you find the key,{" "}
+              <a href="/convert" className="text-primary font-medium hover:underline">
+                convert the numbered notation
+              </a>{" "}
+              and read the same melody on the staff.
+            </p>
+          </div>
+        </section>
+
+        {/* Keyfinder vs key finder music */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold text-on-surface border-b border-[#E5E7EB] pb-3">
+            Keyfinder vs key finder music
+          </h2>
+          <div className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-[0_10px_15px_-3px_rgba(31,41,55,0.04)] flex flex-col gap-3">
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              Keyfinder and key finder music ask for the same answer: which key a piece of music is
+              in. Keyfinder is the short form, used when someone wants the key name and nothing else.
+              Key finder music is the longer form, usually from a listener who has a recording rather
+              than a score and wants the key of that music.
+            </p>
+            <p className="text-base text-on-surface-variant leading-relaxed">
+              Both requests land on this page. With a file, drop it into the tool above. Without a
+              file, judge the key from a pitch sequence, as in the C major tally. For the longer
+              walkthrough from chords to a key name, read{" "}
+              <a href="/guide" className="text-primary font-medium hover:underline">
+                how to find the key of a song online
+              </a>
+              .
+            </p>
+          </div>
         </section>
 
         {/* Guide */}
