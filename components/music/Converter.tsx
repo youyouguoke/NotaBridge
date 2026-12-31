@@ -6,8 +6,17 @@ import { ScoreAST, RowGroups } from "@/lib/music-engine/ast/types";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import JianpuRenderer, { JianpuRendererRef } from "./JianpuRenderer";
-import StaffRenderer, { StaffRendererRef } from "./StaffRenderer";
-import AlignedStaffComparison from "./AlignedStaffComparison";
+import type { StaffRendererRef } from "./StaffRenderer";
+import AlignedStaffRenderer from "./AlignedStaffRenderer";
+import AlignedStaffComparison, {
+  closeMeasuresOnNewlines,
+  layoutStaffFromJianpu,
+  CONVERTER_NOTATION_FRAME_CLASS,
+  CONVERTER_NOTATION_FRAME_STYLE,
+  CONVERTER_NOTATION_SECTION_CLASS,
+  CONVERTER_STAFF_SHELL_CLASS,
+  CONVERTER_STAFF_SHELL_STYLE,
+} from "./AlignedStaffComparison";
 import { Song } from "@/lib/songs";
 import ExportToolbar from "./ExportToolbar";
 import SyntaxGuide from "./SyntaxGuide";
@@ -76,28 +85,6 @@ interface ConverterProps {
   locale?: "en" | "zh";
 }
 
-// Input-box contract: a newline ends the current measure and the next line
-// starts a new bar. Normalize that into bar tokens before the shared parser
-// so a line break cannot be read as a space inside the same measure.
-function closeMeasuresOnNewlines(source: string): string {
-  const lines = source
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-  if (lines.length === 0) return source;
-  if (lines.length === 1) return lines[0];
-  const parts: string[] = [];
-  for (let index = 0; index < lines.length; index++) {
-    const line = lines[index];
-    parts.push(line);
-    if (index === lines.length - 1) continue;
-    const next = lines[index + 1];
-    const alreadyClosed = /\|\|?\s*$/.test(line) || /^\|\|?/.test(next);
-    if (!alreadyClosed) parts.push("|");
-  }
-  return parts.join(" ");
-}
-
 export default function Converter({ locale = "en" }: ConverterProps) {
   const t = locale === "zh" ? ZH_LOCALE : EN_LOCALE;
   const [source, setSource] = useState("1 1 5 5 | 6 6 5 -\n4 4 3 3 | 2 2 1 -");
@@ -111,10 +98,12 @@ export default function Converter({ locale = "en" }: ConverterProps) {
   const notationRef = useRef<HTMLTextAreaElement | null>(null);
   const jianpuRef = useRef<JianpuRendererRef | null>(null);
   const staffRef = useRef<StaffRendererRef | null>(null);
+  const staffFrameRef = useRef<HTMLDivElement | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
   // Safe fallback below the narrowest observed preview content width (~508px);
   // never seed the renderers with the old 720px default that overflowed.
   const [previewWidth, setPreviewWidth] = useState(480);
+  const [staffFrameWidth, setStaffFrameWidth] = useState(0);
 
   const score: ScoreAST = useMemo(() => {
     const [numerator, denominator] = time.split("/").map(Number);
@@ -200,11 +189,31 @@ export default function Converter({ locale = "en" }: ConverterProps) {
     return () => observer?.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (view !== "staff") return;
+    const el = staffFrameRef.current;
+    if (!el) return;
+    const update = () => {
+      const next = Math.floor(el.clientWidth);
+      if (next > 0) setStaffFrameWidth(next);
+    };
+    update();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    observer?.observe(el);
+    return () => observer?.disconnect();
+  }, [view]);
+
   // Render at the ResizeObserver-measured preview content width exactly —
   // no 480px floor: the floor squeezed the jianpu into a narrower panel than
   // the preview, forcing lyrics to overlap. Lyric font sizing in
   // JianpuRenderer adapts to the (possibly small) beat width instead.
   const renderWidth = previewWidth;
+  // Same measured notation-frame width Compare uses for layoutStaffFromJianpu.
+  const staffLayoutWidth = staffFrameWidth > 0 ? staffFrameWidth : Math.max(1, renderWidth);
+  const staffLayout = useMemo(
+    () => layoutStaffFromJianpu(score, staffLayoutWidth, source, inputRowGroups),
+    [score, staffLayoutWidth, source, inputRowGroups]
+  );
 
   const tabs: { key: "numbered" | "staff" | "compare"; label: string }[] = [
     { key: "numbered", label: t.tabNumbered },
@@ -342,7 +351,7 @@ export default function Converter({ locale = "en" }: ConverterProps) {
               ))}
             </div>
 
-            <div ref={previewRef} className="converter-preview flex-grow w-full min-w-0 max-w-full min-h-0 bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 aspect-[210/297] overflow-auto" style={{ contain: "inline-size" }}>
+            <div ref={previewRef} className="converter-preview flex-grow w-full min-w-0 max-w-full min-h-0 bg-[#FAF7F2] rounded-lg border border-outline-variant/20 p-4 flex flex-col gap-4 aspect-[210/297] overflow-auto" style={{ contain: "inline-size", overflowY: "scroll" }}>
               {errors.length > 0 && (
                 <div className="bg-error-container text-error rounded-lg p-3 text-sm space-y-1">
                   {errors.map((err, i) => (
@@ -358,18 +367,38 @@ export default function Converter({ locale = "en" }: ConverterProps) {
               </div>
               <div className="converter-score w-full min-w-0 max-w-full overflow-hidden">
                 {/* source is the line-break authority: each non-empty input
-                    line is one jianpu row and one OSMD staff row. */}
+                    line is one jianpu row and one staff row on the shared grid. */}
                 {view === "numbered" && (
                   <JianpuRenderer ref={jianpuRef} score={score} width={renderWidth} source={source} measuresPerRow={inputRowGroups as unknown as number} />
                 )}
                 {view === "staff" && (
-                  <StaffRenderer ref={staffRef} score={score} width={renderWidth} source={source} rowGroups={inputRowGroups} />
+                  <div className={CONVERTER_STAFF_SHELL_CLASS} style={CONVERTER_STAFF_SHELL_STYLE}>
+                    <section className={CONVERTER_NOTATION_SECTION_CLASS}>
+                      <div
+                        ref={staffFrameRef}
+                        className={CONVERTER_NOTATION_FRAME_CLASS}
+                        style={CONVERTER_NOTATION_FRAME_STYLE}
+                      >
+                        <AlignedStaffRenderer
+                          ref={(node) => {
+                            staffRef.current = node;
+                          }}
+                          score={score}
+                          width={staffLayout.layoutWidth}
+                          source={source}
+                          rowGroups={staffLayout.grid.rows.map((row) => [...row.measureIndices])}
+                        />
+                      </div>
+                    </section>
+                  </div>
                 )}
-                {/* Same per-line OSMD stack as the Staff tab. perInputLine also
-                    drops the pixel minWidth that let the comparison widen the page. */}
+                {/* Same AlignedStaffRenderer and layoutStaffFromJianpu call as
+                    the Staff tab. perInputLine keeps both notations inside the
+                    preview width. */}
                 {view === "compare" && (
                   <AlignedStaffComparison
                     song={compareSong}
+                    preparedScore={score}
                     locale={locale}
                     width={renderWidth}
                     measuresPerRow={inputRowGroups as unknown as number}

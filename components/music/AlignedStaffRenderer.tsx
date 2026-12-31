@@ -1,25 +1,16 @@
 "use client";
 
+import { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
+import { isNote, NoteOrRest, ScoreAST } from "@/lib/music-engine/ast/types";
 import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import type { OpenSheetMusicDisplay } from "opensheetmusicdisplay";
-import { ScoreAST } from "@/lib/music-engine/ast/types";
-import {
+  computeJianpuColumnGrid,
   DEFAULT_MEASURES_PER_ROW,
-  equalMeasureWidths,
+  JianpuColumnGrid,
+  JianpuColumnNote,
+  JianpuColumnRow,
   nonEmptySourceLines,
-  splitScoreBySourceLines,
+  StaffColumnEvent,
 } from "@/lib/music-engine/render/layout";
-import {
-  generateMusicXML,
-  lineMusicXMLDocuments,
-} from "@/lib/music-engine/render/musicxml";
 
 export interface AlignedStaffRendererRef {
   exportPng: () => Promise<string | null>;
@@ -28,123 +19,149 @@ export interface AlignedStaffRendererRef {
 
 export interface AlignedStaffRendererProps {
   score: ScoreAST;
-  /** Measured notation-panel content width in px. */
+  /** Measured notation-panel content width in px. Same value JianpuRenderer lays out with. */
   width?: number;
   measuresPerRow?: number;
   /** Explicit measure-to-row groups used by the library comparison path. */
   rowGroups?: number[][];
-  /** One independently engraved horizontal system per non-empty input line. */
+  /** One staff system per non-empty input line, on the jianpu column grid. */
   source?: string;
   hoveredNoteId?: string | null;
   onHover?: (id: string | null) => void;
 }
 
-interface StaffDocument {
-  key: string;
-  lineIndex?: number;
-  sourceLine?: string;
-  measureIndices: number[];
-  noteCount: number;
-  musicXml: string;
+const STAFF_COLOR = "#1F2937";
+const HOVER_COLOR = "#2563EB";
+const LINE_GAP = 11;
+const MIDDLE_OFFSET = 54;
+const NOTEHEAD_RX = 6.2;
+const NOTEHEAD_RY = 4.4;
+const STEM_LENGTH = 32;
+const BARLINE_EXTEND = 4;
+
+const LETTER_STEP: Record<string, number> = {
+  C: 0,
+  D: 1,
+  E: 2,
+  F: 3,
+  G: 4,
+  A: 5,
+  B: 6,
+};
+
+const DEGREE_STEP = [0, 0, 1, 2, 3, 4, 5, 6];
+
+function tonicLetter(tonic: string | undefined): string {
+  const match = /^([A-Ga-g])/.exec((tonic ?? "").trim());
+  return (match?.[1] ?? "C").toUpperCase();
 }
 
-interface LoadedSvg {
-  img: HTMLImageElement;
-  url: string;
-  width: number;
-  height: number;
+/** Treble staff steps above the middle line (B4). Octave 0 is the tonic's octave-4 letter. */
+function staffPosition(degree: number, octave: number, tonic: string | undefined): number {
+  const tonicStep = LETTER_STEP[tonicLetter(tonic)] ?? 0;
+  const degreeStep = DEGREE_STEP[degree] ?? 0;
+  return tonicStep + degreeStep + octave * 7 - 6;
 }
 
-function noteCount(score: ScoreAST): number {
-  return (score.measures ?? []).reduce(
-    (sum, measure) => sum + (measure.notes?.length ?? 0),
-    0
+function noteIdentity(item: NoteOrRest): string | null {
+  if (!isNote(item)) return null;
+  return `${item.degree}:${item.octave}:${item.accidental || ""}:${item.duration.type}:${item.duration.dotted ? 1 : 0}`;
+}
+
+function durationInfo(item: NoteOrRest): { type: string; dotted: boolean } {
+  return {
+    type: item.duration?.type ?? "quarter",
+    dotted: Boolean(item.duration?.dotted),
+  };
+}
+
+function flagCount(type: string, quarters: number): number {
+  if (type === "eighth") return 1;
+  if (type === "sixteenth") return 2;
+  if (type === "32nd" || type === "thirtysecond") return 3;
+  if (type === "quarter" || type === "half" || type === "whole" || type === "breve") {
+    return 0;
+  }
+  if (quarters <= 0.25) return 2;
+  if (quarters < 1) return 1;
+  return 0;
+}
+
+function hasStem(type: string, quarters: number): boolean {
+  if (type === "whole" || type === "breve") return false;
+  if (type === "half") return true;
+  return quarters < 4;
+}
+
+function isOpenHead(type: string, quarters: number): boolean {
+  return type === "whole" || type === "half" || type === "breve" || quarters >= 2;
+}
+
+function accidentalText(value: string | undefined): string | null {
+  if (!value) return null;
+  if (value === "#" || value === "♯") return "♯";
+  if (value === "b" || value === "♭") return "♭";
+  if (value === "n" || value === "♮") return "♮";
+  return null;
+}
+
+function gridForScore(
+  score: ScoreAST,
+  width: number,
+  source: string | undefined,
+  measuresPerRow: number | undefined,
+  rowGroups: number[][] | undefined
+): JianpuColumnGrid {
+  if (typeof source === "string" && nonEmptySourceLines(source).length > 0) {
+    return computeJianpuColumnGrid(score, width, source);
+  }
+  return computeJianpuColumnGrid(
+    score,
+    width,
+    undefined,
+    rowGroups ?? measuresPerRow ?? DEFAULT_MEASURES_PER_ROW
   );
 }
 
-/**
- * Make OSMD's SVG responsive without changing its engraved geometry. The
- * viewBox remains the authoritative export size, while CSS only scales the
- * complete system into the preview card. No per-note SVG is drawn here.
- */
-function fitOsmdSvg(svg: SVGSVGElement): void {
-  const viewBox = svg.viewBox?.baseVal;
-  let x = viewBox?.x ?? 0;
-  let y = viewBox?.y ?? 0;
-  let naturalWidth = viewBox?.width ?? 0;
-  let naturalHeight = viewBox?.height ?? 0;
-
-  if (naturalWidth <= 0 || naturalHeight <= 0) {
-    naturalWidth = Number.parseFloat(svg.getAttribute("width") ?? "") || 0;
-    naturalHeight = Number.parseFloat(svg.getAttribute("height") ?? "") || 0;
-  }
-  if (naturalWidth <= 0 || naturalHeight <= 0) {
-    try {
-      const bounds = svg.getBBox();
-      x = bounds.x;
-      y = bounds.y;
-      naturalWidth = bounds.width;
-      naturalHeight = bounds.height;
-    } catch {
-      return;
-    }
-  }
-  if (naturalWidth <= 0 || naturalHeight <= 0) return;
-
-  svg.setAttribute(
-    "viewBox",
-    `${x} ${y} ${naturalWidth} ${naturalHeight}`
-  );
-  svg.setAttribute("width", "100%");
-  svg.removeAttribute("height");
-  svg.setAttribute("preserveAspectRatio", "xMidYMin meet");
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Engraved staff notation");
-  svg.dataset.naturalWidth = String(naturalWidth);
-  svg.dataset.naturalHeight = String(naturalHeight);
-  svg.style.display = "block";
-  svg.style.width = "100%";
-  svg.style.maxWidth = "100%";
-  svg.style.minWidth = "0";
-  svg.style.height = "auto";
-  svg.style.aspectRatio = `${naturalWidth} / ${naturalHeight}`;
-  svg.style.backgroundColor = "#ffffff";
-}
-
-function loadSvgImage(svg: SVGSVGElement): Promise<LoadedSvg | null> {
-  const serializer = new XMLSerializer();
+function exportStaffPng(svg: SVGSVGElement | null): Promise<string | null> {
+  if (!svg) return Promise.resolve(null);
   const viewBox = svg.viewBox?.baseVal;
   const width =
     viewBox && viewBox.width > 0
       ? viewBox.width
-      : Number.parseFloat(svg.dataset.naturalWidth ?? "") ||
-        svg.getBoundingClientRect().width ||
-        1;
+      : svg.getBoundingClientRect().width || 1;
   const height =
     viewBox && viewBox.height > 0
       ? viewBox.height
-      : Number.parseFloat(svg.dataset.naturalHeight ?? "") ||
-        svg.getBoundingClientRect().height ||
-        1;
+      : svg.getBoundingClientRect().height || 1;
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("width", String(width));
   clone.setAttribute("height", String(height));
-  clone.setAttribute(
-    "viewBox",
-    `${viewBox?.x || 0} ${viewBox?.y || 0} ${width} ${height}`
-  );
-  clone.style.width = `${width}px`;
-  clone.style.height = `${height}px`;
-
   const url = URL.createObjectURL(
-    new Blob([serializer.serializeToString(clone)], {
+    new Blob([new XMLSerializer().serializeToString(clone)], {
       type: "image/svg+xml;charset=utf-8",
     })
   );
   return new Promise((resolve) => {
     const img = new Image();
-    img.onload = () => resolve({ img, url, width, height });
+    img.onload = () => {
+      const scale = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.floor(width * scale));
+      canvas.height = Math.max(1, Math.floor(height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) {
+        URL.revokeObjectURL(url);
+        resolve(null);
+        return;
+      }
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/png"));
+    };
     img.onerror = () => {
       URL.revokeObjectURL(url);
       resolve(null);
@@ -153,157 +170,330 @@ function loadSvgImage(svg: SVGSVGElement): Promise<LoadedSvg | null> {
   });
 }
 
-async function exportSvgStack(container: HTMLDivElement | null): Promise<string | null> {
-  const svgs = Array.from(container?.querySelectorAll("svg") ?? []);
-  if (svgs.length === 0) return null;
-  const loaded = (await Promise.all(svgs.map(loadSvgImage))).filter(
-    (item): item is LoadedSvg => item != null
-  );
-  if (loaded.length === 0) return null;
-
-  const scale = 2;
-  const targetWidth = Math.max(...loaded.map((item) => item.width), 1);
-  const targetHeight = loaded.reduce(
-    (sum, item) => sum + item.height * (targetWidth / item.width),
-    0
-  );
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.floor(targetWidth * scale));
-  canvas.height = Math.max(1, Math.floor(targetHeight * scale));
-  const context = canvas.getContext("2d");
-  if (!context) {
-    loaded.forEach((item) => URL.revokeObjectURL(item.url));
-    return null;
+function ledgerPositions(position: number): number[] {
+  const steps: number[] = [];
+  if (position >= 6) {
+    for (let step = 6; step <= position; step += 2) steps.push(step);
+  } else if (position <= -6) {
+    for (let step = -6; step >= position; step -= 2) steps.push(step);
   }
-
-  context.fillStyle = "#ffffff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  let y = 0;
-  for (const item of loaded) {
-    const drawHeight = item.height * (targetWidth / item.width);
-    context.drawImage(
-      item.img,
-      0,
-      Math.round(y * scale),
-      Math.round(targetWidth * scale),
-      Math.round(drawHeight * scale)
-    );
-    y += drawHeight;
-    URL.revokeObjectURL(item.url);
-  }
-  return canvas.toDataURL("image/png");
+  return steps;
 }
 
-interface OsmdStaffLineProps {
-  staffDocument: StaffDocument;
-  width: number;
-}
-
-/** One input line, one MusicXML document, one OSMD instance, one system. */
-function OsmdStaffLine({ staffDocument, width }: OsmdStaffLineProps) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-
-    let cancelled = false;
-    let osmd: OpenSheetMusicDisplay | null = null;
-    host.replaceChildren();
-
-    const engrave = async () => {
-      try {
-        // Dynamic loading keeps OSMD's browser-only engraving out of Next's
-        // server prerender while retaining the same bundle for both tabs.
-        const { OpenSheetMusicDisplay: Osmd } = await import(
-          "opensheetmusicdisplay"
+function Flags({
+  x,
+  y,
+  up,
+  count,
+  color,
+}: {
+  x: number;
+  y: number;
+  up: boolean;
+  count: number;
+  color: string;
+}) {
+  const dir = up ? 1 : -1;
+  return (
+    <g pointerEvents="none">
+      {Array.from({ length: count }, (_, index) => {
+        const tip = y + dir * index * 7;
+        return (
+          <path
+            key={index}
+            d={`M ${x} ${tip} c 9 ${dir * 3} 12 ${dir * 12} 1 ${dir * 16}`}
+            fill="none"
+            stroke={color}
+            strokeWidth={1.35}
+            strokeLinecap="round"
+          />
         );
-        if (cancelled) return;
-        setStatus("loading");
+      })}
+    </g>
+  );
+}
 
-        osmd = new Osmd(host, {
-          autoResize: false,
-          backend: "svg",
-          // Standard print spacing (default) instead of compacttight: notes
-          // distribute evenly and beams/slurs/dynamics get professional
-          // clearance. Line ownership below still forbids OSMD from adding
-          // systems or moving measures between rows.
-          drawingParameters: "default",
-          drawTitle: false,
-          drawSubtitle: false,
-          drawPartNames: false,
-          drawComposer: false,
-          drawLyricist: false,
-        });
-        // Line ownership was already decided by sourceLineRowGroups. OSMD may
-        // engrave and space that line, but may never move measures to another
-        // system or change the number of visible input-line rows.
-        osmd.EngravingRules.RenderSingleHorizontalStaffline = true;
-        // The last system must not stretch past its engraved measure widths:
-        // every measure keeps the equal width emitted above so barlines stay
-        // evenly spaced instead of the final measure widening to fill the row.
-        osmd.EngravingRules.StretchLastSystemLine = false;
-        // Print-layout breathing room. Margins are small because each input
-        // line is its own single-staff system; with drawingParameters "default"
-        // OSMD's stock spacing rules already give notes, beams and articulations
-        // their professional clearance, and they never change the number of
-        // measures or systems, so equal measure widths and per-line row counts
-        // hold. (Spacing tweaks must stay within the typed EngravingRules API —
-        // untyped additions like BetweenMinDistanceConstraints broke the build.)
-        osmd.EngravingRules.PageTopMargin = 1;
-        osmd.EngravingRules.PageBottomMargin = 1;
-        osmd.EngravingRules.PageLeftMargin = 1.5;
-        osmd.EngravingRules.PageRightMargin = 1.5;
-        await osmd.load(staffDocument.musicXml);
-        if (cancelled) return;
-        osmd.render();
-        if (cancelled) return;
+function RestMark({
+  x,
+  middleY,
+  type,
+  dotted,
+  color,
+}: {
+  x: number;
+  middleY: number;
+  type: string;
+  dotted: boolean;
+  color: string;
+}) {
+  const dot = dotted ? (
+    <circle cx={x + 12} cy={middleY - LINE_GAP / 2} r={1.7} fill={color} />
+  ) : null;
+  if (type === "whole" || type === "breve") {
+    return (
+      <g pointerEvents="none">
+        <rect x={x - 6} y={middleY - LINE_GAP - 4.5} width={12} height={4.5} fill={color} />
+        {dot}
+      </g>
+    );
+  }
+  if (type === "half") {
+    return (
+      <g pointerEvents="none">
+        <rect x={x - 6} y={middleY} width={12} height={4.5} fill={color} />
+        {dot}
+      </g>
+    );
+  }
+  return (
+    <g pointerEvents="none">
+      <path
+        d={`M ${x - 3.5} ${middleY - 12} L ${x + 4} ${middleY - 5} L ${x - 3} ${middleY + 1} L ${x + 3.5} ${middleY + 12}`}
+        fill="none"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {dot}
+    </g>
+  );
+}
 
-        const svg = host.querySelector("svg");
-        if (!svg) throw new Error("OSMD did not produce an SVG score");
-        fitOsmdSvg(svg);
-        setStatus("ready");
-      } catch {
-        if (!cancelled) setStatus("error");
-      }
-    };
+function StaffGlyph({
+  note,
+  middleY,
+  tonic,
+  hoveredNoteId,
+  onHover,
+}: {
+  note: JianpuColumnNote;
+  middleY: number;
+  tonic: string | undefined;
+  hoveredNoteId?: string | null;
+  onHover?: (id: string | null) => void;
+}) {
+  const id = noteIdentity(note.item);
+  const hovered = id != null && id === hoveredNoteId;
+  const color = hovered ? HOVER_COLOR : STAFF_COLOR;
+  const { type, dotted } = durationInfo(note.item);
+  const x = note.x;
 
-    void engrave();
-    return () => {
-      cancelled = true;
-      osmd?.clear();
-      host.replaceChildren();
-    };
-  }, [staffDocument.musicXml, width]);
+  if (!isNote(note.item)) {
+    return (
+      <g data-note-x={x} data-kind="rest">
+        <RestMark x={x} middleY={middleY} type={type} dotted={dotted} color={color} />
+      </g>
+    );
+  }
+
+  const degree = Number(note.item.degree);
+  const octave = Number(note.item.octave);
+  const position = staffPosition(
+    Number.isFinite(degree) ? degree : 1,
+    Number.isFinite(octave) ? octave : 0,
+    tonic
+  );
+  const y = middleY - position * (LINE_GAP / 2);
+  const open = isOpenHead(type, note.duration);
+  const stem = hasStem(type, note.duration);
+  const flags = flagCount(type, note.duration);
+  const stemUp = position < 0;
+  const stemX = stemUp ? x + NOTEHEAD_RX - 0.7 : x - NOTEHEAD_RX + 0.7;
+  const stemEnd = stemUp ? y - STEM_LENGTH : y + STEM_LENGTH;
+  const accidental = accidentalText(note.item.accidental);
+  const onLine = position % 2 === 0;
 
   return (
-    <div
-      className="w-full min-w-0 max-w-full overflow-hidden bg-white"
-      style={{ width: "100%", maxWidth: "100%", minWidth: 0, minHeight: 96 }}
-      data-testid="osmd-staff-line"
-      data-line-index={staffDocument.lineIndex}
-      data-source-line={staffDocument.sourceLine}
-      data-measure-indices={staffDocument.measureIndices.join(",")}
-      data-note-count={staffDocument.noteCount}
-      data-systems="1"
-      aria-busy={status === "loading"}
+    <g
+      data-note-x={x}
+      data-kind="note"
+      onMouseEnter={() => id && onHover?.(id)}
+      onMouseLeave={() => onHover?.(null)}
+      className={onHover ? "cursor-pointer" : undefined}
     >
-      <div
-        ref={hostRef}
-        className="w-full min-w-0 max-w-full overflow-hidden"
-        style={{ width, maxWidth: "100%", minWidth: 0 }}
-        data-testid="staff-osmd-instance"
-      />
-      {status === "error" && (
-        <p role="alert" className="px-2 py-4 text-sm text-error">
-          Staff notation could not be rendered.
-        </p>
+      {hovered && (
+        <circle cx={x} cy={y} r={14} fill={HOVER_COLOR} fillOpacity={0.12} pointerEvents="none" />
       )}
-    </div>
+      {ledgerPositions(position).map((step) => (
+        <line
+          key={step}
+          x1={x - NOTEHEAD_RX - 4}
+          y1={middleY - step * (LINE_GAP / 2)}
+          x2={x + NOTEHEAD_RX + 4}
+          y2={middleY - step * (LINE_GAP / 2)}
+          stroke={color}
+          strokeWidth={1}
+          pointerEvents="none"
+        />
+      ))}
+      <ellipse
+        cx={x}
+        cy={y}
+        rx={open && type === "whole" ? NOTEHEAD_RX + 1.4 : NOTEHEAD_RX}
+        ry={NOTEHEAD_RY}
+        transform={`rotate(-18 ${x} ${y})`}
+        fill={open ? "#ffffff" : color}
+        stroke={color}
+        strokeWidth={1.4}
+      />
+      {stem && (
+        <line
+          x1={stemX}
+          y1={y}
+          x2={stemX}
+          y2={stemEnd}
+          stroke={color}
+          strokeWidth={1.25}
+          strokeLinecap="butt"
+          pointerEvents="none"
+        />
+      )}
+      {stem && flags > 0 && (
+        <Flags x={stemX} y={stemEnd} up={stemUp} count={flags} color={color} />
+      )}
+      {dotted && (
+        <circle
+          cx={x + NOTEHEAD_RX + 6}
+          cy={onLine ? y - LINE_GAP / 2 : y}
+          r={1.7}
+          fill={color}
+          pointerEvents="none"
+        />
+      )}
+      {accidental && (
+        <text
+          x={x - NOTEHEAD_RX - 8}
+          y={y + 4}
+          textAnchor="middle"
+          fill={color}
+          fontSize={16}
+          fontFamily="Georgia, 'Times New Roman', serif"
+          pointerEvents="none"
+        >
+          {accidental}
+        </text>
+      )}
+      {note.item.lyric && (
+        <text
+          x={x}
+          y={middleY + 2 * LINE_GAP + 18}
+          textAnchor="middle"
+          fill="#6B7280"
+          fontSize={12}
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+          pointerEvents="none"
+        >
+          {note.item.lyric}
+        </text>
+      )}
+    </g>
   );
 }
 
+function StaffSystem({
+  row,
+  barlines,
+  isLastRow,
+  tonic,
+  hoveredNoteId,
+  onHover,
+  sourceLine,
+}: {
+  row: JianpuColumnRow;
+  barlines: StaffColumnEvent[];
+  isLastRow: boolean;
+  tonic: string | undefined;
+  hoveredNoteId?: string | null;
+  onHover?: (id: string | null) => void;
+  sourceLine?: string;
+}) {
+  const middleY = row.y + MIDDLE_OFFSET;
+  const top = middleY - 2 * LINE_GAP;
+  const bottom = middleY + 2 * LINE_GAP;
+  const barTop = top - BARLINE_EXTEND;
+  const barBottom = bottom + BARLINE_EXTEND;
+  const lastColumn = row.barlineXs.length - 1;
+  const ordered = barlines.slice().sort((a, b) => a.column - b.column);
+
+  return (
+    <g
+      data-testid="staff-row"
+      data-line-index={row.rowIndex}
+      data-measure-indices={row.measureIndices.join(",")}
+      data-note-count={row.notes.length}
+      data-systems="1"
+      data-source-line={sourceLine ?? ""}
+      data-barline-xs={row.barlineXs.join(",")}
+    >
+      {row.right > row.left &&
+        [0, 1, 2, 3, 4].map((line) => (
+          <line
+            key={line}
+            x1={row.left}
+            y1={top + line * LINE_GAP}
+            x2={row.right}
+            y2={top + line * LINE_GAP}
+            stroke={STAFF_COLOR}
+            strokeWidth={1}
+            pointerEvents="none"
+          />
+        ))}
+      {row.notes.map((note) => (
+        <StaffGlyph
+          key={`${note.measureIndex}-${note.noteIndex}-${note.column}`}
+          note={note}
+          middleY={middleY}
+          tonic={tonic}
+          hoveredNoteId={hoveredNoteId}
+          onHover={onHover}
+        />
+      ))}
+      {ordered.map((barline) => {
+        const isFinal = isLastRow && barline.column === lastColumn;
+        return (
+          <g
+            key={`bar-${barline.column}`}
+            data-barline-role={barline.role ?? ""}
+            data-barline-x={barline.x}
+          >
+            <line
+              data-testid="staff-barline"
+              x1={barline.x}
+              y1={barTop}
+              x2={barline.x}
+              y2={barBottom}
+              stroke={STAFF_COLOR}
+              strokeWidth={2.5}
+              strokeLinecap="butt"
+              pointerEvents="none"
+            />
+            {isFinal && (
+              <line
+                data-testid="staff-final-barline"
+                x1={barline.x + 5}
+                y1={barTop}
+                x2={barline.x + 5}
+                y2={barBottom}
+                stroke={STAFF_COLOR}
+                strokeWidth={4.5}
+                strokeLinecap="butt"
+                pointerEvents="none"
+              />
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/**
+ * Staff and Compare share this component. Each non-empty jianpu row is one
+ * staff system. Notehead x and barline x come only from computeJianpuColumnGrid
+ * (the jianpu digit and vertical columns). OSMD is not loaded, so it cannot
+ * reflow measures or paint a part name.
+ */
 const AlignedStaffRenderer = forwardRef<
   AlignedStaffRendererRef,
   AlignedStaffRendererProps
@@ -311,72 +501,77 @@ const AlignedStaffRenderer = forwardRef<
   { score, width = 720, measuresPerRow, rowGroups, source, hoveredNoteId, onHover },
   ref
 ) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const documents = useMemo<StaffDocument[]>(() => {
-    const sourceLines =
-      typeof source === "string" ? nonEmptySourceLines(source) : [];
-    if (sourceLines.length > 0) {
-      // Equal-width measures per line: every measure of a system row is
-      // emitted with the same proportional MusicXML width, so OSMD draws
-      // evenly spaced barlines and distributes notes uniformly inside each
-      // measure. Same widths feed the single-score fallback below, so the
-      // Staff tab and the Compare tab engrave identical geometry.
-      const lines = splitScoreBySourceLines(score, source ?? "");
-      const widthsByLine = lines.map((line) =>
-        equalMeasureWidths(line.measureIndices.length)
-      );
-      return lineMusicXMLDocuments(score, source ?? "", widthsByLine).map((line) => ({
-        key: `line-${line.lineIndex}`,
-        lineIndex: line.lineIndex,
-        sourceLine: line.sourceLine,
-        measureIndices: line.measureIndices,
-        noteCount: noteCount(line.score),
-        musicXml: line.musicXml,
-      }));
-    }
-
-    if (!score.measures || score.measures.length === 0) return [];
-    return [
-      {
-        key: "score",
-        measureIndices: score.measures.map((_, index) => index),
-        noteCount: noteCount(score),
-        musicXml: generateMusicXML(
-          score,
-          equalMeasureWidths(score.measures.length),
-          rowGroups ?? measuresPerRow ?? DEFAULT_MEASURES_PER_ROW
-        ),
-      },
-    ];
-  }, [score, source, rowGroups, measuresPerRow]);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const layoutWidth = Math.max(1, width);
+  const grid = useMemo(
+    () => gridForScore(score, layoutWidth, source, measuresPerRow, rowGroups),
+    [score, layoutWidth, source, measuresPerRow, rowGroups]
+  );
+  const sourceLines = useMemo(
+    () => (typeof source === "string" ? nonEmptySourceLines(source) : []),
+    [source]
+  );
+  const tonic = score.keySignature?.tonic;
 
   useImperativeHandle(
     ref,
     () => ({
-      getSvgElement: () => containerRef.current?.querySelector("svg") ?? null,
-      exportPng: () => exportSvgStack(containerRef.current),
+      getSvgElement: () => svgRef.current,
+      exportPng: () => exportStaffPng(svgRef.current),
     }),
     []
   );
 
+  const height = Math.max(grid.height, 1);
+
   return (
     <div
-      ref={containerRef}
       className="flex w-full min-w-0 max-w-full flex-col gap-1 bg-white"
       style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}
       data-testid="staff-aligned"
-      data-staff-rows={documents.length}
+      data-staff-rows={grid.rows.length}
       data-hovered-note={hoveredNoteId ?? ""}
       onMouseLeave={() => onHover?.(null)}
     >
-      {documents.map((staffDocument) => (
-        <OsmdStaffLine
-          key={staffDocument.key}
-          staffDocument={staffDocument}
-          width={Math.max(1, width)}
-        />
-      ))}
+      {grid.rows.length > 0 && (
+        <svg
+          ref={svgRef}
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox={`0 0 ${layoutWidth} ${height}`}
+          preserveAspectRatio="xMinYMin meet"
+          className="block h-auto w-full min-w-0 max-w-full bg-white"
+          style={{
+            width: "100%",
+            maxWidth: "100%",
+            minWidth: 0,
+            height: "auto",
+            aspectRatio: `${layoutWidth} / ${height}`,
+            overflow: "hidden",
+            color: STAFF_COLOR,
+          }}
+          role="img"
+          aria-label="Staff notation"
+          data-testid="staff-grid"
+          data-staff-rows={grid.rows.length}
+          data-layout-width={layoutWidth}
+          data-coordinate-space="jianpu-column-grid"
+        >
+          {grid.rows.map((row) => (
+            <StaffSystem
+              key={row.rowIndex}
+              row={row}
+              barlines={grid.events.filter(
+                (event) => event.type === "barline" && event.rowIndex === row.rowIndex
+              )}
+              isLastRow={row.rowIndex === grid.rows.length - 1}
+              tonic={tonic}
+              hoveredNoteId={hoveredNoteId}
+              onHover={onHover}
+              sourceLine={sourceLines[row.rowIndex]}
+            />
+          ))}
+        </svg>
+      )}
     </div>
   );
 });

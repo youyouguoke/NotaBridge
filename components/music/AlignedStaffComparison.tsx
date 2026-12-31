@@ -2,25 +2,26 @@
 
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import { Song } from "@/lib/songs";
+import { ScoreAST } from "@/lib/music-engine/ast/types";
 import {
+  computeJianpuColumnGrid,
   computeScoreLayout,
+  DEFAULT_MEASURES_PER_ROW,
   nonEmptySourceLines,
   sourceLineRowGroups,
 } from "@/lib/music-engine/render/layout";
 import { parseJianpu } from "@/lib/music-engine/parser/parser";
 import JianpuRenderer from "@/components/music/JianpuRenderer";
-import StaffRenderer from "@/components/music/StaffRenderer";
+import AlignedStaffRenderer from "@/components/music/AlignedStaffRenderer";
 
 /**
  * Shared side-by-side numbered/staff comparison renderer.
  *
  * This is the rendering pipeline validated in production on the /compare
  * song pages: one parsed ScoreAST feeds both JianpuRenderer and
- * StaffRenderer; both renderers share computeRowAssignments /
- * computeScoreLayout from lib/music-engine/render/layout.ts, so a given
- * measure always sits in the same row at the same barline x-position in
- * both notations, and both SVGs are pinned to the same measured pixel
- * width.
+ * AlignedStaffRenderer through layoutStaffFromJianpu. Jianpu text is the
+ * coordinate source, so a given measure sits in the same row at the same
+ * barline x-position in both notations, and both SVGs share one measured width.
  *
  * API:
  *  - width: measured container content width in px. When omitted, the
@@ -40,6 +41,76 @@ export interface AlignedStaffComparisonProps {
    * that can widen the page).
    */
   perInputLine?: boolean;
+  /**
+   * Staff-tab score. Converter passes the score it already parsed so Compare
+   * does not parse the raw lines a second, different way.
+   */
+  preparedScore?: ScoreAST;
+}
+
+// Input-box contract: a newline ends the current measure and the next line
+// starts a new bar. Normalize that into bar tokens before the shared parser
+// so a line break cannot be read as a space inside the same measure.
+export function closeMeasuresOnNewlines(source: string): string {
+  const lines = source
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  if (lines.length === 0) return source;
+  if (lines.length === 1) return lines[0];
+  const parts: string[] = [];
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
+    parts.push(line);
+    if (index === lines.length - 1) continue;
+    const next = lines[index + 1];
+    const alreadyClosed = /\|\|?\s*$/.test(line) || /^\|\|?/.test(next);
+    if (!alreadyClosed) parts.push("|");
+  }
+  return parts.join(" ");
+}
+
+/** Notation card shared by the converter Staff tab and Compare panes. */
+export const CONVERTER_STAFF_SHELL_CLASS =
+  "flex w-full min-w-0 max-w-full flex-col gap-8";
+export const CONVERTER_STAFF_SHELL_STYLE = {
+  contain: "inline-size" as const,
+  maxWidth: "100%",
+};
+export const CONVERTER_NOTATION_SECTION_CLASS =
+  "min-w-0 max-w-full overflow-hidden bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm";
+export const CONVERTER_NOTATION_FRAME_CLASS =
+  "w-full min-w-0 max-w-full overflow-hidden";
+export const CONVERTER_NOTATION_FRAME_STYLE = {
+  contain: "inline-size" as const,
+  width: "100%",
+  maxWidth: "100%",
+  minWidth: 0,
+};
+
+/**
+ * Shared staff layout for the converter Staff tab and Compare pane.
+ * Pass the returned layoutWidth to AlignedStaffRenderer with the same score
+ * and source. When the jianpu text has lines, note and barline x come only
+ * from computeJianpuColumnGrid(score, width, source).
+ */
+export function layoutStaffFromJianpu(
+  score: ScoreAST,
+  width: number,
+  source?: string,
+  rowGroups?: number[][]
+) {
+  const layoutWidth = Math.max(1, width);
+  const grid =
+    typeof source === "string" && nonEmptySourceLines(source).length > 0
+      ? computeJianpuColumnGrid(score, layoutWidth, source)
+      : computeJianpuColumnGrid(
+          score,
+          layoutWidth,
+          undefined,
+          rowGroups ?? DEFAULT_MEASURES_PER_ROW
+        );
+  return { grid, layoutWidth };
 }
 
 export default function AlignedStaffComparison({
@@ -48,6 +119,7 @@ export default function AlignedStaffComparison({
   width: fixedWidth,
   measuresPerRow,
   perInputLine = false,
+  preparedScore,
 }: AlignedStaffComparisonProps) {
   const isZh = locale === "zh";
   const activeLyrics = isZh ? song.lyrics : (song.lyricsEn ?? song.lyrics);
@@ -90,16 +162,19 @@ export default function AlignedStaffComparison({
     };
   }, [perInputLine]);
 
-  const score = useMemo(() => {
+  const parsedScore = useMemo(() => {
     const [numerator, denominator] = song.time.split("/").map(Number);
-    return parseJianpu(song.notation, {
+    const notation = perInputLine ? closeMeasuresOnNewlines(song.notation) : song.notation;
+    return parseJianpu(notation, {
       metadata: { title: song.title },
       keySignature: { tonic: song.key, mode: "major" },
       timeSignature: { numerator, denominator },
       tempo: song.tempo,
       lyrics: activeLyrics,
     });
-  }, [song, activeLyrics]);
+  }, [song, activeLyrics, perInputLine]);
+  // Converter passes the Staff-tab score so both panes share that parse.
+  const score = preparedScore ?? parsedScore;
 
   // Container width: caller-measured when provided, otherwise self-measured.
   const width = fixedWidth != null ? fixedWidth : measuredWidth;
@@ -118,11 +193,11 @@ export default function AlignedStaffComparison({
       : Math.max(1, width)
     : scoreWidth;
   const notationSectionClass = perInputLine
-    ? "min-w-0 max-w-full overflow-hidden bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm"
+    ? CONVERTER_NOTATION_SECTION_CLASS
     : "bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm overflow-x-auto";
-  const notationFrameClass = perInputLine ? "w-full min-w-0 max-w-full overflow-hidden" : undefined;
+  const notationFrameClass = perInputLine ? CONVERTER_NOTATION_FRAME_CLASS : undefined;
   const notationFrameStyle = perInputLine
-    ? { contain: "inline-size" as const, width: "100%", maxWidth: "100%", minWidth: 0 }
+    ? CONVERTER_NOTATION_FRAME_STYLE
     : { width: scoreWidth, minWidth: scoreWidth };
 
   // Measures per row: explicit prop first, then the song default.
@@ -139,6 +214,12 @@ export default function AlignedStaffComparison({
         (row) => row.measureIndices
       ),
     [score, scoreWidth, perRow, song.notation]
+  );
+
+  // Same layoutStaffFromJianpu(score, width, source) call as the Staff tab.
+  const staffLayout = useMemo(
+    () => layoutStaffFromJianpu(score, notationWidth, song.notation, jianpuRowGroups),
+    [score, notationWidth, song.notation, jianpuRowGroups]
   );
 
   // DEV-only alignment invariant guard. The audit (see
@@ -195,8 +276,8 @@ export default function AlignedStaffComparison({
   return (
     <div
       ref={wrapperRef}
-      className={perInputLine ? "flex w-full min-w-0 max-w-full flex-col gap-8" : "flex flex-col gap-8"}
-      style={perInputLine ? { contain: "inline-size", maxWidth: "100%" } : undefined}
+      className={perInputLine ? CONVERTER_STAFF_SHELL_CLASS : "flex flex-col gap-8"}
+      style={perInputLine ? CONVERTER_STAFF_SHELL_STYLE : undefined}
     >
       <section className={notationSectionClass}>
         <h2 className="text-xl font-semibold text-on-surface mb-4">
@@ -219,12 +300,12 @@ export default function AlignedStaffComparison({
           {isZh ? "五线谱" : "Staff Notation"}
         </h2>
         <div className={notationFrameClass} style={notationFrameStyle}>
-          {/* Same StaffRenderer path as the converter Staff tab: shared
-              line-aligned layout, one visible staff row per non-empty line. */}
-          <StaffRenderer
+          {/* Same AlignedStaffRenderer and layoutStaffFromJianpu call as the
+              converter Staff tab. Jianpu text is the coordinate source. */}
+          <AlignedStaffRenderer
             score={score}
-            width={notationWidth}
-            rowGroups={jianpuRowGroups}
+            width={staffLayout.layoutWidth}
+            rowGroups={staffLayout.grid.rows.map((row) => [...row.measureIndices])}
             source={song.notation}
             hoveredNoteId={hoveredNoteId}
             onHover={handleHover}
