@@ -51,9 +51,9 @@ function MaryGuide() {
       </div>
 
       <div className="space-y-4">
-        <h2 className="text-2xl font-semibold text-on-surface">可直接粘贴的完整简谱（含歌词）</h2>
+        <h2 className="text-2xl font-semibold text-on-surface">玛丽有只小羊羔简谱：可直接粘贴的完整谱（含歌词）</h2>
         <p className="text-base text-on-surface-variant leading-relaxed">
-          下面是这首曲子的完整简谱，C 调、4/4、速度 100，逐小节用 | 分隔，歌词一字一音对齐。整段复制，粘到本页下方给出的转换器里即可原样渲染。
+          常被搜到的这份「玛丽有只小羊羔简谱」就是下面这段完整谱面：C 调、4/4、速度 100，逐小节用 | 分隔，歌词一字一音对齐——数字只有 1–5，短横线表示延长一拍。整段复制，粘到本页下方给出的转换器里即可原样渲染。
         </p>
         <div className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-sm space-y-4">
           <div>
